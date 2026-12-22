@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario Medicina 2026 v2 - Endocrinología (Bloque 1)</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f6f9;
+            color: #1f2937;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        h1 {
+            color: #0d47a1;
+            margin-top: 0;
+            font-size: 1.7rem;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 10px;
+        }
+        .subtitle {
+            color: #4b5563;
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+        }
+        .info-box {
+            background-color: #e3f2fd;
+            border-left: 4px solid #1565c0;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            font-size: 0.92rem;
+        }
+        .question-card {
+            background: #fafafa;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+        .question-title {
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: 1.02rem;
+            color: #111827;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .option-btn {
+            text-align: left;
+            padding: 10px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            background: #ffffff;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            color: #1f2937;
+        }
+        .option-btn:hover:not(:disabled) {
+            background: #f3f4f6;
+            border-color: #9ca3af;
+        }
+        .option-btn:disabled {
+            cursor: default;
+        }
+        .correct-selected {
+            background-color: #2e7d32 !important;
+            color: #ffffff !important;
+            border-color: #1b5e20 !important;
+            font-weight: 600;
+        }
+        .wrong-selected {
+            background-color: #e65100 !important;
+            color: #ffffff !important;
+            border-color: #bf360c !important;
+            font-weight: 600;
+        }
+        .correct-reveal {
+            background-color: #1565c0 !important;
+            color: #ffffff !important;
+            border-color: #0d47a1 !important;
+            font-weight: 600;
+        }
+        .explanation {
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 6px;
+            background-color: #fff3e0;
+            border-left: 4px solid #e65100;
+            font-size: 0.9rem;
+            display: none;
+        }
+        .explanation.ok {
+            background-color: #e8f5e9;
+            border-left-color: #2e7d32;
+        }
+        .correct-answer-highlight {
+            color: #1565c0;
+            font-weight: 700;
+        }
+        .controls {
+            position: sticky;
+            bottom: 0;
+            background: #ffffff;
+            padding: 15px 0;
+            border-top: 2px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+        }
+        .btn-finish {
+            background-color: #1565c0;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-finish:hover {
+            background-color: #0d47a1;
+        }
+        .btn-reset {
+            background-color: #6b7280;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        #results {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            background-color: #f8fafc;
+            border: 2px solid #1565c0;
+        }
+        #results h2 {
+            margin-top: 0;
+            color: #0d47a1;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin: 15px 0;
+        }
+        .stat-box {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .stat-label {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+        .grade-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-top: 10px;
+            background: #e3f2fd;
+            color: #0d47a1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Cuestionario Medicina 2026 v2 — Endocrinología (Bloque 1/5)</h1>
+        <div class="subtitle">Temas 1 a 6 · 50 preguntas tipo test · Nivel universitario (2.º y 3.º de Medicina)</div>
+        <div class="info-box">
+            <strong>Sistema de corrección y penalización (3 a 1):</strong> Cada acierto suma <strong>+1 punto</strong>. Cada 3 fallos restan 1 acierto (<strong>-1/3 = -0,33 puntos</strong> por fallo). Las preguntas en blanco no restan.<br>
+            Corrección inmediata: <span style="color:#2e7d32;font-weight:bold;">Verde</span> si aciertas; <span style="color:#e65100;font-weight:bold;">Naranja</span> si fallas (mostrando la correcta en <span style="color:#1565c0;font-weight:bold;">Azul</span>).
+        </div>
+
+        <div id="quiz-container"></div>
+
+        <div class="controls">
+            <div id="progress-text">Respondidas: <strong>0</strong> / 50</div>
+            <div>
+                <button class="btn-reset" onclick="resetQuiz()">Reiniciar</button>
+                <button class="btn-finish" onclick="showResults()">Calcular Nota Final</button>
+            </div>
+        </div>
+
+        <div id="results"></div>
+    </div>
+
+    <script>
+        const questions = [
+  {
+    "q": "1. Según la clasificación funcional de la comunicación química, ¿qué característica define específicamente a la secreción autocrina frente a la paracrina?",
+    "options": [
+      "A) Las moléculas señalizadoras viajan por el torrente sanguíneo hasta tejidos diana distantes.",
+      "B) La célula diana es la misma célula secretora que liberó la sustancia al medio extracelular.",
+      "C) La sustancia se libera hacia una cavidad externa a través de un conducto epitelial.",
+      "D) La señalización se produce exclusivamente entre neuronas mediante uniones de hendidura."
+    ],
+    "correct": 1,
+    "exp": "En la secreción autocrina, la propia célula que sintetiza y secreta la hormona o mediador posee receptores para ella y actúa sobre sí misma. En la paracrina actúa sobre células vecinas distintas."
+  },
+  {
+    "q": "2. Respecto a las hormonas esteroideas (como el cortisol, la aldosterona y los esteroides sexuales), ¿cuál de las siguientes afirmaciones es correcta respecto a su síntesis y transporte?",
+    "options": [
+      "A) Se sintetizan a partir del aminoácido tirosina y se almacenan en gránulos secretores.",
+      "B) Derivan del colesterol, no se almacenan en vesículas y circulan principalmente unidas a proteínas plasmáticas.",
+      "C) Son hidrosolubles, por lo que atraviesan la membrana plasmática por difusión facilitada.",
+      "D) Se sintetizan como preprohormonas en el retículo endoplasmático rugoso."
+    ],
+    "correct": 1,
+    "exp": "Las hormonas esteroideas derivan del colesterol, son liposolubles, se sintetizan bajo demanda (no se almacenan en gránulos) y viajan unidas a proteínas transportadoras en el plasma."
+  },
+  {
+    "q": "3. ¿Cuál es el segundo mensajero intracelular característico de las hormonas peptídicas que actúan a través de receptores acoplados a proteínas Gs?",
+    "options": [
+      "A) Inositol trifosfato (IP3) exclusivamente.",
+      "B) AMP cíclico (AMPc) formado a partir de ATP por la adenilato ciclasa.",
+      "C) Óxido nítrico (NO) y GMP cíclico.",
+      "D) Unión directa a elementos de respuesta en el ADN nuclear."
+    ],
+    "correct": 1,
+    "exp": "La proteína Gs activa la enzima adenilato ciclasa, que convierte el ATP en AMPc, el cual activa a la proteína cinasa A (PKA) para fosforilar proteínas efectoras."
+  },
+  {
+    "q": "4. En la fisiología de los receptores nucleares (hormonas tiroideas y esteroideas), ¿por qué su efecto biológico es más lento pero más duradero que el de las hormonas peptídicas?",
+    "options": [
+      "A) Porque deben ser fosforiladas por la PKA en la membrana plasmática antes de entrar.",
+      "B) Porque regulan la transcripción génica y la síntesis de nuevas proteínas.",
+      "C) Porque son degradadas instantáneamente por las peptidasas plasmáticas.",
+      "D) Porque actúan bloqueando los canales de calcio dependientes de voltaje."
+    ],
+    "correct": 1,
+    "exp": "Al unirse a receptores intracelulares/nucleares, el complejo hormona-receptor actúa como factor de transcripción modulando la síntesis de ARNm y proteínas, un proceso que tarda horas o días pero persiste más tiempo."
+  },
+  {
+    "q": "5. ¿Qué ventaja fisiológica principal confiere el mecanismo de retroalimentación negativa (feedback negativo) en el eje hipotálamo-hipófisis-glándula periférica?",
+    "options": [
+      "A) Amplifica exponencialmente la secreción hormonal ante cualquier estímulo mínimo.",
+      "B) Mantiene la concentración plasmática de la hormona dentro de un rango estrecho y estable (homeostasis).",
+      "C) Impide que las hormonas periféricas alcancen sus tejidos diana.",
+      "D) Transforma todas las hormonas liposolubles en hidrosolubles."
+    ],
+    "correct": 1,
+    "exp": "La retroalimentación negativa frena la secreción hipotalámica e hipofisaria cuando la hormona periférica alcanza niveles adecuados, evitando tanto el exceso como el déficit."
+  },
+  {
+    "q": "6. ¿Cuál de las siguientes hormonas es derivada del aminoácido tirosina pero se comporta funcionalmente como una hormona liposoluble con receptor nuclear?",
+    "options": [
+      "A) Adrenalina.",
+      "B) Noradrenalina.",
+      "C) Tiroxina (T4) y triyodotironina (T3).",
+      "D) Dopamina."
+    ],
+    "correct": 2,
+    "exp": "Aunque derivan de la tirosina (al igual que las catecolaminas), las hormonas tiroideas T3 y T4 son liposolubles, viajan unidas a proteínas y se unen a receptores nucleares."
+  },
+  {
+    "q": "7. La fracción biológicamente activa de una hormona liposoluble en la sangre es:",
+    "options": [
+      "A) La fracción unida a la albúmina.",
+      "B) La fracción unida a globulinas específicas de unión.",
+      "C) La fracción libre (no unida a proteínas transportadoras).",
+      "D) La suma de la fracción unida a proteínas más los metabolitos renales."
+    ],
+    "correct": 2,
+    "exp": "Solo la fracción libre puede difundir a través del endotelio capilar y de las membranas celulares para unirse a sus receptores y ejercer efecto biológico."
+  },
+  {
+    "q": "8. En un sistema de retroalimentación negativa de asa larga (long-loop feedback), ¿quién ejerce el efecto inhibidor sobre el hipotálamo?",
+    "options": [
+      "A) La propia hormona liberadora hipotalámica.",
+      "B) La hormona adenohipofisaria correspondiente.",
+      "C) La hormona producida por la glándula endocrina periférica.",
+      "D) Un neurotransmisor liberado en el córtex cerebral."
+    ],
+    "correct": 2,
+    "exp": "En el asa larga, la hormona de la glándula periférica (ej. cortisol, T3/T4, esteroides sexuales) retroalimenta negativamente tanto a la hipófisis como al hipotálamo."
+  },
+  {
+    "q": "9. ¿Cuál es el papel de la vía de la fosfolipasa C (PLC) tras la unión de una hormona a un receptor acoplado a proteína Gq?",
+    "options": [
+      "A) Reducir los niveles intracelulares de calcio.",
+      "B) Hidrolizar PIP2 para generar IP3 (que libera Ca2+ del retículo) y DAG (que activa la PKC).",
+      "C) Activar directamente la adenilato ciclasa para producir AMPc.",
+      "D) Inhibir la transcripción génica en el núcleo."
+    ],
+    "correct": 1,
+    "exp": "La proteína Gq activa la fosfolipasa C, que escinde PIP2 en IP3 (moviliza calcio intracelular) y diacilglicerol o DAG (activa la proteína cinasa C)."
+  },
+  {
+    "q": "10. La regulación a la baja (down-regulation) de los receptores hormonales ocurre típicamente cuando:",
+    "options": [
+      "A) Existe un déficit prolongado de la hormona en el plasma.",
+      "B) Hay una exposición excesiva y prolongada a concentraciones elevadas de la hormona.",
+      "C) Se bloquea la síntesis de proteínas transportadoras.",
+      "D) La hormona es eliminada rápidamente por el riñón."
+    ],
+    "correct": 1,
+    "exp": "La exposición crónica a niveles altos de hormona induce la internalización y degradación de sus receptores, disminuyendo la sensibilidad del tejido diana."
+  },
+  {
+    "q": "11. ¿Qué estructura vascular permite que las hormonas liberadoras e inhibidoras del hipotálamo alcancen rápidamente la adenohipófisis en altas concentraciones sin diluirse en la circulación sistémica?",
+    "options": [
+      "A) El sistema porta hipotálamo-hipofisario.",
+      "B) El polígono de Willis.",
+      "C) Los senos cavernosos exclusivamente.",
+      "D) La arteria hipofisaria inferior."
+    ],
+    "correct": 0,
+    "exp": "El sistema porta hipotálamo-hipofisario conecta el plexo capilar primario de la eminencia media con el plexo secundario de la adenohipófisis."
+  },
+  {
+    "q": "12. ¿Qué hormona hipotalámica ejerce un control tónico predominantemente INHIBIDOR sobre la secreción de prolactina (PRL)?",
+    "options": [
+      "A) TRH (hormona liberadora de tirotropina).",
+      "B) Somatostatina.",
+      "C) Dopamina (factor inhibidor de la prolactina, PIF).",
+      "D) GnRH (hormona liberadora de gonadotropinas)."
+    ],
+    "correct": 2,
+    "exp": "La prolactina es la única hormona adenohipofisaria bajo control tónico inhibidor predominante por parte de la dopamina hipotalámica. La sección del tallo hipofisario produce hiperprolactinemia."
+  },
+  {
+    "q": "13. Si se secciona el tallo hipofisario de un paciente, ¿qué ocurre con los niveles plasmáticos de la mayoría de las hormonas adenohipofisarias frente a la prolactina?",
+    "options": [
+      "A) Aumentan todas, incluida la prolactina.",
+      "B) Disminuyen GH, TSH, ACTH, LH y FSH, mientras que la prolactina aumenta.",
+      "C) Disminuye la prolactina y aumentan GH y TSH.",
+      "D) No se produce ningún cambio en la adenohipófisis."
+    ],
+    "correct": 1,
+    "exp": "Al interrumpir el sistema porta, dejan de llegar los factores liberadores (disminuyen GH, TSH, ACTH, LH, FSH), pero también deja de llegar la dopamina inhibidora, por lo que la prolactina se eleva."
+  },
+  {
+    "q": "14. ¿En qué núcleos hipotalámicos se sintetizan principalmente la hormona antidiurética (ADH/vasopresina) y la oxitocina antes de transportarse por vía axonal a la neurohipófisis?",
+    "options": [
+      "A) Núcleo arcuato y núcleo ventromedial.",
+      "B) Núcleos supraóptico y paraventricular.",
+      "C) Núcleo supraquiasmático y área preóptica.",
+      "D) Núcleos mamilares y dorsomedial."
+    ],
+    "correct": 1,
+    "exp": "La ADH y la oxitocina son neurohormonas sintetizadas en los somas de los núcleos supraóptico y paraventricular, y se almacenan/liberan en la neurohipófisis."
+  },
+  {
+    "q": "15. ¿Cuál es el principal mecanismo por el que la hormona del crecimiento (GH) ejerce sus efectos anabólicos y de crecimiento lineal en el cartílago de crecimiento?",
+    "options": [
+      "A) Acción directa exclusiva sobre la calcificación ósea sin intermediarios.",
+      "B) Estimulación hepática de la síntesis y secreción de somatomedina C (IGF-1).",
+      "C) Inhibición de la secreción de insulina pancreática.",
+      "D) Conversión periférica de T4 en T3."
+    ],
+    "correct": 1,
+    "exp": "Los efectos promotores del crecimiento de la GH están mediados en gran medida por el IGF-1 (somatomedina C), sintetizado principalmente en el hígado en respuesta a la GH."
+  },
+  {
+    "q": "16. Respecto a los efectos metabólicos directos de la GH, ¿cómo afecta al metabolismo de los hidratos de carbono y los lípidos?",
+    "options": [
+      "A) Es hipoglucemiante y favorece la lipogénesis.",
+      "B) Es hiperglucemiante (efecto diabetógeno/antiinsulínico) y estimula la lipólisis.",
+      "C) Reduce la glucemia y bloquea la oxidación de ácidos grasos.",
+      "D) Solo actúa sobre el metabolismo del calcio y fósforo."
+    ],
+    "correct": 1,
+    "exp": "La GH reduce la captación de glucosa por el músculo y tejido adiposo (efecto antiinsulínico o diabetógeno), aumenta la gluconeogénesis hepática y estimula la lipólisis liberando ácidos grasos libres."
+  },
+  {
+    "q": "17. ¿Qué estímulo fisiológico es el más potente para desencadenar la liberación de ADH (vasopresina) por la neurohipófisis?",
+    "options": [
+      "A) Un aumento ligero de la presión arterial.",
+      "B) El aumento de la osmolaridad plasmática detectado por los osmorreceptores hipotalámicos.",
+      "C) La disminución de la glucemia.",
+      "D) La hiperpotasemia moderada."
+    ],
+    "correct": 1,
+    "exp": "El aumento de la osmolaridad plasmática (incluso un 1-2%) es el estímulo fisiológico más sensible y potente para la secreción de ADH."
+  },
+  {
+    "q": "18. En la clínica endocrina, un adenoma hipofisario productor de GH en un adulto (con las placas epifisarias ya cerradas) provoca:",
+    "options": [
+      "A) Gigantismo.",
+      "B) Acromegalia.",
+      "C) Enanismo hipofisario.",
+      "D) Síndrome de Cushing."
+    ],
+    "correct": 1,
+    "exp": "En el adulto, al estar cerradas las fisis (cartílagos de crecimiento), el exceso de GH no produce crecimiento en altura (gigantismo), sino crecimiento de huesos planos, partes acras y visceromegalia (acromegalia)."
+  },
+  {
+    "q": "19. ¿Cuál es el efecto principal de la oxitocina durante la lactancia materna?",
+    "options": [
+      "A) Estimular la síntesis de leche en las células alveolares mamarias.",
+      "B) Inducir la contracción de las células mioepiteliales para la eyección láctea.",
+      "C) Inhibir la secreción de prolactina.",
+      "D) Reducir el flujo sanguíneo hacia la glándula mamaria."
+    ],
+    "correct": 1,
+    "exp": "La prolactina estimula la producción/síntesis de leche, mientras que la oxitocina induce el reflejo de eyección (bajada de la leche) al contraer las células mioepiteliales."
+  },
+  {
+    "q": "20. ¿Qué péptido hipotalámico inhibe potentemente la secreción de GH por la adenohipófisis?",
+    "options": [
+      "A) GHRH.",
+      "B) Somatostatina (GHIH).",
+      "C) TRH.",
+      "D) CRH."
+    ],
+    "correct": 1,
+    "exp": "La somatostatina (GHIH) inhibe la liberación de GH (y también de TSH en menor medida). La GHRH es la que la estimula."
+  },
+  {
+    "q": "21. En la diabetes insípida central (por déficit de ADH), ¿cuál es el hallazgo urinario y plasmático más característico?",
+    "options": [
+      "A) Oliguria con orina muy concentrada e hiponatremia.",
+      "B) Poliuria con orina muy diluida (hipoosmolar) e hiperosmolaridad plasmática si no compensa con ingesta.",
+      "C) Glucosuria masiva con cetoacidosis.",
+      "D) Proteinuria nefrótica y edema generalizado."
+    ],
+    "correct": 1,
+    "exp": "Sin ADH, el túbulo colector renal es impermeable al agua, produciendo grandes volúmenes de orina diluida (poliuria acuosa) y tendencia a la hipernatremia/hiperosmolaridad plasmática."
+  },
+  {
+    "q": "22. ¿Cuál de las siguientes hormonas adenohipofisarias comparte una subunidad alfa idéntica con la hCG, la LH y la FSH?",
+    "options": [
+      "A) GH.",
+      "B) ACTH.",
+      "C) TSH.",
+      "D) Prolactina."
+    ],
+    "correct": 2,
+    "exp": "Las hormonas glucoproteicas (TSH, LH, FSH y hCG) son heterodímeros que comparten la misma subunidad alfa y se diferencian en su subunidad beta, que les confiere especificidad."
+  },
+  {
+    "q": "23. ¿Cuál es el paso limitante y esencial en la síntesis de hormonas tiroideas que ocurre en el coloide folicular catalizado por la peroxidasa tiroidea (TPO)?",
+    "options": [
+      "A) El transporte pasivo de yoduro al interior de la célula folicular.",
+      "B) La oxidación del yoduro y la organificación (yodación de residuos de tirosina en la tiroglobulina).",
+      "C) La unión de T4 a la globulina fijadora de tiroxina (TBG) en el plasma.",
+      "D) La degradación de la tiroglobulina en el hígado."
+    ],
+    "correct": 1,
+    "exp": "La peroxidasa tiroidea (TPO) oxida el yoduro (I- a I2), lo incorpora a las tirosinas de la tiroglobulina (organificación) formando MIT y DIT, y acopla estas moléculas para formar T3 y T4."
+  },
+  {
+    "q": "24. Comparando T4 (tiroxina) y T3 (triyodotironina), ¿cuál de las siguientes afirmaciones es correcta?",
+    "options": [
+      "A) La T4 tiene mayor afinidad por el receptor nuclear y una vida media más corta que la T3.",
+      "B) La tiroides secreta mayor cantidad de T4, pero la T3 es biológicamente mucho más potente.",
+      "C) La T3 circula en concentraciones plasmáticas 50 veces superiores a la T4.",
+      "D) La T4 no puede convertirse en T3 en los tejidos periféricos."
+    ],
+    "correct": 1,
+    "exp": "La glándula tiroides produce mayoritariamente T4 (prohormona), que tiene vida media más larga; en los tejidos periféricos las desyodasas la convierten en T3, la forma más activa."
+  },
+  {
+    "q": "25. En un hipotiroidismo primario (por fallo intrínseco de la glándula tiroides), ¿qué perfil analítico esperamos encontrar?",
+    "options": [
+      "A) TSH baja y T4 libre baja.",
+      "B) TSH elevada y T4 libre baja.",
+      "C) TSH elevada y T4 libre elevada.",
+      "D) TSH normal y T3 elevada."
+    ],
+    "correct": 1,
+    "exp": "Al fallar la tiroides, caen T3 y T4 libres; se pierde el feedback negativo sobre la hipófisis, lo que provoca una elevación compensatoria de la TSH."
+  },
+  {
+    "q": "26. ¿Qué efecto metabólico ejercen las hormonas tiroideas sobre la tasa metabólica basal (TMB) y la termogénesis?",
+    "options": [
+      "A) Disminuyen el consumo de oxígeno y la producción de calor.",
+      "B) Aumentan la actividad de la bomba Na+/K+-ATPasa, elevando el consumo de oxígeno y la producción de calor.",
+      "C) Inhiben la glucogenólisis y la lipólisis.",
+      "D) Bloquean la expresión de receptores beta-adrenérgicos en el corazón."
+    ],
+    "correct": 1,
+    "exp": "Las hormonas tiroideas estimulan la transcripción de la bomba Na+/K+-ATPasa y la respiración mitocondrial, aumentando el metabolismo basal y el calor (efecto calorigénico)."
+  },
+  {
+    "q": "27. ¿Qué célula del parénquima tiroideo es la responsable de sintetizar y secretar la hormona calcitonina?",
+    "options": [
+      "A) Las células foliculares principales.",
+      "B) Las células parafoliculares o células C.",
+      "C) Los macrófagos intersticiales.",
+      "D) Las células oxífilas."
+    ],
+    "correct": 1,
+    "exp": "Las células foliculares producen T3/T4 y almacenan coloide; las células parafoliculares (células C) secretan calcitonina en respuesta a la hipercalcemia."
+  },
+  {
+    "q": "28. ¿Por qué los pacientes con hipertiroidismo suelen presentar taquicardia, palpitaciones y temblor fino?",
+    "options": [
+      "A) Porque las hormonas tiroideas destruyen el nódulo sinusal.",
+      "B) Porque T3 aumenta la expresión y sensibilidad de los receptores beta-adrenérgicos en el miocardio.",
+      "C) Porque la TSH estimula directamente los canales de sodio cardíacos.",
+      "D) Porque se produce una hipoglucemia severa."
+    ],
+    "correct": 1,
+    "exp": "Las hormonas tiroideas potencian el sistema nervioso simpático al incrementar la síntesis y afinidad de los receptores beta-adrenérgicos (efecto permisivo)."
+  },
+  {
+    "q": "29. El bocio (agrandamiento difuso de la tiroides) en un déficit grave de yodo en la dieta se produce directamente como consecuencia de:",
+    "options": [
+      "A) La acción trófica continuada de la TSH elevada por falta de feedback negativo de T3/T4.",
+      "B) El exceso de calcitonina.",
+      "C) La hiperestimulación por la hormona paratiroidea (PTH).",
+      "D) La acumulación de colesterol en los folículos."
+    ],
+    "correct": 0,
+    "exp": "Sin yodo no hay síntesis suficiente de T3/T4, lo que eleva la TSH; la TSH ejerce un efecto trófico que produce hipertrofia e hiperplasia de las células foliculares (bocio)."
+  },
+  {
+    "q": "30. ¿Cuál es la función del simportador Na+/I- (NIS) situado en la membrana basolateral de la célula folicular tiroidea?",
+    "options": [
+      "A) Expulsar el yodo hacia la sangre.",
+      "B) Captar yoduro desde la sangre al interior celular mediante transporte activo secundario.",
+      "C) Acoplar MIT y DIT para formar T3.",
+      "D) Secretar tiroglobulina hacia el plasma."
+    ],
+    "correct": 1,
+    "exp": "El simportador NIS concentra yoduro en la célula folicular aprovechando el gradiente de sodio generado por la bomba Na+/K+-ATPasa."
+  },
+  {
+    "q": "31. ¿Qué papel desempeñan las hormonas tiroideas en el desarrollo fetal y neonatal?",
+    "options": [
+      "A) Son prescindibles hasta la pubertad.",
+      "B) Son indispensables para la maduración del sistema nervioso central y el crecimiento esquelético; su déficit causa cretinismo.",
+      "C) Solo regulan el peso corporal al nacer.",
+      "D) Inhiben la mielinización axonal."
+    ],
+    "correct": 1,
+    "exp": "El déficit de hormonas tiroideas durante la vida fetal y neonatal provoca retraso mental irreversible y talla baja (cretinismo) por fallo en la mielinización y maduración neuronal."
+  },
+  {
+    "q": "32. ¿Qué hormona convierte periféricamente la T4 en T3 inversa (rT3), una forma biológicamente inactiva?",
+    "options": [
+      "A) La peroxidasa tiroidea.",
+      "B) La desyodasa tipo 3 (5-desyodasa de anillo interno).",
+      "C) La adenilato ciclasa.",
+      "D) La 5'-desyodasa tipo 1."
+    ],
+    "correct": 1,
+    "exp": "La desyodación en el anillo interno produce rT3 (inactiva), un mecanismo fisiológico de regulación en situaciones de ayuno o enfermedad grave."
+  },
+  {
+    "q": "33. En la corteza suprarrenal, ¿qué capa es la responsable exclusiva de la síntesis y secreción de aldosterona?",
+    "options": [
+      "A) Zona fascicular.",
+      "B) Zona reticular.",
+      "C) Zona glomerular.",
+      "D) Médula suprarrenal."
+    ],
+    "correct": 2,
+    "exp": "La zona glomerular (la más externa) expresa la enzima aldosterona sintasa y produce mineralocorticoides (aldosterona). La fascicular produce cortisol y la reticular andrógenos."
+  },
+  {
+    "q": "34. ¿Cuál es el principal regulador fisiológico de la secreción de aldosterona por la zona glomerular?",
+    "options": [
+      "A) La hormona adrenocorticotropa (ACTH) exclusivamente.",
+      "B) El sistema renina-angiotensina-aldosterona (angiotensina II) y el aumento del potasio plasmático (hiperpotasemia).",
+      "C) La insulina.",
+      "D) La hormona antidiurética (ADH)."
+    ],
+    "correct": 1,
+    "exp": "A diferencia del cortisol (regulado estrictamente por ACTH), la aldosterona responde principalmente a la angiotensina II y a la hiperpotasemia."
+  },
+  {
+    "q": "35. A nivel renal (túbulo contorneado distal y túbulo colector), ¿qué efecto neto produce la aldosterona?",
+    "options": [
+      "A) Excreción de sodio y reabsorción de potasio.",
+      "B) Reabsorción de sodio y agua, junto con secreción (excreción) de potasio e hidrogeniones (H+).",
+      "C) Inhibición de la bomba Na+/K+-ATPasa.",
+      "D) Pérdida masiva de bicarbonato en la orina."
+    ],
+    "correct": 1,
+    "exp": "La aldosterona estimula la reabsorción de Na+ (arrastrando agua y elevando la volemia/presión arterial) y promueve la eliminación urinaria de K+ y H+."
+  },
+  {
+    "q": "36. ¿Cómo varía normalmente la secreción de cortisol a lo largo de un día (ritmo circadiano)?",
+    "options": [
+      "A) Alcanza su pico máximo a medianoche y su mínimo al despertar.",
+      "B) Presenta un pico máximo a primera hora de la mañana (aprox. 8:00 h) y un mínimo hacia la medianoche.",
+      "C) Se mantiene completamente constante durante las 24 horas.",
+      "D) Solo se secreta tras la ingesta de alimentos."
+    ],
+    "correct": 1,
+    "exp": "El eje CRH-ACTH-cortisol sigue un marcado ritmo circadiano controlado por el núcleo supraquiasmático, con valores máximos matutinos y mínimos nocturnos."
+  },
+  {
+    "q": "37. ¿Qué efecto metabólico y sobre el sistema inmunitario caracteriza a los glucocorticoides (cortisol) a concentraciones elevadas?",
+    "options": [
+      "A) Anabolismo proteico, hipoglucemia y potenciación de la respuesta inflamatoria.",
+      "B) Gluconeogénesis hepática, catabolismo proteico muscular e inmunosupresión/efecto antiinflamatorio.",
+      "C) Aumento de la síntesis de prostaglandinas y leucotrienos.",
+      "D) Estimulación de la captación de glucosa por el músculo esquelético."
+    ],
+    "correct": 1,
+    "exp": "El cortisol moviliza energía (gluconeogénesis, proteólisis, lipólisis) y ejerce una potente acción antiinflamatoria e inmunosupresora (inhibe fosfolipasa A2 y citocinas)."
+  },
+  {
+    "q": "38. Un paciente con un adenoma suprarrenal productor de cortisol (Síndrome de Cushing primario/independiente de ACTH) presentará:",
+    "options": [
+      "A) Cortisol elevado y ACTH elevada.",
+      "B) Cortisol elevado y ACTH suprimida (baja).",
+      "C) Cortisol bajo y ACTH elevada.",
+      "D) Cortisol bajo y ACTH baja."
+    ],
+    "correct": 1,
+    "exp": "La producción autónoma de cortisol por el tumor suprarrenal ejerce un fuerte feedback negativo sobre la hipófisis y el hipotálamo, suprimiendo la ACTH."
+  },
+  {
+    "q": "39. ¿Por qué en la insuficiencia suprarrenal primaria (enfermedad de Addison) aparece hiperpigmentación cutánea y de mucosas?",
+    "options": [
+      "A) Por la acumulación de colesterol en la epidermis.",
+      "B) Porque la ACTH elevada deriva de la proopiomelanocortina (POMC), que comparte secuencia con la hormona estimulante de melanocitos (MSH).",
+      "C) Por el exceso de aldosterona.",
+      "D) Por el déficit de catecolaminas."
+    ],
+    "correct": 1,
+    "exp": "Al faltar cortisol, se eleva enormemente la POMC hipofisaria, precursora tanto de la ACTH como de péptidos con actividad melanocítica (MSH), causando hiperpigmentación."
+  },
+  {
+    "q": "40. La médula suprarrenal es funcionalmente análoga a:",
+    "options": [
+      "A) Un ganglio simpático modificado cuyas células cromafines secretan catecolaminas (principalmente adrenalina) a la sangre.",
+      "B) Un ganglio parasimpático productor de acetilcolina.",
+      "C) Una glándula exocrina.",
+      "D) Una extensión de la adenohipófisis."
+    ],
+    "correct": 0,
+    "exp": "Las células cromafines de la médula derivan de la cresta neural y están inervadas por fibras simpáticas preganglionares; liberan adrenalina (80%) y noradrenalina (20%)."
+  },
+  {
+    "q": "41. ¿Qué enzima exclusiva de la médula suprarrenal cataliza la conversión de noradrenalina en adrenalina y es inducida por el cortisol procedente de la corteza?",
+    "options": [
+      "A) Tirosina hidroxilasa.",
+      "B) Feniletanolamina N-metiltransferasa (PNMT).",
+      "C) Monoaminooxidasa (MAO).",
+      "D) 21-hidroxilasa."
+    ],
+    "correct": 1,
+    "exp": "El flujo sanguíneo que atraviesa la corteza hacia la médula lleva altas concentraciones de cortisol, que induce la enzima PNMT necesaria para metilar la noradrenalina a adrenalina."
+  },
+  {
+    "q": "42. La enzima cuyo déficit causa con mayor frecuencia hiperplasia suprarrenal congénita (HSC), desviando los precursores hacia la síntesis de andrógenos, es:",
+    "options": [
+      "A) Aldosterona sintasa.",
+      "B) 21-hidroxilasa.",
+      "C) Peroxidasa tiroidea.",
+      "D) Aromatasa."
+    ],
+    "correct": 1,
+    "exp": "El déficit de 21-hidroxilasa bloquea la síntesis de cortisol y aldosterona, eleva la ACTH y desvía los precursores hacia la vía de los andrógenos suprarrenales."
+  },
+  {
+    "q": "43. En los islotes de Langerhans, ¿qué proporción y función tienen las células beta respecto a las alfa?",
+    "options": [
+      "A) Las células alfa son el 70% y secretan insulina; las beta el 20% y secretan glucagón.",
+      "B) Las células beta son las más abundantes (aprox. 60-70%) y secretan insulina; las alfa secretan glucagón.",
+      "C) Ambas secretan insulina, pero las alfa solo en ayuno.",
+      "D) Las células delta son las más abundantes y secretan glucagón."
+    ],
+    "correct": 1,
+    "exp": "En los islotes pancreáticos, las células beta (centro del islote) son mayoritarias y secretan insulina; las alfa (periferia) secretan glucagón; las delta secretan somatostatina."
+  },
+  {
+    "q": "44. ¿Cuál es el mecanismo molecular por el que el aumento de glucosa intracelular en la célula beta pancreática induce la exocitosis de insulina?",
+    "options": [
+      "A) La glucosa abre canales de potasio, hiperpolarizando la célula.",
+      "B) El aumento de ATP cierra canales de K+ dependientes de ATP, despolariza la membrana y abre canales de Ca2+ dependientes de voltaje.",
+      "C) La glucosa inhibe la entrada de calcio.",
+      "D) La glucosa activa directamente la adenilato ciclasa."
+    ],
+    "correct": 1,
+    "exp": "La glucosa entra por GLUT2, se metaboliza produciendo ATP; el ATP cierra los canales K-ATP, lo que despolariza la membrana, abre canales de Ca2+ y desencadena la exocitosis de insulina."
+  },
+  {
+    "q": "45. ¿Qué transportador de glucosa es dependiente de insulina y responsable de la captación rápida de glucosa en el músculo esquelético y el tejido adiposo?",
+    "options": [
+      "A) GLUT1.",
+      "B) GLUT2.",
+      "C) GLUT4.",
+      "D) SGLT1."
+    ],
+    "correct": 2,
+    "exp": "La insulina activa la translocación de vesículas con transportadores GLUT4 desde el citoplasma hacia la membrana plasmática en músculo y tejido adiposo."
+  },
+  {
+    "q": "46. ¿Qué marcador bioquímico permite diferenciar en clínica la producción endógena de insulina por el páncreas de la administración de insulina exógena?",
+    "options": [
+      "A) La hemoglobina glicosilada (HbA1c).",
+      "B) El péptido C, ya que se secreta en cantidades equimolares con la insulina endógena.",
+      "C) La glucemia en ayunas.",
+      "D) Los cuerpos cetónicos en orina."
+    ],
+    "correct": 1,
+    "exp": "Al procesarse la proinsulina, se escinde en insulina y péptido C en proporción 1:1. Las preparaciones farmacológicas de insulina no contienen péptido C."
+  },
+  {
+    "q": "47. ¿Qué efecto principal ejerce el glucagón sobre el hígado durante el ayuno?",
+    "options": [
+      "A) Estimula la glucogenogénesis y la lipogénesis.",
+      "B) Estimula la glucogenólisis, la gluconeogénesis y la cetogénesis hepática.",
+      "C) Inhibe la liberación hepática de glucosa.",
+      "D) Estimula la captación de glucosa por el músculo esquelético."
+    ],
+    "correct": 1,
+    "exp": "El glucagón (a través de receptores Gs y AMPc) es la principal hormona hiperglucemiante en el ayuno: degrada glucógeno, sintetiza nueva glucosa y favorece la formación de cuerpos cetónicos."
+  },
+  {
+    "q": "48. ¿Por qué en la diabetes mellitus tipo 1 descompensada se produce cetoacidosis diabética?",
+    "options": [
+      "A) Por el exceso de insulina que bloquea la lipólisis.",
+      "B) Por el déficit absoluto de insulina acompañado de exceso relativo de glucagón, que dispara la lipólisis y la oxidación de ácidos grasos a cuerpos cetónicos.",
+      "C) Por una ingesta excesiva de agua.",
+      "D) Por la inhibición completa de la gluconeogénesis hepática."
+    ],
+    "correct": 1,
+    "exp": "Sin insulina se frena la captación de glucosa y se libera la lipólisis masiva; los ácidos grasos libres llegan al hígado y se transforman en cuerpos cetónicos ácidos (acetoacetato y beta-hidroxibutirato)."
+  },
+  {
+    "q": "49. ¿Cuál es el efecto de la somatostatina producida por las células delta de los islotes pancreáticos?",
+    "options": [
+      "A) Estimular la secreción de insulina y glucagón.",
+      "B) Inhibir de forma paracrina la secreción tanto de insulina como de glucagón.",
+      "C) Aumentar el vaciamiento gástrico.",
+      "D) Potenciar la lipólisis en el tejido adiposo."
+    ],
+    "correct": 1,
+    "exp": "La somatostatina actúa como un freno paracrino local que inhibe la liberación de insulina, glucagón y otras hormonas gastrointestinales."
+  },
+  {
+    "q": "50. ¿Por qué la administración oral de glucosa induce una mayor secreción de insulina que la misma dosis de glucosa administrada por vía intravenosa (efecto incretina)?",
+    "options": [
+      "A) Porque el intestino absorbe insulina directamente de los alimentos.",
+      "B) Porque la glucosa oral estimula la liberación de hormonas intestinales como GLP-1 y GIP, que potencian la secreción de insulina.",
+      "C) Porque la vía intravenosa destruye los receptores GLUT4.",
+      "D) Porque la insulina oral se degrada en el estómago."
+    ],
+    "correct": 1,
+    "exp": "El efecto incretina se debe a la secreción de péptidos intestinales (GLP-1 y GIP) en respuesta a los nutrientes en la luz digestiva, que amplifican la respuesta insulínica de la célula beta."
+  }
+];
+        let userAnswers = new Array(questions.length).fill(null);
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+            questions.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = 'q-card-' + idx;
+
+                const title = document.createElement('div');
+                title.className = 'question-title';
+                title.textContent = item.q;
+                card.appendChild(title);
+
+                const optsDiv = document.createElement('div');
+                optsDiv.className = 'options';
+
+                item.options.forEach((optText, optIdx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.textContent = optText;
+                    btn.id = `q-${idx}-opt-${optIdx}`;
+                    btn.onclick = () => selectAnswer(idx, optIdx);
+                    optsDiv.appendChild(btn);
+                });
+
+                card.appendChild(optsDiv);
+
+                const expDiv = document.createElement('div');
+                expDiv.className = 'explanation';
+                expDiv.id = 'exp-' + idx;
+                card.appendChild(expDiv);
+
+                container.appendChild(card);
+            });
+        }
+
+        function selectAnswer(qIdx, optIdx) {
+            if (userAnswers[qIdx] !== null) return;
+            userAnswers[qIdx] = optIdx;
+
+            const item = questions[qIdx];
+            const isCorrect = (optIdx === item.correct);
+
+            for (let i = 0; i < item.options.length; i++) {
+                const btn = document.getElementById(`q-${qIdx}-opt-${i}`);
+                btn.disabled = true;
+                if (i === optIdx) {
+                    btn.classList.add(isCorrect ? 'correct-selected' : 'wrong-selected');
+                }
+                if (!isCorrect && i === item.correct) {
+                    btn.classList.add('correct-reveal');
+                }
+            }
+
+            const expDiv = document.getElementById('exp-' + qIdx);
+            expDiv.style.display = 'block';
+            if (isCorrect) {
+                expDiv.classList.add('ok');
+                expDiv.innerHTML = `<strong>¡Correcto!</strong> ${item.exp}`;
+            } else {
+                expDiv.innerHTML = `<strong>Incorrecto.</strong> La respuesta correcta es <span class="correct-answer-highlight">${item.options[item.correct]}</span>.<br>${item.exp}`;
+            }
+
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const answered = userAnswers.filter(a => a !== null).length;
+            document.getElementById('progress-text').innerHTML = `Respondidas: <strong>${answered}</strong> / ${questions.length}`;
+        }
+
+        function showResults() {
+            let aciertos = 0;
+            let fallos = 0;
+            let blanco = 0;
+
+            userAnswers.forEach((ans, idx) => {
+                if (ans === null) {
+                    blanco++;
+                } else if (ans === questions[idx].correct) {
+                    aciertos++;
+                } else {
+                    fallos++;
+                }
+            });
+
+            const total = questions.length;
+            const penalizacion = fallos / 3;
+            const rawPuntos = aciertos - penalizacion;
+            const puntos = Math.max(0, rawPuntos);
+            const nota10 = (puntos / total) * 10;
+
+            let valoracion = "";
+            if (nota10 < 5) valoracion = "Suspenso (repasar apuntes)";
+            else if (nota10 < 6) valoracion = "Aprobado / Suficiente";
+            else if (nota10 < 7) valoracion = "Bien";
+            else if (nota10 < 9) valoracion = "Notable";
+            else valoracion = "Sobresaliente";
+
+            const resDiv = document.getElementById('results');
+            resDiv.style.display = 'block';
+            resDiv.innerHTML = `
+                <h2>Resultados Finales — Bloque 1</h2>
+                <div class="stats-grid">
+                    <div class="stat-box"><div class="stat-value" style="color:#2e7d32;">${aciertos}</div><div class="stat-label">Aciertos (+1)</div></div>
+                    <div class="stat-box"><div class="stat-value" style="color:#e65100;">${fallos}</div><div class="stat-label">Fallos (-1/3)</div></div>
+                    <div class="stat-box"><div class="stat-value" style="color:#64748b;">${blanco}</div><div class="stat-label">En blanco (0)</div></div>
+                    <div class="stat-box"><div class="stat-value" style="color:#b91c1c;">-${penalizacion.toFixed(2)}</div><div class="stat-label">Penalización (${fallos} / 3)</div></div>
+                </div>
+                <p><strong>Fórmula aplicada:</strong> ${aciertos} - (${fallos} / 3) = <strong>${puntos.toFixed(2)} / ${total}</strong> puntos ${rawPuntos < 0 ? '(acotado a 0)' : ''}</p>
+                <p><strong>Nota equivalente sobre 10:</strong> <span style="font-size:1.3rem; font-weight:bold; color:#0d47a1;">${nota10.toFixed(2)} / 10</span></p>
+                <div class="grade-badge">${valoracion}</div>
+            `;
+            resDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetQuiz() {
+            if (!confirm('¿Seguro que quieres reiniciar todas las respuestas?')) return;
+            userAnswers.fill(null);
+            document.getElementById('results').style.display = 'none';
+            renderQuiz();
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        renderQuiz();
+    </script>
+</body>
+</html>
