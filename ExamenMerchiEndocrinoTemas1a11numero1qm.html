@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen Merchi - Sistema Endocrino (Temas 1 a 11)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --primary: #1a365d;
+    --accent: #2b6cb0;
+    --border: #cbd5e1;
+    --text: #1e293b;
+    --muted: #64748b;
+    --ok: #2e7d32;
+    --ok-bg: #e8f5e9;
+    --err: #c62828;
+    --err-bg: #ffebee;
+    --blank: #b45309;
+    --blank-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 0;
+    line-height: 1.55;
+  }
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff;
+    padding: 20px 16px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+  header h1 {
+    margin: 0 0 6px 0;
+    font-size: 1.45rem;
+  }
+  header p {
+    margin: 0;
+    font-size: 0.92rem;
+    opacity: 0.92;
+  }
+  .status-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+  .status-info {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--primary);
+  }
+  .btn {
+    border: none;
+    border-radius: 6px;
+    padding: 9px 16px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+  .btn:hover { opacity: 0.9; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-submit { background: var(--ok); color: #fff; }
+  .btn-reset { background: #64748b; color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  main {
+    max-width: 900px;
+    margin: 20px auto 60px auto;
+    padding: 0 14px;
+  }
+  .notice {
+    background: #eff6ff;
+    border-left: 4px solid var(--accent);
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+  }
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .q-meta {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .q-text {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 14px;
+    color: #0f172a;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .option-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    background: #fff;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .option-label:hover {
+    background: #f8fafc;
+    border-color: var(--accent);
+  }
+  .option-label.selected {
+    background: #eff6ff;
+    border-color: var(--accent);
+  }
+  .option-label input[type="radio"] {
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+  .option-text {
+    font-size: 0.94rem;
+    color: var(--text);
+  }
+  .q-actions {
+    margin-top: 10px;
+    text-align: right;
+  }
+  .clear-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 0.82rem;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+  .clear-btn:hover { color: var(--err); }
+  .results-panel {
+    display: none;
+    background: #fff;
+    border: 2px solid var(--primary);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  .results-panel h2 {
+    margin-top: 0;
+    color: var(--primary);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .stat-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+  }
+  .stat-val {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--primary);
+  }
+  .stat-lbl {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .final-grade {
+    font-size: 2rem;
+    font-weight: 900;
+    text-align: center;
+    padding: 16px;
+    border-radius: 10px;
+    margin: 16px 0;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: var(--ok);
+  }
+  .final-grade.fail {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: var(--err);
+  }
+  .review-section h3 {
+    margin-top: 24px;
+    color: var(--primary);
+  }
+  .review-item {
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    font-size: 0.92rem;
+  }
+  .review-item.wrong {
+    background: var(--err-bg);
+    border-left: 4px solid var(--err);
+  }
+  .review-item.blank {
+    background: var(--blank-bg);
+    border-left: 4px solid var(--blank);
+  }
+  .footer-submit {
+    text-align: center;
+    margin: 30px 0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Examen Merchi · Sistema Endocrino</h1>
+  <p>70 preguntas universitarias de Medicina (Temas 1 al 11) · Modalidad examen real</p>
+</header>
+
+<div class="status-bar">
+  <div class="status-info" id="progressText">Respondidas: 0 / 70 | En blanco: 70</div>
+  <div>
+    <button class="btn btn-reset" id="resetBtn" onclick="resetExam()">Reiniciar</button>
+    <button class="btn btn-submit" id="topSubmitBtn" onclick="submitExam()">Entregar examen y corregir</button>
+  </div>
+</div>
+
+<main>
+  <div class="notice">
+    <strong>Instrucciones del examen:</strong> Dispones de 70 preguntas tipo test basadas exclusivamente en los apuntes de <em>imprimir endocrino.pdf</em> (Temas 1 a 11). Puedes cambiar tus respuestas o dejarlas en blanco en cualquier momento antes de entregar. <strong>Corrección:</strong> cada acierto suma 1 punto, cada fallo resta 1/3 de punto (3 fallos restan 1 acierto) y las respuestas en blanco ni suman ni restan. La nota final se calcula sobre 10 (mínimo 0,00). Tus respuestas se guardan automáticamente en este navegador.
+  </div>
+
+  <div class="results-panel" id="resultsPanel"></div>
+
+  <form id="examForm"></form>
+
+  <div class="footer-submit">
+    <button class="btn btn-submit" id="bottomSubmitBtn" onclick="submitExam()" style="padding:13px 28px; font-size:1.05rem;">Entregar examen y corregir</button>
+  </div>
+</main>
+
+<script>
+const QUESTIONS = [
+  {
+    "id": 1,
+    "tema": "Tema 1: Introducción al Sistema Endocrino",
+    "enunciado": "En el estudio de los mecanismos de regulación fisiológica del organismo, el sistema endocrino y el sistema nervioso comparten funciones de integración, pero presentan diferencias estructurales y cinéticas fundamentales. ¿Cuál de las siguientes afirmaciones describe con mayor precisión la diferencia en la transmisión de señales y la respuesta tisular entre ambos sistemas?",
+    "opciones": {
+      "A": "El sistema nervioso utiliza el torrente sanguíneo para distribuir neurotransmisores hacia múltiples órganos, manteniendo efectos fisiológicos prolongados durante varios días o semanas.",
+      "B": "El sistema nervioso transmite señales eléctricas y químicas a través de sinapsis localizadas, generando respuestas rápidas y de corta duración en células diana específicas.",
+      "C": "El sistema endocrino libera mediadores químicos directamente a los conductos excretores locales, produciendo respuestas lentas pero extremadamente focalizadas en tejidos contiguos.",
+      "D": "El sistema endocrino depende exclusivamente de la cercanía anatómica entre la célula emisora y la receptora para garantizar que las hormonas no sufran degradación hepática."
+    },
+    "correcta": "B",
+    "explicacion": "La opción A es correcta porque el sistema nervioso emplea impulsos eléctricos y neurotransmisores en sinapsis concretas para lograr respuestas rápidas y breves. B es falsa porque las glándulas endocrinas carecen de conductos excretores y vierten a la sangre. C es falsa porque los neurotransmisores actúan localmente en la sinapsis, no por vía sanguínea sistémica. D es falsa porque la acción endocrina se realiza a distancia mediante la circulación general."
+  },
+  {
+    "id": 2,
+    "tema": "Tema 1: Introducción al Sistema Endocrino",
+    "enunciado": "Cuando una célula secretora libera una sustancia química al líquido extracelular que actúa sobre receptores situados en la membrana de células vecinas de un tipo distinto sin ingresar de forma significativa en la circulación sistémica, estamos ante un mecanismo de comunicación celular que se clasifica específicamente como:",
+    "opciones": {
+      "A": "Comunicación paracrina dirigida a células diana adyacentes dentro del mismo tejido.",
+      "B": "Comunicación autocrina en la que la señal regula exclusivamente la propia célula emisora.",
+      "C": "Comunicación endocrina clásica dependiente del transporte plasmático unido a proteínas.",
+      "D": "Comunicación neuroendocrina mediada por neuronas secretoras hacia capilares portales."
+    },
+    "correcta": "A",
+    "explicacion": "La opción B define correctamente la comunicación paracrina, en la que el mensajero difunde por el intersticio hacia células vecinas. A requiere circulación sistémica. C implica que el ligando actúa sobre la misma célula que lo sintetiza. D exige la participación de neuronas que vierten hormonas a la sangre."
+  },
+  {
+    "id": 3,
+    "tema": "Tema 1: Introducción al Sistema Endocrino",
+    "enunciado": "Respecto a la embriología de las glándulas endocrinas, estas derivan de las tres hojas embrionarias (ectodermo, mesodermo y endodermo) y su origen determina en gran medida su naturaleza histológica y tipo hormonal. ¿Cuál de las siguientes asociaciones entre glándula endocrina y su origen embrionario es completamente correcta?",
+    "opciones": {
+      "A": "La glándula tiroides y las paratiroides derivan del mesodermo intermedio, desarrollando posteriormente una migración descendente hacia la región cervical anterior.",
+      "B": "Los islotes pancreáticos proceden del ectodermo superficial, compartiendo el mismo linaje embriológico que la glándula pineal y la neurohipófisis.",
+      "C": "La adenohipófisis se origina a partir de la bolsa de Rathke derivada del ectodermo oral, mientras que la médula suprarrenal deriva de la cresta neural.",
+      "D": "La corteza suprarrenal y las gónadas proceden del endodermo, lo que explica su capacidad para sintetizar hormonas esteroideas derivadas del colesterol."
+    },
+    "correcta": "C",
+    "explicacion": "La opción B es correcta: la adenohipófisis nace del ectodermo oral (bolsa de Rathke) y la médula suprarrenal de la cresta neural (neuroectodermo). A es falsa porque la corteza suprarrenal y las gónadas derivan del mesodermo. C es falsa porque tiroides y paratiroides derivan del endodermo faríngeo. D es falsa porque el páncreas deriva del endodermo."
+  },
+  {
+    "id": 4,
+    "tema": "Tema 1: Introducción al Sistema Endocrino",
+    "enunciado": "Las glándulas endocrinas propiamente dichas comparten una serie de rasgos histológicos y funcionales que permiten diferenciarlas de las glándulas exocrinas. ¿Cuál de las siguientes características es propia y definitoria del parénquima endocrino clásico?",
+    "opciones": {
+      "A": "Secreción exclusiva de proteínas enzimáticas mediante mecanismos de exocitosis regulada hacia el interior del tubo digestivo proximal.",
+      "B": "Presencia de conductos excretores revestidos de epitelio estratificado que conducen la secreción hacia una luz glandular o superficie corporal.",
+      "C": "Organización en cordones, nidos o folículos rodeados por una densa red de capilares fenestrados que facilitan el paso hormonal hacia la sangre.",
+      "D": "Ausencia total de vascularización intrínseca, obteniendo nutrientes y liberando hormonas únicamente mediante difusión simple a través del pericondrio."
+    },
+    "correcta": "C",
+    "explicacion": "La opción B es correcta: las glándulas endocrinas se disponen en cordones, nidos o folículos en íntimo contacto con una abundante red de capilares fenestrados. A describe glándulas exocrinas. C es propia del páncreas exocrino y glándulas digestivas. D es falsa porque poseen una altísima vascularización."
+  },
+  {
+    "id": 5,
+    "tema": "Tema 2: Hormonas y Receptores",
+    "enunciado": "En función de su estructura química y solubilidad, las hormonas presentan diferencias marcadas en su transporte plasmático, vida media y localización de sus receptores. ¿Qué perfil farmacocinético y celular caracteriza de forma característica a las hormonas esteroideas y tiroideas?",
+    "opciones": {
+      "A": "Son hidrosolubles, circulan mayoritariamente libres en el plasma, tienen una vida media de pocos minutos y se unen a receptores de membrana plasmática.",
+      "B": "Son liposolubles, circulan en gran proporción unidas a proteínas transportadoras plasmáticas, tienen vidas medias prolongadas y actúan sobre receptores intracelulares.",
+      "C": "Se almacenan en grandes vesículas secretoras citoplasmáticas durante semanas y se liberan únicamente tras una despolarización axonal inducida por acetilcolina.",
+      "D": "Son incapaces de atravesar la bicapa lipídica por difusión pasiva y requieren canales proteicos dependientes de ATP para alcanzar el núcleo celular."
+    },
+    "correcta": "B",
+    "explicacion": "La opción B es correcta: al ser liposolubles, circulan unidas a proteínas transportadoras (lo que protege frente al aclaramiento renal y alarga su vida media) y atraviesan la membrana para unirse a receptores intracelulares. A y C describen hormonas peptídicas/proteicas. D es falsa porque difunden pasivamente a través de la bicapa."
+  },
+  {
+    "id": 6,
+    "tema": "Tema 2: Hormonas y Receptores",
+    "enunciado": "Durante la biosíntesis de una hormona peptídica o proteica, la molécula inicial sintetizada en el retículo endoplasmático rugoso sufre una serie de modificaciones secuenciales antes de su secreción. ¿Cuál es la secuencia correcta de maduración y procesamiento postraduccional?",
+    "opciones": {
+      "A": "Síntesis de prehormona en la mitocondria, escisión del péptido señal en la membrana plasmática y almacenamiento en el núcleo unido a histonas específicas.",
+      "B": "Síntesis de preprohormona, escisión del péptido señal en el retículo para formar prohormona y empaquetamiento en el aparato de Golgi donde se origina la hormona madura.",
+      "C": "Síntesis de prohormona en el aparato de Golgi, fosforilación en el citosol y unión a colesterol en la mitocondria antes de formar vesículas secretoras.",
+      "D": "Síntesis directa de la hormona activa en ribosomas libres del citosol, seguida de su exportación inmediata por transporte pasivo sin pasar por vesículas."
+    },
+    "correcta": "B",
+    "explicacion": "La opción A describe con exactitud el procesamiento clásico: en el RER se sintetiza la preprohormona, se escinde el péptido señal dando la prohormona, y en el aparato de Golgi/vesículas se procesa proteolíticamente para dar la hormona madura. Las demás opciones invierten orgánulos o mezclan rutas esteroideas."
+  },
+  {
+    "id": 7,
+    "tema": "Tema 2: Hormonas y Receptores",
+    "enunciado": "Un paciente presenta una mutación en la subunidad alfa de una proteína G estimuladora (Gs) que bloquea su capacidad para activar a la enzima adenilato ciclasa tras la unión hormonal al receptor de membrana. ¿Qué consecuencia bioquímica inmediata se observará en la célula diana?",
+    "opciones": {
+      "A": "Disminución de la conversión de ATP en AMP cíclico (AMPc) y ausencia de activación de la proteína quinasa A (PKA) dependiente de AMPc.",
+      "B": "Activación constitutiva de la enzima guanilato ciclasa con elevación masiva de los niveles intracelulares de GMP cíclico (GMPc).",
+      "C": "Aumento descontrolado de la hidrólisis de fosfatidilinositol-4,5-bifosfato (PIP2) hacia inositol trifosfato (IP3) y diacilglicerol (DAG).",
+      "D": "Incremento sostenido de la actividad de la proteína quinasa C (PKC) acompañado de la liberación masiva de calcio desde el retículo endoplasmático."
+    },
+    "correcta": "A",
+    "explicacion": "La proteína Gs activa la adenilato ciclasa, que convierte ATP en AMPc para activar la PKA. Si Gs no puede activarla, disminuye el AMPc y no se activa la PKA (opción A). B y C corresponden a la vía de la proteína Gq (fosfolipasa C). D corresponde a la vía del GMPc (péptido natriurético auricular / óxido nítrico)."
+  },
+  {
+    "id": 8,
+    "tema": "Tema 2: Hormonas y Receptores",
+    "enunciado": "En la vía de señalización intracelular mediada por proteínas Gq y fosfolipasa C (PLC), la escisión del fosfolípido de membrana PIP2 genera dos segundos mensajeros con funciones complementarias. ¿Cuáles son estos mensajeros y cuál es su acción directa?",
+    "opciones": {
+      "A": "IP3 que induce la liberación de calcio desde el retículo endoplasmático y DAG que junto al calcio activa a la proteína quinasa C (PKC).",
+      "B": "Ácido araquidónico que entra al núcleo para unirse a factores de transcripción y prostaglandina E2 que fosforila directamente residuos de serina.",
+      "C": "Calcio citosólico que inhibe directamente a la adenilato ciclasa y óxido nítrico que se une a receptores acoplados a tirosina quinasa.",
+      "D": "AMPc que abre canales de potasio en el retículo sarcoplásmico y GMPc que inhibe la transcripción génica de proteínas ribosomales."
+    },
+    "correcta": "A",
+    "explicacion": "La fosfolipasa C hidroliza PIP2 en IP3 (soluble, libera Ca²⁺ del retículo endoplasmático) y DAG (liposoluble en membrana, activa la PKC junto al Ca²⁺). Las demás opciones confunden otras vías de segundos mensajeros o eicosanoides."
+  },
+  {
+    "id": 9,
+    "tema": "Tema 2: Hormonas y Receptores",
+    "enunciado": "Algunas hormonas ejercen su acción biológica a través de receptores de membrana que no están acoplados a proteínas G, sino que poseen actividad enzimática intrínseca o asociada. ¿Qué mecanismo caracteriza al receptor de la insulina?",
+    "opciones": {
+      "A": "Es un receptor de siete dominios transmembrana que activa una proteína Gi inhibidora para reducir los niveles intracelulares de AMPc.",
+      "B": "Es un canal iónico regulado por ligando que permite la entrada masiva de sodio para despolarizar inmediatamente la membrana plasmática del adipocito.",
+      "C": "Es un receptor nuclear localizado en la cromatina que se une directamente a elementos de respuesta al ADN sin intervención de quinasas citosólicas.",
+      "D": "Es un receptor con actividad tirosina quinasa intrínseca que se autofosforila tras la unión del ligando y fosforila sustratos intracelulares como IRS."
+    },
+    "correcta": "D",
+    "explicacion": "El receptor de insulina es un heterotetrámero transmembrana con actividad tirosina quinasa intrínseca (opción B) que se autofosforila e inicia cascadas de señalización mediante sustratos del receptor de insulina (IRS). No es GPCR (A), ni canal iónico (C), ni receptor nuclear (D)."
+  },
+  {
+    "id": 10,
+    "tema": "Tema 2: Hormonas y Receptores",
+    "enunciado": "En la interacción entre distintas hormonas sobre un mismo órgano o tejido diana se describen fenómenos de sinergia, permisividad y antagonismo. ¿En qué consiste exactamente el efecto permisivo entre dos hormonas?",
+    "opciones": {
+      "A": "Dos hormonas producen exactamente el mismo efecto biológico y al actuar juntas su respuesta total equivale a la suma matemática de ambas por separado.",
+      "B": "Una hormona bloquea de forma competitiva el receptor nuclear de la segunda hormona, anulando completamente cualquier respuesta fisiológica en el tejido.",
+      "C": "La presencia previa o simultánea de una hormona es necesaria para que una segunda hormona pueda expresar completamente su efecto biológico sobre la célula diana.",
+      "D": "El efecto combinado de dos hormonas resulta significativamente inferior al efecto que produce cualquiera de las dos cuando se administra de manera aislada."
+    },
+    "correcta": "C",
+    "explicacion": "El efecto permisivo ocurre cuando una hormona (por ejemplo, hormonas tiroideas o cortisol) debe estar presente para que una segunda hormona (por ejemplo, catecolaminas) alcance su pleno efecto, a menudo induciendo la expresión de sus receptores. A es efecto aditivo, C es antagonismo."
+  },
+  {
+    "id": 11,
+    "tema": "Tema 3: Regulación y Comunicación Neuroendocrina",
+    "enunciado": "Los sistemas de retroalimentación negativa constituyen el principal mecanismo de mantenimiento de la homeostasis en los ejes endocrinos. ¿Cuál de las siguientes situaciones describe fielmente un mecanismo de retroalimentación negativa de asa larga?",
+    "opciones": {
+      "A": "La hormona hipotalámica estimula directamente a la hipófisis anterior para aumentar la liberación de su propia hormona trófica en el sistema porta.",
+      "B": "La hormona adenohipofisaria actúa sobre las neuronas del hipotálamo para frenar la síntesis de factores inhibidores y potenciar la secreción de la glándula periférica.",
+      "C": "El aumento de oxitocina durante el parto intensifica las contracciones uterinas, que a su vez estimulan una mayor liberación neurohipofisaria de oxitocina.",
+      "D": "La hormona secretada por la glándula periférica diana inhibe la liberación de la hormona trófica en la adenohipófisis y de la hormona liberadora en el hipotálamo."
+    },
+    "correcta": "D",
+    "explicacion": "La retroalimentación negativa de asa larga se produce cuando la hormona final de la glándula periférica (ej. cortisol, T3/T4) inhibe tanto a la hipófisis como al hipotálamo (opción B). D es un ejemplo clásico de retroalimentación positiva. C es falsa porque describe estimulación, no inhibición fisiológica."
+  },
+  {
+    "id": 12,
+    "tema": "Tema 3: Regulación y Comunicación Neuroendocrina",
+    "enunciado": "La sensibilidad de un tejido diana ante una concentración constante de hormona circulante puede variar dinámicamente mediante la regulación de sus receptores. ¿Qué proceso ocurre cuando existe una exposición crónica y excesiva a un agonista hormonal?",
+    "opciones": {
+      "A": "Regulación a la baja (down-regulation), caracterizada por la internalización y reducción del número de receptores funcionales para amortiguar la sobreestimulación.",
+      "B": "Regulación al alza (up-regulation), en la que la célula multiplica de forma exponencial la síntesis de receptores de membrana para amplificar aún más la señal.",
+      "C": "Conversión espontánea de los receptores acoplados a proteínas G en receptores nucleares independientes del ligando para evitar el agotamiento de ATP.",
+      "D": "Inhibición irreversible de la transcripción del gen de la hormona en la propia célula diana mediante retroalimentación intracrina sobre el retículo rugoso."
+    },
+    "correcta": "A",
+    "explicacion": "La exposición crónica y elevada a una hormona suele inducir una regulación a la baja (down-regulation) mediante endocitosis, degradación o desensibilización de receptores, protegiendo a la célula de una estimulación excesiva (opción A). La regulación al alza ocurre típicamente ante niveles hormonalmente bajos."
+  },
+  {
+    "id": 13,
+    "tema": "Tema 3: Regulación y Comunicación Neuroendocrina",
+    "enunciado": "Muchas hormonas no se secretan de forma continua e invariable, sino que presentan ritmos biológicos y secreción pulsátil. ¿Por qué es fisiológicamente determinante que algunas hormonas como la GnRH se liberen en pulsos y no de manera continua?",
+    "opciones": {
+      "A": "Porque las enzimas hepáticas degradan inmediatamente cualquier hormona que mantenga niveles plasmáticos estables durante más de quince minutos seguidos.",
+      "B": "Porque la liberación continua produce desensibilización y regulación a la baja de sus receptores hipofisarios, impidiendo la secreción adecuada de gonadotropinas.",
+      "C": "Porque los receptores nucleares de la adenohipófisis requieren una caída periódica del calcio sérico por debajo de niveles críticos para poder activarse.",
+      "D": "Porque la secreción pulsátil permite que la hormona atraviese la barrera hematoencefálica por difusión simple sin requerir proteínas transportadoras."
+    },
+    "correcta": "B",
+    "explicacion": "La secreción pulsátil de GnRH evita la desensibilización/down-regulation de los receptores en los gonadotropos hipofisarios. Una infusión continua suprime el eje (base fisiológica del uso clínico de análogos continuos de GnRH)."
+  },
+  {
+    "id": 14,
+    "tema": "Tema 3: Regulación y Comunicación Neuroendocrina",
+    "enunciado": "En la integración neuroendocrina, el concepto de neurosecreción hace referencia a un tipo especial de célula nerviosa. ¿Qué propiedad funcional distingue a una neurona neurosecretora de una neurona convencional del sistema nervioso central?",
+    "opciones": {
+      "A": "Carece de potencial de acción eléctrico en su axón y libera mensajeros exclusivamente desde sus dendritas hacia el líquido cefalorraquídeo ventricular.",
+      "B": "No posee receptores para neurotransmisores en su soma celular, respondiendo únicamente a variaciones mecánicas de la presión arterial en el cráneo.",
+      "C": "Recibe señales sinápticas convencionales y genera potenciales de acción, pero libera su producto químico hacia capilares sanguíneos para actuar a distancia.",
+      "D": "Sintetiza hormonas esteroideas a partir de colesterol en sus vesículas presinápticas en lugar de péptidos o catecolaminas almacenados en gránulos."
+    },
+    "correcta": "C",
+    "explicacion": "Una neurona neurosecretora (como las de los núcleos supraóptico y paraventricular del hipotálamo) conduce impulsos eléctricos como una neurona normal, pero sus terminales axonales vierten neurohormonas a la sangre (capilares) en vez de a una hendidura sináptica clásica."
+  },
+  {
+    "id": 15,
+    "tema": "Tema 3: Regulación y Comunicación Neuroendocrina",
+    "enunciado": "Los factores de crecimiento y los eicosanoides (como prostaglandinas y leucotrienos) se estudian en relación con la señalización hormonal local. ¿Cuál es el rasgo bioquímico y de acción común que caracteriza a los eicosanoides?",
+    "opciones": {
+      "A": "Son derivados lipídicos del ácido araquidónico de vida media muy corta que ejercen fundamentalmente acciones autocrinas y paracrinas locales.",
+      "B": "Actúan exclusivamente inhibiendo la síntesis de proteínas en el núcleo celular mediante su unión irreversible a la ARN polimerasa II.",
+      "C": "Se almacenan en abundantes gránulos secretores en la médula suprarrenal y se liberan de forma masiva exclusivamente durante la fase de sueño profundo.",
+      "D": "Son macromoléculas glucoproteicas sintetizadas en el hígado que circulan unidas a albúmina con una vida media plasmática superior a diez días."
+    },
+    "correcta": "A",
+    "explicacion": "Los eicosanoides derivan del ácido araquidónico, no se almacenan (se sintetizan según demanda), se degradan muy rápidamente y actúan de manera local (autocrina/paracrina)."
+  },
+  {
+    "id": 16,
+    "tema": "Tema 4: Eje Hipotálamo-Hipófisis",
+    "enunciado": "Desde el punto de vista anatómico y vascular, la conexión entre el hipotálamo y la adenohipófisis difiere radicalmente de la conexión con la neurohipófisis. ¿Cuál es el papel esencial del sistema porta hipotálamo-hipofisario?",
+    "opciones": {
+      "A": "Conectar directamente el tercer ventrículo con el seno cavernoso para evacuar el exceso de hormonas proteicas no utilizadas durante el ciclo circadiano.",
+      "B": "Transportar oxitocina y hormona antidiurética desde los cuerpos neuronales del núcleo supraóptico directamente hacia los folículos de la adenohipófisis.",
+      "C": "Permitir que la sangre venosa rica en oxígeno procedente de la corteza suprarrenal irrigue directamente las neuronas paraventriculares del hipotálamo.",
+      "D": "Conducir con mínima dilución los factores liberadores e inhibidores hipotalámicos desde la eminencia media hasta los sinusoides de la adenohipófisis."
+    },
+    "correcta": "D",
+    "explicacion": "El sistema porta hipotálamo-hipofisario une dos redes capilares (eminencia media y adenohipófisis) permitiendo que las hormonas hipofisiotropas alcancen la adenohipófisis en altas concentraciones sin diluirse en la circulación sistémica."
+  },
+  {
+    "id": 17,
+    "tema": "Tema 4: Eje Hipotálamo-Hipófisis",
+    "enunciado": "La adenohipófisis alberga cinco tipos celulares secretores principales que producen seis hormonas clásicas. ¿Cuál de las siguientes relaciones entre población celular adenohipofisaria y hormona sintetizada es estrictamente correcta?",
+    "opciones": {
+      "A": "Las células tirotropas representan más de la mitad de la población celular de la adenohipófisis y secretan tanto TSH como prolactina de forma simultánea.",
+      "B": "Las células somatotropas son responsables de la síntesis de las gonadotropinas (FSH y LH) tras la llegada pulsátil de somatostatina por el sistema porta.",
+      "C": "Las células corticotropas derivan de la línea basófila y sintetizan proopiomelanocortina (POMC), precursora de la corticotropina (ACTH) y otros péptidos.",
+      "D": "Las células lactotropas sintetizan hormona del crecimiento (GH) bajo el control estimulador predominante de la dopamina hipotalámica."
+    },
+    "correcta": "C",
+    "explicacion": "La opción B es correcta: las células corticotropas producen POMC, de la que se derivan ACTH y MSH/endorfinas. A es falsa (lactotropas producen PRL, inhibida por dopamina). C es falsa (somatotropas son las más abundantes, ~50%). D es falsa (gonadotropas producen FSH/LH por estímulo de GnRH)."
+  },
+  {
+    "id": 18,
+    "tema": "Tema 4: Eje Hipotálamo-Hipófisis",
+    "enunciado": "En la regulación de la secreción de la hormona del crecimiento (GH o somatotropina), el hipotálamo ejerce un doble control antagonista. ¿Qué efecto fisiológico tienen la GHRH, la somatostatina y el IGF-1 sobre la liberación de GH?",
+    "opciones": {
+      "A": "La GHRH inhibe la liberación de GH, mientras que la somatostatina y el IGF-1 estimulan su exocitosis masiva durante los episodios de hiperglucemia aguda.",
+      "B": "Tanto la GHRH como la somatostatina estimulan de forma sinérgica a las células somatotropas, siendo el cortisol el único inhibidor fisiológico conocido.",
+      "C": "La GHRH estimula la secreción de GH, la somatostatina la inhibe y el IGF-1 periférico ejerce retroalimentación negativa sobre el eje somatotropo.",
+      "D": "El IGF-1 producido en el hígado actúa exclusivamente estimulando la síntesis de GHRH en el hipotálamo para perpetuar el crecimiento óseo longitudinal."
+    },
+    "correcta": "C",
+    "explicacion": "La GHRH estimula la secreción de GH, la somatostatina la inhibe y el IGF-1 hepático ejerce retroalimentación negativa sobre hipófisis e hipotálamo (opción B)."
+  },
+  {
+    "id": 19,
+    "tema": "Tema 4: Eje Hipotálamo-Hipófisis",
+    "enunciado": "La hormona del crecimiento (GH) ejerce acciones directas de carácter metabólico y acciones indirectas promotoras del crecimiento lineal mediadas por IGF-1. Respecto a las acciones metabólicas directas de la GH en el organismo adulto, señale la opción correcta:",
+    "opciones": {
+      "A": "Tiene un efecto diabetogénico/hiperglucemiante al reducir la captación periférica de glucosa, además de estimular la lipólisis y la síntesis proteica.",
+      "B": "Es intensamente hipoglucemiante, ya que potencia la captación de glucosa en el músculo esquelético y estimula la lipogénesis en el tejido adiposo.",
+      "C": "Inhibe la gluconeogénesis hepática y favorece el catabolismo proteico muscular para suministrar aminoácidos destinados a la síntesis de cuerpos cetónicos.",
+      "D": "Reduce la movilización de ácidos grasos libres desde los adipocitos y bloquea la captación celular de aminoácidos en los tejidos en crecimiento."
+    },
+    "correcta": "A",
+    "explicacion": "La GH es anabólica proteica (captación de aminoácidos y síntesis de proteínas), lipolítica (moviliza ácidos grasos) y diabetogénica/hiperglucemiante (disminuye la sensibilidad a la insulina y la captación muscular de glucosa)."
+  },
+  {
+    "id": 20,
+    "tema": "Tema 4: Eje Hipotálamo-Hipófisis",
+    "enunciado": "A diferencia del resto de hormonas adenohipofisarias, cuya regulación hipotalámica basal es predominantemente estimuladora, la secreción de prolactina (PRL) se encuentra bajo un control tónico especial. ¿En qué consiste este control hipotalámico de la PRL?",
+    "opciones": {
+      "A": "Se inhibe por la hormona liberadora de tirotropina (TRH), que bloquea la transcripción del gen de la prolactina durante la lactancia.",
+      "B": "Está sometida a una estimulación continua mediada por la oxitocina, la cual actúa sobre los receptores de las células lactotropas.",
+      "C": "Está sometida a una inhibición tónica predominante ejercida por la dopamina hipotalámica liberada hacia el sistema porta.",
+      "D": "Depende exclusivamente de la concentración plasmática de calcio iónico y fósforo, sin intervención de neurotransmisores hipotalámicos."
+    },
+    "correcta": "C",
+    "explicacion": "La dopamina (factor inhibidor de la prolactina, PIF) mantiene tónicamente inhibida la secreción de PRL. Si se interrumpe el tallo hipofisario, la prolactina aumenta mientras disminuyen las demás hormonas adenohipofisarias. La TRH puede estimular la PRL."
+  },
+  {
+    "id": 21,
+    "tema": "Tema 4: Eje Hipotálamo-Hipófisis",
+    "enunciado": "Respecto a la estructura química de las hormonas glucoproteicas de la adenohipófisis (TSH, FSH y LH), ¿cuál de las siguientes afirmaciones explica su similitud estructural y su especificidad biológica?",
+    "opciones": {
+      "A": "Las tres hormonas comparten una subunidad beta idéntica que determina la afinidad por el receptor y se diferencian exclusivamente por la subunidad alfa.",
+      "B": "Las tres hormonas comparten una subunidad alfa común y poseen una subunidad beta distinta que confiere especificidad biológica e inmunológica a cada una.",
+      "C": "Comparten la totalidad de su secuencia de aminoácidos con la hormona del crecimiento, diferenciándose únicamente en el número de moléculas de yodo.",
+      "D": "Están formadas por una única cadena polipeptídica lineal carente de puentes disulfuro y sin residuos glucídicos unidos a sus aminoácidos terminales."
+    },
+    "correcta": "B",
+    "explicacion": "TSH, FSH y LH (junto con la hCG placentaria) son glucoproteínas heterodiméricas con una subunidad alfa común y una subunidad beta específica que determina la especificidad por su receptor."
+  },
+  {
+    "id": 22,
+    "tema": "Tema 4: Eje Hipotálamo-Hipófisis",
+    "enunciado": "La neurohipófisis (hipófisis posterior) almacena y libera dos nonapéptidos hormonales: la hormona antidiurética (ADH o vasopresina) y la oxitocina. ¿Dónde se sintetizan realmente estas hormonas y cómo llegan hasta la neurohipófisis?",
+    "opciones": {
+      "A": "Se sintetizan en los pituicitos de la propia neurohipófisis y se liberan por difusión pasiva tras el estímulo de la hormona CRH del hipotálamo.",
+      "B": "Se producen en el plexo coroideo del cuarto ventrículo y se acumulan en las terminales nerviosas de la eminencia media antes de pasar a la sangre.",
+      "C": "Se sintetizan en los somas neuronales de los núcleos supraóptico y paraventricular del hipotálamo y descienden por transporte axonal unidas a neurofisinas.",
+      "D": "Se sintetizan en las células cromófobas de la adenohipófisis y pasan a la neurohipófisis a través del sistema venoso porta hipotálamo-hipofisario."
+    },
+    "correcta": "C",
+    "explicacion": "ADH y oxitocina se sintetizan en las neuronas magnocelulares de los núcleos supraóptico y paraventricular del hipotálamo y viajan por sus axones hasta la neurohipófisis empaquetadas con proteínas transportadoras llamadas neurofisinas."
+  },
+  {
+    "id": 23,
+    "tema": "Tema 4: Eje Hipotálamo-Hipófisis",
+    "enunciado": "En un sujeto que sufre una hemorragia moderada o una deshidratación importante con aumento de la osmolaridad plasmática, se activa la liberación de hormona antidiurética (ADH). ¿Cuál es el mecanismo renal principal mediante el cual la ADH conserva agua libre?",
+    "opciones": {
+      "A": "Aumenta la permeabilidad al agua de la rama ascendente gruesa del asa de Henle mediante la apertura de canales de calcio dependientes de voltaje.",
+      "B": "Inhibe directamente la bomba Na+/K+-ATPasa en el túbulo contorneado proximal para favorecer la excreción masiva de sodio junto con agua libre.",
+      "C": "Estimula la síntesis de eritropoyetina y renina en el glomérulo renal, cerrando simultáneamente las fenestraciones de los capilares peritubulares.",
+      "D": "Actúa sobre receptores V2 en las células principales del túbulo colector promoviendo la inserción de acuaporinas-2 en la membrana luminal para reabsorber agua."
+    },
+    "correcta": "D",
+    "explicacion": "La ADH se une a receptores V2 acoplados a Gs/AMPc en el túbulo colector, provocando la translocación e inserción de canales de agua (acuaporina-2) en la membrana apical para aumentar la reabsorción de agua y concentrar la orina."
+  },
+  {
+    "id": 24,
+    "tema": "Tema 4: Eje Hipotálamo-Hipófisis",
+    "enunciado": "Respecto a la oxitocina y sus acciones fisiológicas principales en el organismo femenino, señale el enunciado que recoge con precisión sus dos mecanismos clásicos de retroalimentación positiva:",
+    "opciones": {
+      "A": "Estimula la producción de leche materna en los alvéolos mamarios y reduce el tono muscular del miometrio durante las últimas semanas de gestación.",
+      "B": "Promueve la ovulación mediante la luteinización del folículo ovárico y bloquea la liberación de prostaglandinas en el endometrio uterino.",
+      "C": "Inhibe la secreción de prolactina durante la succión del lactante y estimula la reabsorción tubular renal de sodio para compensar el sangrado del parto.",
+      "D": "Induce la contracción del músculo liso uterino durante el parto y la contracción de las células mioepiteliales de la mama para la eyección láctea."
+    },
+    "correcta": "D",
+    "explicacion": "La oxitocina produce contracción uterina (parto) y eyección láctea (contracción de células mioepiteliales). La producción de leche corresponde a la prolactina."
+  },
+  {
+    "id": 25,
+    "tema": "Tema 4: Eje Hipotálamo-Hipófisis",
+    "enunciado": "En un paciente con una lesión que secciona el tallo hipofisario interrumpiendo el flujo sanguíneo del sistema porta hipotálamo-hipofisario, ¿qué patrón hormonal adenohipofisario es más probable encontrar de forma característica?",
+    "opciones": {
+      "A": "Elevación masiva de ADH y oxitocina en sangre periférica debido a la desinhibición de las células cromófobas de la adenohipófisis.",
+      "B": "Descenso generalizado de GH, TSH, ACTH, FSH y LH acompañado de una elevación de los niveles plasmáticos de prolactina (hiperprolactinemia).",
+      "C": "Aumento generalizado de GH, TSH, ACTH, FSH y LH acompañado de un descenso marcado y sostenido de los niveles plasmáticos de prolactina.",
+      "D": "Normalidad absoluta en todas las hormonas hipofisarias porque los factores hipotalámicos acceden por difusión simple a través del hueso esfenoides."
+    },
+    "correcta": "B",
+    "explicacion": "Al seccionarse el tallo, dejan de llegar los factores liberadores (GHRH, TRH, CRH, GnRH), por lo que caen sus hormonas hipofisarias; en cambio, también deja de llegar la dopamina (inhibidora tónica), por lo que sube la prolactina."
+  },
+  {
+    "id": 26,
+    "tema": "Tema 5: Tiroides y Paratiroides",
+    "enunciado": "La glándula tiroides presenta una organización histológica única entre las glándulas endocrinas basada en folículos tiroideos llenos de coloide. ¿Cuál es el componente proteico mayoritario del coloide y qué células secretan la calcitonina?",
+    "opciones": {
+      "A": "La tiroglobulina es la glucoproteína mayoritaria del coloide, mientras que las células parafoliculares o células C se encargan de secretar calcitonina.",
+      "B": "La albúmina sérica constituye el coloide principal, mientras que las células foliculares cúbicas secretan conjuntamente tiroxina y calcitonina.",
+      "C": "La prealbúmina constituye la matriz del coloide y las células principales de la cápsula tiroidea liberan calcitonina en respuesta a la TSH.",
+      "D": "La globulina fijadora de tiroxina (TBG) forma el coloide intrafolicular y los adipocitos estromales tiroideos sintetizan la hormona calcitonina."
+    },
+    "correcta": "A",
+    "explicacion": "El coloide está formado fundamentalmente por tiroglobulina (TG), sintetizada por las células foliculares. La calcitonina es producida por las células parafoliculares (o células C)."
+  },
+  {
+    "id": 27,
+    "tema": "Tema 5: Tiroides y Paratiroides",
+    "enunciado": "Durante la biosíntesis de las hormonas tiroideas (T3 y T4), el yoduro plasmático debe captarse, oxidarse, unirse a residuos de tirosina en la tiroglobulina y acoplarse. ¿Qué enzima clave cataliza tanto la oxidación del yoduro como la organificación y el acoplamiento?",
+    "opciones": {
+      "A": "La enzima conversora de tiroxina que actúa en la sangre periférica transformando la T3 libre en T4 inactiva.",
+      "B": "La peroxidasa tiroidea (TPO) situada en la membrana apical de las células foliculares en contacto con el coloide.",
+      "C": "La desyodasa tipo 1 localizada exclusivamente en el retículo endoplasmático liso de los hepatocitos periféricos.",
+      "D": "La simportadora sodio-yoduro (NIS) encargada de la captación basal activa de yoduro contra gradiente eléctrico."
+    },
+    "correcta": "B",
+    "explicacion": "La peroxidasa tiroidea (TPO) en la membrana apical cataliza la oxidación del yoduro, su incorporación a las tirosinas de la tiroglobulina (organificación: MIT y DIT) y el acoplamiento (MIT+DIT=T3, DIT+DIT=T4)."
+  },
+  {
+    "id": 28,
+    "tema": "Tema 5: Tiroides y Paratiroides",
+    "enunciado": "En la circulación sistémica, la glándula tiroides libera mayor cantidad de T4 que de T3; sin embargo, la T3 es la forma biológicamente más activa. ¿Cuál es la proporción relativa de unión a proteínas y la principal vía de generación de T3?",
+    "opciones": {
+      "A": "Más del 99 % de T4 y T3 circula unida a proteínas plasmáticas como la TBG, y la mayor parte de la T3 proviene de la desyodación periférica de la T4.",
+      "B": "La T4 circula completamente libre en el plasma sin proteínas transportadoras, mientras que la T3 se genera por yodación de T4 en los capilares pulmonares.",
+      "C": "La T3 reversa (rT3) es el metabolito más potente para activar receptores nucleares tiroideos y se sintetiza directamente a partir de MIT en el coloide.",
+      "D": "Las hormonas tiroideas son hidrosolubles y se excretan intactas por el riñón en menos de diez minutos sin requerir conversión en tejidos periféricos."
+    },
+    "correcta": "A",
+    "explicacion": "Más del 99 % de T4 y T3 circulan unidas a proteínas (TBG, transtiretina, albúmina), siendo la fracción libre la biológicamente activa. La mayoría de la T3 periférica se obtiene por desyodación de T4 (la rT3 es inactiva)."
+  },
+  {
+    "id": 29,
+    "tema": "Tema 5: Tiroides y Paratiroides",
+    "enunciado": "Las hormonas tiroideas ejercen múltiples efectos fisiológicos sobre el metabolismo basal y diversos sistemas orgánicos. ¿Cuál de los siguientes efectos es característico de la acción de la T3 sobre el organismo adulto?",
+    "opciones": {
+      "A": "Reducción marcada de la frecuencia cardiaca en reposo acompañada de una disminución de la motilidad gastrointestinal y la sudoración.",
+      "B": "Aumento de la tasa metabólica basal, del consumo de oxígeno, de la termogénesis y de la sensibilidad cardiaca a las catecolaminas (efecto cronotrópico e inotrópico positivo).",
+      "C": "Inhibición de la maduración del sistema nervioso central en el feto y bloqueo completo del crecimiento óseo longitudinal durante la infancia.",
+      "D": "Disminución de la expresión de la bomba Na+/K+-ATPasa, con reducción del consumo basal de oxígeno y de la producción de calor corporal."
+    },
+    "correcta": "B",
+    "explicacion": "Las hormonas tiroideas aumentan el metabolismo basal (más Na+/K+-ATPasa, mayor consumo de O2 y termogénesis), potencian la respuesta beta-adrenérgica en el corazón y son esenciales para el desarrollo cerebral fetal y el crecimiento."
+  },
+  {
+    "id": 30,
+    "tema": "Tema 5: Tiroides y Paratiroides",
+    "enunciado": "Un paciente presenta una elevación marcada de los niveles plasmáticos de TSH acompañada de niveles claramente bajos de T4 libre. Aplicando la regulación del eje hipotálamo-hipófisis-tiroides, ¿qué localización tiene con mayor probabilidad el trastorno?",
+    "opciones": {
+      "A": "Hipotiroidismo primario por fallo de la glándula tiroides, con pérdida de la retroalimentación negativa sobre la hipófisis.",
+      "B": "Hipertiroidismo primario por un adenoma tiroideo autónomo que suprime la hipófisis.",
+      "C": "Hipertiroidismo secundario provocado por un tumor hipofisario secretor de cantidades excesivas de TSH.",
+      "D": "Hipotiroidismo terciario por lesión destructiva exclusiva de las neuronas productoras de TRH en el hipotálamo."
+    },
+    "correcta": "A",
+    "explicacion": "T4 libre baja indica hipotiroidismo; si el tiroides falla (primario), se pierde el freno (retroalimentación negativa) sobre la hipófisis y la TSH se eleva intentando compensar."
+  },
+  {
+    "id": 31,
+    "tema": "Tema 5: Tiroides y Paratiroides",
+    "enunciado": "Respecto a las glándulas paratiroides y la hormona paratiroidea (PTH), ¿cuál es el principal estímulo fisiológico directo que desencadena la secreción de PTH por parte de las células principales?",
+    "opciones": {
+      "A": "Una disminución en la concentración plasmática de calcio ionizado (hipocalcemia) detectada por el receptor sensor de calcio (CaSR) de membrana.",
+      "B": "La estimulación directa mediada por la hormona liberadora de tirotropina (TRH) procedente de los núcleos hipotalámicos.",
+      "C": "Una elevación aguda de la calcemia por encima de los valores normales que activa la bomba de calcio en las células oxífilas.",
+      "D": "Un aumento en la concentración plasmática de fosfato y de vitamina D activa (calcitriol) captado por receptores nucleares de la paratiroides."
+    },
+    "correcta": "A",
+    "explicacion": "La secreción de PTH está controlada directamente por la concentración de Ca²⁺ libre en plasma a través del receptor CaSR: la hipocalcemia estimula la liberación de PTH y la hipercalcemia la inhibe."
+  },
+  {
+    "id": 32,
+    "tema": "Tema 5: Tiroides y Paratiroides",
+    "enunciado": "La hormona paratiroidea (PTH) actúa de manera coordinada sobre hueso y riñón para restaurar la calcemia ante un descenso del calcio plasmático. ¿Cuál es el conjunto de efectos renales y óseos que produce la PTH?",
+    "opciones": {
+      "A": "Aumenta la excreción urinaria de calcio, estimula la reabsorción tubular de fosfato e inhibe la activación renal de la vitamina D.",
+      "B": "Estimula la reabsorción renal de calcio, inhibe la reabsorción tubular de fosfato (efecto fosfatúrico), activa la 1-alfa-hidroxilasa renal y favorece la resorción ósea.",
+      "C": "Promueve el depósito inmediato de calcio en el hueso trabecular inhibiendo a los osteoclastos y reduciendo la absorción intestinal de calcio.",
+      "D": "Inhibe la formación de calcitriol en el túbulo proximal y aumenta la eliminación fecal de calcio mediante estimulación biliar directa."
+    },
+    "correcta": "B",
+    "explicacion": "La PTH es hipercalcemiante e hipofosfatemiante: en el riñón reabsorbe Ca²⁺, excreta fosfato (fosfaturia) y activa la 1-alfa-hidroxilasa para producir calcitriol; en el hueso favorece la resorción ósea para liberar Ca²⁺ y P."
+  },
+  {
+    "id": 33,
+    "tema": "Tema 5: Tiroides y Paratiroides",
+    "enunciado": "La calcitonina secretada por las células C parafoliculares de la tiroides tiene una acción antagonista a la de la PTH en la regulación del calcio. ¿Cuál es su efecto principal sobre el tejido óseo cuando la calcemia se eleva?",
+    "opciones": {
+      "A": "Inhibe la actividad de los osteoclastos reduciendo la resorción ósea y tiende a disminuir las concentraciones plasmáticas de calcio.",
+      "B": "Aumenta la expresión de la enzima 1-alfa-hidroxilasa renal para elevar la síntesis de vitamina D activa en situaciones de hipercalcemia.",
+      "C": "Potencia la reabsorción renal de calcio en el túbulo colector mediante la activación de receptores V2 acoplados a proteínas Gs.",
+      "D": "Estimula la diferenciación de osteoblastos en osteoclastos multinucleados para liberar rápidamente calcio hacia el líquido extracelular."
+    },
+    "correcta": "A",
+    "explicacion": "La calcitonina se libera ante hipercalcemia y su función principal es inhibir a los osteoclastos para frenar la resorción ósea y reducir ligeramente la calcemia."
+  },
+  {
+    "id": 34,
+    "tema": "Tema 6: Glándulas Suprarrenales",
+    "enunciado": "La corteza suprarrenal está dividida en tres zonas histológicas concéntricas con dotaciones enzimáticas distintas que condicionan el tipo de hormona esteroidea producida. ¿Cuál es la correspondencia correcta entre zona cortical y producto hormonal principal?",
+    "opciones": {
+      "A": "Zona glomerular: andrógenos suprarrenales; zona fascicular: adrenalina y noradrenalina; zona reticular: cortisol y corticosterona.",
+      "B": "Zona glomerular: mineralocorticoides (aldosterona); zona fascicular: glucocorticoides (cortisol); zona reticular: andrógenos suprarrenales (DHEA).",
+      "C": "Todas las zonas de la corteza poseen idéntica dotación enzimática y sintetizan simultáneamente aldosterona, cortisol y adrenalina en igual proporción.",
+      "D": "Zona glomerular: glucocorticoides (cortisol); zona fascicular: mineralocorticoides (aldosterona); zona reticular: catecolaminas (adrenalina)."
+    },
+    "correcta": "B",
+    "explicacion": "Regla clásica de las zonas de la corteza suprarrenal de fuera hacia dentro: glomerular (mineralocorticoides/aldosterona), fascicular (glucocorticoides/cortisol) y reticular (andrógenos como DHEA). La médula secreta catecolaminas."
+  },
+  {
+    "id": 35,
+    "tema": "Tema 6: Glándulas Suprarrenales",
+    "enunciado": "En el sistema renina-angiotensina-aldosterona (SRAA), ¿cuál es el principal estímulo para la liberación de renina por el aparato yuxtaglomerular y qué efecto directo produce la angiotensina II?",
+    "opciones": {
+      "A": "La hipopotasemia severa estimula la renina renal, y la angiotensina II inhibe la enzima convertidora de angiotensina en el endotelio pulmonar.",
+      "B": "La caída de la presión de perfusión renal y la menor llegada de NaCl a la mácula densa estimulan la renina; la angiotensina II es un potente vasoconstrictor que estimula la secreción de aldosterona.",
+      "C": "El aumento de la presión arterial en la arteriola aferente libera renina, y la angiotensina II bloquea directamente la liberación de ADH en el hipotálamo.",
+      "D": "La hipernatremia estimula la renina, y la angiotensina II induce una vasodilatación arteriolar sistémica que reduce la presión arterial."
+    },
+    "correcta": "B",
+    "explicacion": "La disminución de presión de perfusión en la arteriola aferente, la disminución de NaCl en la mácula densa y la activación simpática beta-1 estimulan la renina. La angiotensina II produce vasoconstricción arteriolar y estimula la secreción de aldosterona."
+  },
+  {
+    "id": 36,
+    "tema": "Tema 6: Glándulas Suprarrenales",
+    "enunciado": "La aldosterona actúa principalmente sobre las células principales del túbulo colector y del túbulo contorneado distal renal. ¿Qué efecto electrolítico y ácido-base produce un exceso mantenido de aldosterona (hiperaldosteronismo)?",
+    "opciones": {
+      "A": "Aumento de la excreción de agua libre sin cambios en la reabsorción tubular de sodio ni en el equilibrio de potasio plasmático.",
+      "B": "Excreción masiva de sodio (hiponatremia), retención severa de potasio (hiperpotasemia) y desarrollo de acidosis metabólica.",
+      "C": "Bloqueo de los canales epiteliales de sodio (ENaC) que induce hipotensión arterial marcada acompañada de bradicardia refleja.",
+      "D": "Retención de sodio y agua, pérdida urinaria de potasio (hipopotasemia) y pérdida de hidrogeniones (alcalosis metabólica)."
+    },
+    "correcta": "D",
+    "explicacion": "La aldosterona promueve la reabsorción de Na⁺ (y agua) y la secreción de K⁺ y H⁺, por lo que su exceso provoca hipertensión/expansión de volumen, hipopotasemia y alcalosis metabólica."
+  },
+  {
+    "id": 37,
+    "tema": "Tema 6: Glándulas Suprarrenales",
+    "enunciado": "A diferencia de la aldosterona (regulada sobre todo por el SRAA y el potasio plasmático), la secreción de cortisol por la zona fascicular responde al eje hipotálamo-hipófisis-suprarrenal y sigue un ritmo circadiano. ¿Cuándo alcanza el cortisol sus niveles fisiológicos máximos?",
+    "opciones": {
+      "A": "Se mantiene rigurosamente constante durante las veinticuatro horas del día, sin mostrar ninguna variación ligada al ciclo sueño-vigilia.",
+      "B": "A primera hora de la mañana, justo alrededor del momento de despertarse, descendiendo progresivamente hasta un mínimo cerca de la medianoche.",
+      "C": "Durante la medianoche profunda, alcanzando su valor mínimo justo en el momento en que el sujeto se despierta por la mañana.",
+      "D": "Alcanza su pico máximo únicamente tras la ingesta de una comida rica en lípidos, permaneciendo en cero durante el ayuno nocturno."
+    },
+    "correcta": "B",
+    "explicacion": "El ritmo circadiano del eje CRH-ACTH-cortisol presenta su pico (acrofase) a primeras horas de la mañana (aprox. 6-8 h) y su nadir o mínimo alrededor de la medianoche."
+  },
+  {
+    "id": 38,
+    "tema": "Tema 6: Glándulas Suprarrenales",
+    "enunciado": "Desde el punto de vista metabólico, el cortisol se considera una hormona esencial en la respuesta al estrés y el mantenimiento de la glucemia en ayunas. ¿Cuál es su efecto combinado sobre carbohidratos, proteínas y lípidos?",
+    "opciones": {
+      "A": "Estimula la gluconeogénesis hepática, reduce la captación periférica de glucosa, promueve el catabolismo proteico en el músculo y favorece la movilización lipídica.",
+      "B": "Bloquea la degradación de proteínas periféricas y estimula la glucogenogénesis muscular reduciendo drásticamente la glucemia plasmática.",
+      "C": "Actúa de forma idéntica a la insulina estimulando la captación de glucosa por el músculo esquelético e inhibiendo la lipólisis en el tejido adiposo.",
+      "D": "Potencia la síntesis proteica muscular, inhibe la gluconeogénesis hepática e induce una hipoglucemia rápida al estimular la liberación de insulina."
+    },
+    "correcta": "A",
+    "explicacion": "El cortisol es catabólico en tejidos periféricos (músculo: proteólisis para aportar aminoácidos; tejido adiposo: lipólisis) e hiperglucemiante (estimula gluconeogénesis hepática y disminuye la captación periférica de glucosa)."
+  },
+  {
+    "id": 39,
+    "tema": "Tema 6: Glándulas Suprarrenales",
+    "enunciado": "Además de sus efectos metabólicos, los glucocorticoides a dosis farmacológicas o en exceso ejercen acciones antiinflamatorias e inmunosupresoras potentes. ¿Cuál de los siguientes mecanismos contribuye a su efecto antiinflamatorio?",
+    "opciones": {
+      "A": "Estimulación masiva de la proliferación de linfocitos T y aumento de la permeabilidad vascular para facilitar la migración leucocitaria.",
+      "B": "Inhibición de la fosfolipasa A2 (reduciendo la liberación de ácido araquidónico) y supresión de la síntesis de citocinas proinflamatorias.",
+      "C": "Aumento de la síntesis de prostaglandinas y leucotrienos mediante la activación directa de la enzima fosfolipasa A2.",
+      "D": "Activación de la desgranulación de mastocitos con liberación inmediata de histamina hacia el espacio intersticial inflamado."
+    },
+    "correcta": "B",
+    "explicacion": "Los glucocorticoides inducen lipocortina/anexina que inhibe la fosfolipasa A2 (reduciendo prostaglandinas y leucotrienos), estabilizan membranas lisosomales y disminuyen citocinas proinflamatorias y la migración leucocitaria."
+  },
+  {
+    "id": 40,
+    "tema": "Tema 6: Glándulas Suprarrenales",
+    "enunciado": "La médula suprarrenal es análoga a un ganglio simpático modificado cuyas células cromafines sintetizan catecolaminas. ¿Por qué la médula suprarrenal produce mayoritariamente adrenalina mientras que las neuronas simpáticas posganglionares liberan noradrenalina?",
+    "opciones": {
+      "A": "Porque las neuronas simpáticas posganglionares carecen de tirosina hidroxilasa y no pueden sintetizar dopamina como precursor común.",
+      "B": "Porque la adrenalina se sintetiza exclusivamente a partir del triptófano en la médula suprarrenal sin requerir noradrenalina previa.",
+      "C": "Porque la médula suprarrenal secreta sus catecolaminas únicamente hacia el interior de los túbulos renales y no al torrente sanguíneo.",
+      "D": "Porque las células cromafines reciben sangre venosa rica en cortisol desde la corteza, el cual induce la enzima PNMT que transforma noradrenalina en adrenalina."
+    },
+    "correcta": "D",
+    "explicacion": "La alta concentración de cortisol que llega desde la corteza suprarrenal a la médula induce la enzima feniletanolamina N-metiltransferasa (PNMT), que metila la noradrenalina convirtiéndola en adrenalina."
+  },
+  {
+    "id": 41,
+    "tema": "Tema 6: Glándulas Suprarrenales",
+    "enunciado": "En la respuesta rápida al estrés («lucha o huida»), las catecolaminas circulantes actúan sobre receptores adrenérgicos alfa y beta distribuidos por todo el organismo. ¿Qué efecto metabólico y cardiovascular conjunto producen?",
+    "opciones": {
+      "A": "Bradicardia intensa, broncoconstricción, estimulación de la secreción de insulina y almacenamiento de glucosa en forma de glucógeno hepático.",
+      "B": "Aumento de la frecuencia y fuerza cardiaca, broncodilatación, glucogenólisis hepática/muscular, lipólisis e inhibición de la secreción de insulina.",
+      "C": "Vasodilatación esplácnica generalizada, caída brusca de la presión arterial y estímulo intenso del peristaltismo gastrointestinal.",
+      "D": "Supresión completa de la lipólisis en el tejido adiposo y reducción de la concentración plasmática de ácidos grasos libres."
+    },
+    "correcta": "B",
+    "explicacion": "Las catecolaminas aumentan la frecuencia/contractilidad cardiaca (β1), dilatan los bronquios (β2), estimulan la glucogenólisis y lipólisis, e inhiben la insulina (α2) para asegurar el aporte energético a músculo y cerebro."
+  },
+  {
+    "id": 42,
+    "tema": "Tema 7: Páncreas Endocrino",
+    "enunciado": "Los islotes de Langerhans del páncreas endocrino contienen diversos tipos celulares dispuestos de manera específica que regulan de forma integrada la homeostasis glucémica. ¿Cuál es la asociación correcta entre tipo celular y hormona secretada?",
+    "opciones": {
+      "A": "Células alfa: somatostatina; células beta: amilina exclusivamente; células delta: glucagón.",
+      "B": "Células alfa: polipéptido pancreático; células beta: somatostatina; células delta: insulina.",
+      "C": "Células alfa: insulina; células beta: glucagón; células delta: polipéptido pancreático.",
+      "D": "Células alfa: glucagón; células beta: insulina; células delta: somatostatina."
+    },
+    "correcta": "D",
+    "explicacion": "En los islotes pancreáticos: células alfa secretan glucagón, células beta secretan insulina (y péptido C) y células delta secretan somatostatina (inhibidora paracrina de ambas)."
+  },
+  {
+    "id": 43,
+    "tema": "Tema 7: Páncreas Endocrino",
+    "enunciado": "En el acoplamiento estímulo-secreción de la célula beta pancreática tras una elevación de la glucemia, ¿cuál es la secuencia exacta de acontecimientos intracelulares que culmina en la exocitosis de insulina?",
+    "opciones": {
+      "A": "Entrada de glucosa por GLUT-4 dependiente de insulina, apertura de canales de K+ sensibles a ATP, hiperpolarización de la membrana y salida pasiva de Ca2+ al citosol.",
+      "B": "Activación de canales de sodio dependientes de voltaje por glucagón paracrino que bloquean inmediatamente el metabolismo oxidativo en la célula beta.",
+      "C": "Unión de la glucosa a un receptor acoplado a proteína Gq, caída del ATP intracelular y activación directa de la adenilato ciclasa sin participación del calcio.",
+      "D": "Entrada de glucosa por GLUT-2, metabolismo mitocondrial con aumento del cociente ATP/ADP, cierre de canales de K+ sensibles a ATP, despolarización y entrada de Ca2+ por canales dependientes de voltaje."
+    },
+    "correcta": "D",
+    "explicacion": "La glucosa entra por GLUT-2, se metaboliza aumentando el ATP, lo que cierra los canales K⁺-ATP; esto despolariza la membrana, abre canales de Ca²⁺ dependientes de voltaje y desencadena la exocitosis de insulina."
+  },
+  {
+    "id": 44,
+    "tema": "Tema 7: Páncreas Endocrino",
+    "enunciado": "Durante la maduración de la insulina en las vesículas secretoras de las células beta, la proinsulina se escinde en dos moléculas que se liberan en cantidades equimolares a la sangre. ¿Qué utilidad diagnóstica tiene la medición del péptido C?",
+    "opciones": {
+      "A": "Sustituye la medición de la glucemia porque posee una acción hipoglucemiante diez veces superior a la de la insulina madura.",
+      "B": "Es el indicador directo de la tasa de degradación hepática del glucagón en pacientes sometidos a ayuno prolongado.",
+      "C": "Permite evaluar la secreción endógena real de insulina por las células beta, ya que no está presente en la insulina exógena administrada terapéuticamente.",
+      "D": "Permite distinguir con certeza entre secreción de somatostatina delta y secreción de adrenalina medular."
+    },
+    "correcta": "C",
+    "explicacion": "El péptido C se cosecreta en proporción 1:1 con la insulina endógena, tiene menor extracción hepática y no está presente en los preparados comerciales de insulina exógena, permitiendo valorar la reserva funcional beta."
+  },
+  {
+    "id": 45,
+    "tema": "Tema 7: Páncreas Endocrino",
+    "enunciado": "La insulina promueve la captación de glucosa en determinados tejidos periféricos mediante la translocación de un transportador específico desde vesículas intracelulares hacia la membrana plasmática. ¿De qué transportador se trata y en qué tejidos principales se encuentra?",
+    "opciones": {
+      "A": "GLUT-4, localizado fundamentalmente en el músculo esquelético, el músculo cardiaco y el tejido adiposo.",
+      "B": "GLUT-1, localizado únicamente en el hepatocito y el epitelio de la corteza suprarrenal.",
+      "C": "GLUT-2, localizado exclusivamente en las neuronas corticales y los eritrocitos circulantes.",
+      "D": "SGLT-1, localizado en el músculo esquelético para transportar glucosa acoplada a potasio."
+    },
+    "correcta": "A",
+    "explicacion": "El transportador dependiente de insulina es GLUT-4, presente en músculo (esquelético y cardiaco) y tejido adiposo. El hígado utiliza GLUT-2 y el cerebro/eritrocitos GLUT-1/GLUT-3 independientes de insulina."
+  },
+  {
+    "id": 46,
+    "tema": "Tema 7: Páncreas Endocrino",
+    "enunciado": "El glucagón es la principal hormona hiperglucemiante que contrarresta a la insulina durante el ayuno. ¿Cuáles son sus principales órganos diana y sus efectos metabólicos característicos?",
+    "opciones": {
+      "A": "Promueve la captación rápida de aminoácidos en el músculo para aumentar la síntesis proteica durante las fases de inanición.",
+      "B": "Actúa sobre todo en el hígado estimulando la glucogenólisis, la gluconeogénesis y la cetogénesis, mientras inhibe la glucólisis y la glucogenogénesis.",
+      "C": "Actúa fundamentalmente en el músculo esquelético promoviendo la síntesis de glucógeno y bloqueando la salida de glucosa a la sangre.",
+      "D": "Estimula la lipogénesis masiva en el tejido adiposo e inhibe la acción de la lipasa sensible a hormonas en los adipocitos."
+    },
+    "correcta": "B",
+    "explicacion": "El principal órgano diana del glucagón es el hígado (vía receptor Gs/AMPc), donde activa glucogenólisis, gluconeogénesis y cetogénesis, e inhibe glucólisis y síntesis de glucógeno. El músculo esquelético carece de receptores para glucagón."
+  },
+  {
+    "id": 47,
+    "tema": "Tema 7: Páncreas Endocrino",
+    "enunciado": "La somatostatina producida por las células delta de los islotes pancreáticos ejerce un papel regulador clave en la coordinación del páncreas endocrino. ¿Cuál es su efecto fisiológico local?",
+    "opciones": {
+      "A": "Inhibe de manera paracrina la secreción tanto de insulina como de glucagón, modulando además el vaciamiento gástrico y la absorción intestinal de nutrientes.",
+      "B": "Estimula de forma potente y simultánea la liberación de insulina y glucagón tras la ingesta de proteínas puras.",
+      "C": "Activa la glucogenólisis hepática por una vía independiente del AMPc para evitar episodios de hipoglucemia nocturna.",
+      "D": "Bloquea la producción de enzimas digestivas en el páncreas exocrino únicamente cuando los niveles de glucosa plasmática son inferiores a 50 mg/dL."
+    },
+    "correcta": "A",
+    "explicacion": "La somatostatina pancreática es un potente inhibidor paracrino tanto de la insulina como del glucagón, ayudando a evitar oscilaciones bruscas en la glucemia y frenando la absorción gastrointestinal."
+  },
+  {
+    "id": 48,
+    "tema": "Tema 7: Páncreas Endocrino",
+    "enunciado": "El efecto incretina explica por qué una carga oral de glucosa induce una respuesta de secreción de insulina significativamente mayor que una infusión intravenosa que alcance la misma glucemia. ¿Qué hormonas gastrointestinales son las principales responsables?",
+    "opciones": {
+      "A": "El GLP-1 (péptido similar al glucagón tipo 1) y el GIP (polipéptido insulinotrópico dependiente de glucosa).",
+      "B": "La adrenalina y el cortisol liberados en respuesta a la distensión de la pared gástrica.",
+      "C": "La grelina gástrica y la leptina liberada por los enterocitos del colon ascendente.",
+      "D": "La gastrina y la secretina secretadas exclusivamente en el antro pilórico."
+    },
+    "correcta": "A",
+    "explicacion": "Las incretinas intestinales GLP-1 (células L) y GIP (células K) potencian la secreción de insulina dependiente de glucosa tras la ingesta oral."
+  },
+  {
+    "id": 49,
+    "tema": "Tema 8: Control del Metabolismo Energético",
+    "enunciado": "El balance energético y la ingesta de alimentos se regulan en el núcleo arqueado del hipotálamo mediante dos poblaciones neuronales antagonistas. ¿Qué efecto ejercen las neuronas POMC/CART frente a las neuronas NPY/AgRP?",
+    "opciones": {
+      "A": "Ambas poblaciones neuronales estimulan el apetito de forma aditiva tras la elevación plasmática de la leptina secretada por el tejido adiposo.",
+      "B": "Las neuronas POMC/CART son orexigénicas (estimulan el apetito), mientras que las NPY/AgRP son anorexigénicas (inducen saciedad).",
+      "C": "Las neuronas POMC/CART son anorexigénicas (inhiben la ingesta y aumentan el gasto energético), mientras que las NPY/AgRP son orexigénicas (estimulan el hambre).",
+      "D": "Las neuronas POMC/CART responden exclusivamente a la grelina, inhibiendo la saciedad durante la fase de absorción posprandial."
+    },
+    "correcta": "C",
+    "explicacion": "En el núcleo arqueado: POMC/CART inhiben la ingesta (anorexigénicas) y NPY/AgRP la estimulan (orexigénicas)."
+  },
+  {
+    "id": 50,
+    "tema": "Tema 8: Control del Metabolismo Energético",
+    "enunciado": "La leptina y la grelina son dos señales hormonales periféricas fundamentales en el control del peso corporal y del hambre a corto y largo plazo. ¿Cuál es el origen tisular y la acción fisiológica de cada una?",
+    "opciones": {
+      "A": "La leptina procede del tejido adiposo (señal de saciedad a largo plazo que informa sobre las reservas grasas); la grelina procede del estómago (señal orexigénica que sube en ayuno).",
+      "B": "La grelina atraviesa el núcleo arqueado para estimular exclusivamente a las neuronas POMC/CART e inducir saciedad inmediata tras el ayuno nocturno.",
+      "C": "Ambas hormonas se sintetizan en el páncreas endocrino y actúan reduciendo el metabolismo basal durante la etapa de crecimiento puberal.",
+      "D": "La leptina se secreta en el estómago para estimular el hambre antes de las comidas; la grelina se libera en el adipocito para frenar la ingesta de alimentos."
+    },
+    "correcta": "A",
+    "explicacion": "La leptina es una adipocina proporcional a la masa grasa que informa de reservas suficientes (anorexigénica). La grelina gástrica aumenta antes de comer/ayuno y estimula el apetito (orexigénica)."
+  },
+  {
+    "id": 51,
+    "tema": "Tema 8: Control del Metabolismo Energético",
+    "enunciado": "Durante el estado de absorción (posprandial), el predominio hormonal de la insulina sobre el glucagón dirige el metabolismo hacia el almacenamiento energético. ¿Qué conjunto de rutas se encuentra activado en esta fase?",
+    "opciones": {
+      "A": "Gluconeogénesis hepática, cetogénesis mitocondrial acelerada y proteólisis muscular intensa.",
+      "B": "Lipólisis adiposa mediada por la lipasa sensible a hormonas e inhibición total de la glucólisis.",
+      "C": "Liberación de ácidos grasos libres al plasma acompañada de degradación acelerada del glucógeno hepático.",
+      "D": "Glucogenogénesis hepática y muscular, lipogénesis en el tejido adiposo y síntesis de proteínas en el músculo."
+    },
+    "correcta": "D",
+    "explicacion": "En el estado de absorción (anabólico) la insulina activa glucogenogénesis, glucólisis, lipogénesis y síntesis proteica, inhibiendo las vías catabólicas."
+  },
+  {
+    "id": 52,
+    "tema": "Tema 8: Control del Metabolismo Energético",
+    "enunciado": "Al pasar al estado de posabsorción y ayuno temprano (entre 4 y 24 horas sin ingesta), ¿cuál es el principal mecanismo que mantiene la glucemia para abastecer al sistema nervioso central?",
+    "opciones": {
+      "A": "La absorción intestinal de glucógeno previamente almacenado en el interior de los enterocitos del yeyuno proximal.",
+      "B": "La liberación directa de glucosa libre desde el músculo esquelético gracias a la abundante enzima glucosa-6-fosfatasa muscular.",
+      "C": "La transformación directa de los ácidos grasos de cadena larga en glucosa mediante el ciclo de Krebs en el interior del adipocito.",
+      "D": "La degradación del glucógeno hepático (glucogenólisis) y el inicio progresivo de la gluconeogénesis hepática ante la caída de la insulina y el ascenso del glucagón."
+    },
+    "correcta": "D",
+    "explicacion": "El hígado mantiene la glucemia primero por glucogenólisis y luego por gluconeogénesis. El músculo carece de glucosa-6-fosfatasa (no puede exportar glucosa libre) y los ácidos grasos no dan glucosa neta."
+  },
+  {
+    "id": 53,
+    "tema": "Tema 8: Control del Metabolismo Energético",
+    "enunciado": "En un ayuno prolongado o inanición (más de varios días), el organismo realiza una adaptación metabólica crucial para preservar las proteínas musculares y seguir alimentando al cerebro. ¿En qué consiste dicha adaptación?",
+    "opciones": {
+      "A": "Se detiene por completo la lipólisis en el tejido adiposo y se elevan los niveles de insulina para bloquear la gluconeogénesis renal y hepática.",
+      "B": "El músculo esquelético deja de utilizar ácidos grasos y pasa a consumir exclusivamente glucosa derivada de la degradación masiva de proteínas cardiacas.",
+      "C": "El hígado intensifica la producción de cuerpos cetónicos a partir de ácidos grasos, y el cerebro se adapta a utilizarlos como combustible alternativo reduciendo su consumo de glucosa.",
+      "D": "El cerebro sustituye la glucosa por triglicéridos intactos que atraviesan libremente la barrera hematoencefálica por difusión pasiva."
+    },
+    "correcta": "C",
+    "explicacion": "En el ayuno prolongado el hígado produce cuerpos cetónicos (cetogénesis) que el cerebro puede emplear como sustrato energético, ahorrando glucosa y frenando la proteólisis muscular (gluconeogénesis)."
+  },
+  {
+    "id": 54,
+    "tema": "Tema 8: Control del Metabolismo Energético",
+    "enunciado": "En el metabolismo de los lípidos, la enzima lipoproteína lipasa (LPL) y la lipasa sensible a hormonas (HSL) desempeñan funciones opuestas en el tejido adiposo. ¿Cuál es su regulación hormonal característica?",
+    "opciones": {
+      "A": "La HSL solo se activa en presencia de niveles extremadamente altos de insulina tras una comida abundante en carbohidratos.",
+      "B": "La insulina inhibe a la LPL para impedir el almacenamiento de grasa y activa a la HSL para movilizar triglicéridos hacia el torrente sanguíneo.",
+      "C": "Tanto el glucagón como las catecolaminas inhiben completamente a la HSL en los adipocitos durante el ayuno prolongado.",
+      "D": "La insulina activa a la LPL (favoreciendo la captación de ácidos grasos para almacenarlos) e inhibe a la HSL (frenando la lipólisis)."
+    },
+    "correcta": "D",
+    "explicacion": "La insulina favorece el almacenamiento graso: activa la LPL endotelial (mete ácidos grasos al adipocito) e inhibe la lipasa sensible a hormonas (HSL, que degrada triglicéridos)."
+  },
+  {
+    "id": 55,
+    "tema": "Tema 8: Control del Metabolismo Energético",
+    "enunciado": "Además de la leptina, el tejido adiposo secreta otras adipocinas con relevancia metabólica. ¿Qué propiedad caracteriza a la adiponectina en comparación con la leptina?",
+    "opciones": {
+      "A": "La adiponectina carece de efectos sobre el metabolismo de la glucosa y actúa únicamente estimulando la secreción de hormona paratiroidea.",
+      "B": "La adiponectina se produce exclusivamente en la médula suprarrenal durante el ejercicio anaeróbico intenso.",
+      "C": "La adiponectina aumenta la sensibilidad a la insulina y tiene efectos antiinflamatorios, y sus niveles suelen disminuir en la obesidad.",
+      "D": "La adiponectina induce resistencia grave a la insulina y sus niveles plasmáticos se elevan de forma directamente proporcional a la masa grasa."
+    },
+    "correcta": "C",
+    "explicacion": "La adiponectina es una adipocina sensibilizadora a la insulina y antiinflamatoria que, paradójicamente frente a la leptina, disminuye cuando aumenta la adiposidad."
+  },
+  {
+    "id": 56,
+    "tema": "Tema 9: Pubertad y Envejecimiento",
+    "enunciado": "El inicio de la pubertad depende de la reactivación del eje hipotálamo-hipófisis-gonadal. ¿Qué acontecimiento neuroendocrino central desencadena este proceso en el hipotálamo?",
+    "opciones": {
+      "A": "Una caída brusca y definitiva de la secreción de esteroides gonadales que activa la producción de prolactina por las células lactotropas.",
+      "B": "La aparición de la secreción pulsátil nocturna de GnRH estimulada por la señalización del sistema kisspeptina/GPR54 y la pérdida del freno inhibitorio prepuberal.",
+      "C": "La activación de la síntesis de melatonina pineal que estimula directamente a las células de Leydig y de la granulosa.",
+      "D": "La infusión continua y no pulsátil de GnRH que suprime la producción de FSH y LH durante el estadio inicial de maduración."
+    },
+    "correcta": "B",
+    "explicacion": "La pubertad se inicia por la reactivación del generador de pulsos de GnRH (estimulado por kisspeptinas) con predominio nocturno inicial, lo que induce pulsos de LH/FSH y la maduración gonadal."
+  },
+  {
+    "id": 57,
+    "tema": "Tema 9: Pubertad y Envejecimiento",
+    "enunciado": "La adrenarquia y la gonadarqía son dos procesos madurativos que ocurren en la infancia y adolescencia pero son independientes entre sí. ¿En qué consiste la adrenarquia?",
+    "opciones": {
+      "A": "Es el momento exacto de la primera menstruación acompañado del pico ovulatorio de LH y progesterona.",
+      "B": "Es el aumento brusco de la síntesis de catecolaminas en la médula suprarrenal como consecuencia directa del estirón puberal.",
+      "C": "Es la involución fisiológica de la zona glomerular suprarrenal que provoca una caída permanente de los niveles de aldosterona.",
+      "D": "Es el inicio de la maduración de la zona reticular de la corteza suprarrenal con aumento en la producción de andrógenos suprarrenales (DHEA/DHEAS) antes de la activación gonadal."
+    },
+    "correcta": "D",
+    "explicacion": "La adrenarquia ocurre antes de la pubertad verdadera (sobre los 6-8 años) y consiste en la maduración de la zona reticular suprarrenal con incremento de DHEA y DHEAS, independientemente del eje GnRH."
+  },
+  {
+    "id": 58,
+    "tema": "Tema 9: Pubertad y Envejecimiento",
+    "enunciado": "Durante el proceso de envejecimiento fisiológico se producen cambios en distintos ejes endocrinos. ¿A qué se refiere el término «somatopausia»?",
+    "opciones": {
+      "A": "A la supresión brusca de la secreción de TSH y hormonas tiroideas a partir de los cincuenta años de edad.",
+      "B": "Al cese completo de la secreción de insulina por agotamiento total de las células beta en todos los individuos mayores de setenta años.",
+      "C": "Al descenso progresivo con la edad de la secreción pulsátil de GH y de los niveles circulantes de IGF-1, asociado a pérdida de masa muscular y aumento de grasa corporal.",
+      "D": "Al incremento patológico de la hormona del crecimiento en el anciano que produce un crecimiento exagerado de los huesos planos del cráneo."
+    },
+    "correcta": "C",
+    "explicacion": "La somatopausia describe la disminución gradual de GH e IGF-1 con el envejecimiento, contribuyendo a sarcopenia, menor densidad mineral ósea y aumento de grasa visceral."
+  },
+  {
+    "id": 59,
+    "tema": "Tema 9: Pubertad y Envejecimiento",
+    "enunciado": "En la transición hacia la menopausia y la posmenopausia femenina, el agotamiento de los folículos ováricos altera radicalmente el perfil hormonal del eje hipotálamo-hipófisis-ovárico. ¿Qué patrón analítico caracteriza a la posmenopausia?",
+    "opciones": {
+      "A": "Elevación masiva de estradiol ovárico acompañada de niveles indetectables de FSH y LH en el plasma.",
+      "B": "Niveles normales de estradiol y progesterona con caída selectiva únicamente de la hormona FSH.",
+      "C": "Descenso muy marcado de estrógenos (estradiol) e inhibina junto con una elevación compensadora persistente de FSH y LH por pérdida de retroalimentación negativa.",
+      "D": "Aumento sostenido de la producción ovárica de testosterona con supresión completa del eje suprarrenal."
+    },
+    "correcta": "C",
+    "explicacion": "Al agotarse la reserva folicular caen los estrógenos y la inhibina; la pérdida de retroalimentación negativa provoca una marcada elevación de las gonadotropinas (FSH y LH)."
+  },
+  {
+    "id": 60,
+    "tema": "Tema 9: Pubertad y Envejecimiento",
+    "enunciado": "El envejecimiento de la corteza suprarrenal se denomina adrenopausia. A diferencia del eje glucocorticoide, ¿qué hormona suprarrenal sufre un descenso más acusado y progresivo a lo largo de la vida adulta?",
+    "opciones": {
+      "A": "El cortisol basal de las ocho de la mañana, que desaparece por completo a partir de los sesenta años.",
+      "B": "La adrenalina de la médula suprarrenal, cuya enzima PNMT se inactiva irreversiblemente al cumplir cincuenta años.",
+      "C": "La aldosterona plasmática, que se eleva al triple durante la senectud provocando hipernatremia universal.",
+      "D": "La deshidroepiandrosterona (DHEA) y su forma sulfatada (DHEAS) secretadas por la zona reticular."
+    },
+    "correcta": "D",
+    "explicacion": "La adrenopausia se caracteriza por un descenso pronunciado de los andrógenos suprarrenales (DHEA y DHEAS), mientras que los niveles de cortisol suelen mantenerse relativamente conservados o ligeramente elevados."
+  },
+  {
+    "id": 61,
+    "tema": "Tema 10: Metabolismo Mineral y Óseo",
+    "enunciado": "En la síntesis y activación de la vitamina D hasta su forma hormonalmente más activa (calcitriol o 1,25-(OH)2-D3), intervienen secuencialmente tres localizaciones anatómicas. ¿Cuál es el orden correcto de estos pasos?",
+    "opciones": {
+      "A": "Hígado (síntesis inicial de D3), riñón (25-hidroxilación) y piel (1-alfa-hidroxilación estimulada por PTH).",
+      "B": "Piel (colecalciferol por radiación UV), hígado (25-hidroxilación para dar calcidiol) y riñón (1-alfa-hidroxilación para dar calcitriol).",
+      "C": "Riñón (síntesis de ergocalciferol), páncreas (24-hidroxilación) e hígado (secreción directa de calcitriol activo).",
+      "D": "Intestino delgado (activación enzimática directa), pulmón (hidroxilación en posición 1) y hueso (almacenamiento como calcidiol)."
+    },
+    "correcta": "B",
+    "explicacion": "Piel (7-dehidrocolesterol → colecalciferol/D3) → hígado (25-hidroxilasa → calcidiol) → riñón (1-alfa-hidroxilasa, regulada por PTH → calcitriol)."
+  },
+  {
+    "id": 62,
+    "tema": "Tema 10: Metabolismo Mineral y Óseo",
+    "enunciado": "El calcitriol (1,25-(OH)2-D3) es la hormona esteroidea esencial para asegurar el aporte de calcio y fósforo desde el tubo digestivo. ¿Cuál es su acción fundamental en el enterocito intestinal?",
+    "opciones": {
+      "A": "Aumenta la excreción fecal de calcio estimulando su secreción activa hacia la luz intestinal.",
+      "B": "Actúa únicamente sobre un receptor acoplado a proteínas Gi inhibiendo la entrada de fosfato en el colon descendente.",
+      "C": "Se une a un receptor nuclear (VDR) estimulando la síntesis de proteínas transportadoras como la calbindina para incrementar la absorción activa de calcio y fósforo.",
+      "D": "Bloquea la expresión de canales apicales de calcio en el duodeno para proteger al organismo frente a una sobrecarga mineral."
+    },
+    "correcta": "C",
+    "explicacion": "El calcitriol actúa sobre el receptor nuclear VDR en el enterocito induciendo canales apicales (TRPV6), proteínas ligadoras (calbindina) y bombas basolaterales para absorber Ca²⁺ y P."
+  },
+  {
+    "id": 63,
+    "tema": "Tema 10: Metabolismo Mineral y Óseo",
+    "enunciado": "El factor de crecimiento de fibroblastos 23 (FGF-23) es una hormona osteocítica esencial en la regulación del fosfato. ¿Qué efecto conjunto ejerce el FGF-23 (junto a su correceptor Klotho) en el riñón?",
+    "opciones": {
+      "A": "Bloquea la secreción de aldosterona y favorece la retención tubular de calcio y fosfato en el asa de Henle.",
+      "B": "Estimula la reabsorción masiva de fosfato en el túbulo proximal y potencia la producción de calcitriol activo.",
+      "C": "Inhibe la reabsorción tubular de fosfato (efecto fosfatúrico) e inhibe la 1-alfa-hidroxilasa renal, reduciendo la síntesis de calcitriol.",
+      "D": "Aumenta la secreción de PTH en las glándulas paratiroides y promueve la absorción intestinal directa de fósforo."
+    },
+    "correcta": "C",
+    "explicacion": "El FGF-23 (secretado por osteocitos ante exceso de fosfato) se une a FGFR-Klotho en el riñón provocando fosfaturia (inhibe NaPi) e inhibiendo la 1-alfa-hidroxilasa (baja calcitriol)."
+  },
+  {
+    "id": 64,
+    "tema": "Tema 10: Metabolismo Mineral y Óseo",
+    "enunciado": "En el acoplamiento del remodelado óseo, el sistema RANK / RANKL / OPG regula la diferenciación y activación de los osteoclastos. ¿Cuál es la función exacta de cada componente?",
+    "opciones": {
+      "A": "El RANK es una hormona circulante secretada por la glándula paratiroides que inhibe la síntesis de colágeno en los osteoblastos.",
+      "B": "El sistema RANK/RANKL regula exclusivamente la mineralización de los cartílagos costales sin intervenir en la actividad de los osteoclastos.",
+      "C": "La OPG activa directamente la resorción ósea uniéndose al RANK osteoclástico, mientras que el RANKL bloquea permanentemente la maduración de los osteoclastos.",
+      "D": "El RANKL expresado por osteoblastos se une al receptor RANK en precursores osteoclásticos para activar la resorción ósea; la osteoprotegerina (OPG) actúa como receptor señuelo que bloquea el RANKL."
+    },
+    "correcta": "D",
+    "explicacion": "RANKL (osteoblasto) + RANK (osteoclasto) = activación/diferenciación osteoclástica (resorción). La OPG es un receptor soluble señuelo que secuestra al RANKL y frena la resorción ósea."
+  },
+  {
+    "id": 65,
+    "tema": "Tema 10: Metabolismo Mineral y Óseo",
+    "enunciado": "Respecto a la distribución del calcio en el plasma sanguíneo, aproximadamente el 50 % es calcio iónico (libre), un 40 % va unido a proteínas (sobre todo albúmina) y un 10 % forma complejos con aniones. ¿Por qué la alcalosis puede desencadenar síntomas de tetania con calcemia total normal?",
+    "opciones": {
+      "A": "Porque la alcalosis aumenta drásticamente la fracción de calcio iónico libre, bloqueando la excitabilidad neuromuscular de las neuronas motoras.",
+      "B": "Porque en la alcalosis disminuyen los H+ que compiten por los sitios de unión en la albúmina, aumentando el calcio unido a proteínas y disminuyendo el calcio iónico biológicamente activo.",
+      "C": "Porque en la alcalosis la albúmina pierde su carga negativa y libera todo el calcio unido hacia el espacio intracelular de los eritrocitos.",
+      "D": "Porque el pH elevado estimula una liberación instantánea de calcitonina que provoca la precipitación masiva del calcio total en el riñón."
+    },
+    "correcta": "B",
+    "explicacion": "En la alcalosis hay menos H⁺ unidos a la albúmina, por lo que más Ca²⁺ se une a ella; la calcemia total no varía, pero cae el Ca²⁺ iónico (la única fracción activa), aumentando la excitabilidad neuromuscular (tetania)."
+  },
+  {
+    "id": 66,
+    "tema": "Tema 10: Metabolismo Mineral y Óseo",
+    "enunciado": "Dentro del tejido óseo existen tres estirpes celulares principales con funciones bien diferenciadas durante el remodelado. ¿Qué función corresponde específicamente a los osteoblastos, osteoclastos y osteocitos?",
+    "opciones": {
+      "A": "Osteoblastos: síntesis y mineralización de la matriz ósea (osteoide); osteoclastos: resorción ósea ácida y enzimática; osteocitos: mecanotransducción y mantenimiento de la homeostasis ósea.",
+      "B": "Los osteocitos son células multinucleadas de la médula ósea que carecen de prolongaciones celulares y solo actúan durante la fractura aguda.",
+      "C": "Osteoblastos: resorción de la matriz mineralizada; osteoclastos: secreción de colágeno tipo I; osteocitos: síntesis de aldosterona y cortisol local.",
+      "D": "Osteoblastos y osteocitos derivan de monocitos sanguíneos encargados de destruir el hueso viejo, mientras que los osteoclastos forman hueso nuevo."
+    },
+    "correcta": "A",
+    "explicacion": "Osteoblastos (formadores de matriz), osteoclastos (resorbentes de origen hematopoyético/monocítico) y osteocitos (osteoblastos maduros atrapados en lagunas, sensores mecánicos y productores de FGF-23)."
+  },
+  {
+    "id": 67,
+    "tema": "Tema 11: Glándula Pineal",
+    "enunciado": "La glándula pineal (epífisis) actúa como un transductor neuroendocrino que sincroniza el organismo con el ciclo luz-oscuridad. ¿A partir de qué aminoácido precursor se sintetiza la melatonina y cuál es el papel de la luz ambiental?",
+    "opciones": {
+      "A": "Se sintetiza a partir del colesterol en la corteza pineal y sus niveles se mantienen invariables independientemente de la exposición a la luz.",
+      "B": "Se sintetiza a partir de la tirosina (vía dopamina); la luz solar intensa estimula su pico máximo de secreción durante las horas centrales del día.",
+      "C": "Se produce a partir de la histidina en las neuronas del quiasma óptico y se almacena en la neurohipófisis junto con la oxitocina.",
+      "D": "Se sintetiza a partir del triptófano (vía serotonina) en los pinealocitos; la luz inhibe la síntesis de melatonina y la oscuridad la estimula."
+    },
+    "correcta": "D",
+    "explicacion": "La melatonina se sintetiza a partir de triptófano → serotonina → melatonina en los pinealocitos. La oscuridad estimula su síntesis y la luz la inhibe."
+  },
+  {
+    "id": 68,
+    "tema": "Tema 11: Glándula Pineal",
+    "enunciado": "¿Cuál es la vía anatómica neural exacta que transmite la información lumínica desde la retina hasta la glándula pineal para regular la síntesis nocturna de melatonina?",
+    "opciones": {
+      "A": "Retina → nervio óptico → corteza occipital primaria → sistema porta hipotálamo-hipofisario → células lactotropas → glándula pineal.",
+      "B": "Retina → nervio oculomotor → ganglio ciliar → fibras parasimpáticas del nervio vago → folículos de la glándula pineal.",
+      "C": "Retina → tálamo dorsal → hipocampo → neuronas dopaminérgicas del núcleo arqueado → difusión por líquido cefalorraquídeo hacia la pineal.",
+      "D": "Retina → tracto retinohipotalámico → núcleo supraquiasmático (NSQ) → núcleo paraventricular → médula espinal → ganglio cervical superior → fibras simpáticas hacia la pineal."
+    },
+    "correcta": "D",
+    "explicacion": "El reloj biológico maestro es el núcleo supraquiasmático (NSQ), que recibe la señal luminosa por el tracto retinohipotalámico y regula la pineal a través de la vía simpática (ganglio cervical superior, liberación de noradrenalina)."
+  },
+  {
+    "id": 69,
+    "tema": "Tema 11: Glándula Pineal",
+    "enunciado": "Respecto al perfil de secreción circadiana de la melatonina y sus acciones fisiológicas sobre el sueño y otros sistemas, señale la opción correcta:",
+    "opciones": {
+      "A": "Es una hormona hiperglucemiante y vasoconstrictora que se libera exclusivamente en respuesta al estrés agudo o la hipocalcemia severa.",
+      "B": "Sus niveles plasmáticos se multiplican por diez en los ancianos de más de ochenta años en comparación con los niños pequeños.",
+      "C": "Sus niveles comienzan a elevarse al caer la noche, alcanzan el pico máximo en la madrugada (aprox. 2-4 h) y descienden con la luz matutina, actuando sobre receptores MT1 y MT2 para sincronizar el ritmo sueño-vigilia.",
+      "D": "Su pico máximo coincide con la exposición solar del mediodía y desciende bruscamente durante la noche para mantener la vigilia."
+    },
+    "correcta": "C",
+    "explicacion": "La melatonina es la «hormona de la oscuridad»: sube al anochecer, pico de madrugada y cae al amanecer. Actúa mediante receptores MT1/MT2 sincronizando ritmos circadianos y disminuyendo su producción con la edad."
+  },
+  {
+    "id": 70,
+    "tema": "Tema 11: Glándula Pineal",
+    "enunciado": "Además de su función reguladora del ciclo sueño-vigilia, la melatonina presenta otras acciones biológicas descritas en los apuntes sobre la glándula pineal. ¿Cuáles son?",
+    "opciones": {
+      "A": "Posee propiedades antioxidantes (captadora de radicales libres), efectos inmunomoduladores y participa en la regulación estacional de la función reproductora en numerosas especies.",
+      "B": "Sustituye a la aldosterona en la reabsorción renal de sodio y potasio durante las horas de sueño profundo.",
+      "C": "Estimula directamente la síntesis de hormonas tiroideas (T3/T4) y bloquea la acción de la insulina en el músculo esquelético.",
+      "D": "Inhibe de forma irreversible la actividad de los osteoblastos provocando desmineralización ósea nocturna acelerada."
+    },
+    "correcta": "A",
+    "explicacion": "La melatonina actúa como antioxidante directo, inmunomodulador y regulador de ritmos circadianos y estacionales (incluyendo la modulación del eje reproductor)."
+  }
+];
+const STORAGE_KEY = "ExamenMerchiEndocrinoTemas1a11_v1";
+
+let answers = {};
+let submitted = false;
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && typeof parsed === 'object') {
+        answers = parsed.answers || {};
+        submitted = Boolean(parsed.submitted);
+      }
+    }
+  } catch (e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers, submitted }));
+  } catch (e) {}
+}
+
+function updateProgress() {
+  const total = QUESTIONS.length;
+  const answered = Object.keys(answers).filter(k => answers[k]).length;
+  const blank = total - answered;
+  document.getElementById("progressText").textContent =
+    `Respondidas: ${answered} / ${total} | En blanco: ${blank}`;
+}
+
+function selectOption(qId, letter) {
+  if (submitted) return;
+  answers[qId] = letter;
+  saveState();
+  updateProgress();
+  document.querySelectorAll(`.opt-q-${qId}`).forEach(el => {
+    el.classList.remove("selected");
+  });
+  const chosen = document.getElementById(`lbl-${qId}-${letter}`);
+  if (chosen) chosen.classList.add("selected");
+}
+
+function clearQuestion(qId) {
+  if (submitted) return;
+  delete answers[qId];
+  saveState();
+  updateProgress();
+  document.querySelectorAll(`input[name="q-${qId}"]`).forEach(r => r.checked = false);
+  document.querySelectorAll(`.opt-q-${qId}`).forEach(el => el.classList.remove("selected"));
+}
+
+function renderExam() {
+  const form = document.getElementById("examForm");
+  form.innerHTML = "";
+  QUESTIONS.forEach((q, idx) => {
+    const card = document.createElement("div");
+    card.className = "question-card";
+    card.id = `card-${q.id}`;
+
+    let optsHtml = "";
+    ["A", "B", "C", "D"].forEach(letter => {
+      const isSelected = answers[q.id] === letter;
+      optsHtml += `
+        <label class="option-label opt-q-${q.id} ${isSelected ? 'selected' : ''}" id="lbl-${q.id}-${letter}">
+          <input type="radio" name="q-${q.id}" value="${letter}" ${isSelected ? 'checked' : ''} ${submitted ? 'disabled' : ''}
+            onchange="selectOption(${q.id}, '${letter}')">
+          <span class="option-text">${letter}) ${q.opciones[letter]}</span>
+        </label>
+      `;
+    });
+
+    card.innerHTML = `
+      <div class="q-meta">${q.tema}</div>
+      <div class="q-text">Pregunta ${q.id}. ${q.enunciado}</div>
+      <div class="options">${optsHtml}</div>
+      ${!submitted ? `<div class="q-actions"><button type="button" class="clear-btn" onclick="clearQuestion(${q.id})">Dejar en blanco</button></div>` : ''}
+    `;
+    form.appendChild(card);
+  });
+  updateProgress();
+  if (submitted) {
+    showResults();
+    lockExamUI();
+  }
+}
+
+function lockExamUI() {
+  document.querySelectorAll('#examForm input[type="radio"]').forEach(el => el.disabled = true);
+  document.querySelectorAll('.clear-btn').forEach(el => el.style.display = 'none');
+  document.getElementById("topSubmitBtn").disabled = true;
+  document.getElementById("bottomSubmitBtn").disabled = true;
+}
+
+function submitExam() {
+  if (submitted) return;
+  const total = QUESTIONS.length;
+  const answered = Object.keys(answers).filter(k => answers[k]).length;
+  const blank = total - answered;
+
+  if (blank > 0) {
+    const ok = confirm(`Te quedan ${blank} pregunta(s) en blanco. ¿Deseas entregar el examen igualmente o volver para revisarlas?`);
+    if (!ok) return;
+  } else {
+    const ok = confirm("¿Seguro que deseas entregar el examen y ver la corrección? No podrás cambiar tus respuestas.");
+    if (!ok) return;
+  }
+
+  submitted = true;
+  saveState();
+  lockExamUI();
+  showResults();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showResults() {
+  const total = QUESTIONS.length;
+  let correct = 0;
+  let wrong = 0;
+  let blank = 0;
+  const wrongList = [];
+  const blankList = [];
+
+  QUESTIONS.forEach(q => {
+    const sel = answers[q.id] || null;
+    if (!sel) {
+      blank++;
+      blankList.push(q);
+    } else if (sel === q.correcta) {
+      correct++;
+    } else {
+      wrong++;
+      wrongList.push({ q, sel });
+    }
+  });
+
+  const penalty = wrong / 3;
+  const rawNet = correct - penalty;
+  const netPoints = Math.max(0, rawNet);
+  const grade = (netPoints / total) * 10;
+  const pct = (correct / total) * 100;
+
+  const panel = document.getElementById("resultsPanel");
+  panel.style.display = "block";
+
+  let wrongHtml = "";
+  if (wrongList.length > 0) {
+    wrongHtml += `<div class="review-section"><h3>Preguntas falladas (${wrongList.length})</h3>`;
+    wrongList.forEach(({ q, sel }) => {
+      wrongHtml += `
+        <div class="review-item wrong">
+          <strong>Pregunta ${q.id}</strong> · <em>${q.tema}</em><br>
+          <strong>Tu respuesta:</strong> ${sel}) ${q.opciones[sel]}<br>
+          <strong>Respuesta correcta:</strong> ${q.correcta}) ${q.opciones[q.correcta]}<br>
+          <strong>Explicación:</strong> ${q.explicacion}
+        </div>
+      `;
+    });
+    wrongHtml += `</div>`;
+  }
+
+  let blankHtml = "";
+  if (blankList.length > 0) {
+    blankHtml += `<div class="review-section"><h3>Preguntas en blanco (${blankList.length})</h3>`;
+    blankList.forEach(q => {
+      blankHtml += `
+        <div class="review-item blank">
+          <strong>Pregunta ${q.id}</strong> · <em>${q.tema}</em><br>
+          <strong>Tu respuesta:</strong> En blanco<br>
+          <strong>Respuesta correcta:</strong> ${q.correcta}) ${q.opciones[q.correcta]}<br>
+          <strong>Explicación:</strong> ${q.explicacion}
+        </div>
+      `;
+    });
+    blankHtml += `</div>`;
+  }
+
+  panel.innerHTML = `
+    <h2>Resultados finales del Examen Merchi</h2>
+    <div class="final-grade ${grade < 5 ? 'fail' : ''}">
+      Nota final: ${grade.toFixed(2).replace('.', ',')} / 10
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-val" style="color:var(--ok)">${correct}</div><div class="stat-lbl">Aciertos (+1)</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:var(--err)">${wrong}</div><div class="stat-lbl">Errores (-1/3)</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:var(--blank)">${blank}</div><div class="stat-lbl">En blanco (0)</div></div>
+      <div class="stat-box"><div class="stat-val">${pct.toFixed(1).replace('.', ',')}%</div><div class="stat-lbl">% Aciertos</div></div>
+    </div>
+    <p style="font-size:0.95rem;">
+      <strong>Puntuación antes de penalizaciones:</strong> ${correct} puntos<br>
+      <strong>Penalización aplicada:</strong> ${wrong} / 3 = -${penalty.toFixed(2).replace('.', ',')} puntos<br>
+      <strong>Puntuación neta tras penalización:</strong> ${rawNet.toFixed(2).replace('.', ',')} puntos ${rawNet < 0 ? '(acotada a 0,00)' : ''} / ${total}
+    </p>
+    ${wrongHtml}
+    ${blankHtml}
+  `;
+}
+
+function resetExam() {
+  const ok = confirm("¿Quieres borrar todas tus respuestas y empezar el examen de cero?");
+  if (!ok) return;
+  answers = {};
+  submitted = false;
+  saveState();
+  document.getElementById("resultsPanel").style.display = "none";
+  document.getElementById("topSubmitBtn").disabled = false;
+  document.getElementById("bottomSubmitBtn").disabled = false;
+  renderExam();
+}
+
+loadState();
+renderExam();
+</script>
+</body>
+</html>
