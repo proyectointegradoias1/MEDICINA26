@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuestionario Medicina - Endocrino Bloque 3 (Temas 5 y 6)</title>
+<style>
+  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f6f9; color: #1a202c; margin: 0; padding: 20px; }
+  .container { max-width: 900px; margin: auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+  h1 { color: #1565c0; text-align: center; margin-bottom: 5px; }
+  .subtitle { text-align: center; color: #555; margin-bottom: 25px; font-size: 0.95em; }
+  .question-card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; margin-bottom: 20px; background: #fafbfc; }
+  .question-title { font-weight: 600; margin-bottom: 12px; font-size: 1.05em; }
+  .options label { display: block; padding: 10px 14px; margin: 6px 0; border: 1px solid #cbd5e0; border-radius: 6px; cursor: pointer; background: #fff; transition: background 0.2s; }
+  .options label:hover { background: #edf2f7; }
+  .options label.correct { background: #e8f5e9; border-color: #2e7d32; color: #2e7d32; font-weight: bold; }
+  .options label.wrong { background: #fff3e0; border-color: #e65100; color: #e65100; font-weight: bold; }
+  .options label.actual-correct { background: #e3f2fd; border-color: #1565c0; color: #1565c0; font-weight: bold; }
+  .explanation { display: none; margin-top: 12px; padding: 12px; border-left: 4px solid #1565c0; background: #e3f2fd; border-radius: 4px; font-size: 0.95em; }
+  .explanation.show { display: block; }
+  .btn-finish { display: block; width: 100%; padding: 15px; background: #1565c0; color: #fff; font-size: 1.1em; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; margin-top: 25px; }
+  .btn-finish:hover { background: #0d47a1; }
+  #results { display: none; margin-top: 30px; padding: 25px; background: #f8fafc; border: 2px solid #1565c0; border-radius: 10px; }
+  #results h2 { color: #1565c0; margin-top: 0; }
+  .stat { font-size: 1.08em; margin: 8px 0; }
+  .badge { display: inline-block; padding: 6px 12px; border-radius: 6px; font-weight: bold; color: #fff; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Endocrino — Bloque 3 (50 preguntas)</h1>
+  <p class="subtitle">Temas 5 y 6: Glándula Tiroides, Paratiroides y Suprarrenales | Nivel: 2.º–3.º Medicina<br>Penalización: +1 acierto | −1/3 fallo (cada 3 mal restan 1 bien) | 0 en blanco</p>
+  <div id="quiz"></div>
+  <button class="btn-finish" onclick="finishQuiz()">Finalizar y Calcular Nota</button>
+  <div id="results"></div>
+</div>
+<script>
+const questions = [
+  {
+    "q": "Durante el desarrollo embrionario de la glándula tiroides, ¿de qué estructura se origina el lóbulo piramidal presente en casi el 50 % de los individuos?",
+    "options": [
+      "De la fusión incompleta de los cuerpos ultimobranquiales de la cuarta bolsa faríngea",
+      "De un resto embrionario del conducto tirogloso tras su migración y atrofia",
+      "De una evaginación persistente de la tercera bolsa faríngea junto al timo",
+      "Del mesodermo intermedio que origina la cápsula fibrosa de los lóbulos laterales"
+    ],
+    "answer": 1,
+    "explanation": "El conducto tirogloso desciende desde el piso de la faringe primitiva frente a la tráquea y luego se atrofia, dejando en algunos individuos un resto embrionario que corresponde al lóbulo piramidal."
+  },
+  {
+    "q": "¿En qué semana gestacional se encuentran ya bien formados los folículos tiroideos, revestidos de células foliculares y con coloide en su luz?",
+    "options": [
+      "4.ª semana",
+      "7.ª semana",
+      "9.ª semana",
+      "14.ª semana"
+    ],
+    "answer": 3,
+    "explanation": "El desarrollo comienza en la 4.ª semana, en la 7.ª migran los cuerpos ultimobranquiales, en la 9.ª se diferencian en láminas de células foliculares y hacia la 14.ª semana los folículos están bien formados con coloide en su luz."
+  },
+  {
+    "q": "¿Cuál es el origen embriológico de las células parafoliculares (células C) de la glándula tiroides?",
+    "options": [
+      "Cuerpos ultimobranquiales derivados de la cuarta bolsa faríngea",
+      "Endodermo del piso de la faringe primitiva a través del conducto tirogloso",
+      "Cresta neural que migra junto con la arteria tiroidea inferior",
+      "Epitelio de la tercera bolsa faríngea durante su descenso tímico"
+    ],
+    "answer": 0,
+    "explanation": "Durante la séptima semana, las células epiteliales de la cuarta bolsa faríngea (cuerpos ultimobranquiales) migran hacia los lóbulos laterales de la tiroides y dan lugar a las células parafoliculares."
+  },
+  {
+    "q": "Respecto a la histología del coloide tiroideo, señale la afirmación correcta:",
+    "options": [
+      "Está compuesto principalmente por calcitonina inactiva y se tiñe débilmente con PAS",
+      "Contiene tiroglobulina con alrededor de 120 residuos de tirosina y es intensamente PAS positivo",
+      "Es secretado hacia la lámina basal por las células parafoliculares en respuesta a TSH",
+      "Carece de glucoproteínas y enzimas, almacenando T3 libre para unos 100 días"
+    ],
+    "answer": 1,
+    "explanation": "El coloide está compuesto principalmente por tiroglobulina (alrededor de 120 residuos de tirosina), enzimas y otras glucoproteínas, y es intensamente positivo para PAS."
+  },
+  {
+    "q": "¿Cómo cambia la morfología de las células foliculares tiroideas cuando pasan de un estado inactivo a uno estimulado por TSH?",
+    "options": [
+      "De cilíndricas altas pasan a planas escamosas con escasos lisosomas",
+      "De achatadas pasan a cúbicas bajo estimulación por TSH",
+      "De poligonales con núcleo excéntrico pasan a esféricas binucleadas",
+      "De acidófilas llenas de mitocondrias pasan a cromófobas vacías"
+    ],
+    "answer": 1,
+    "explanation": "La forma y tamaño de las células foliculares dependen del estado funcional de la glándula: cuando está inactiva son achatadas, y bajo estimulación por TSH se vuelven cúbicas."
+  },
+  {
+    "q": "En la síntesis de hormonas tiroideas, ¿cuál es la relación correcta de acoplamiento de yodotirosinas para formar T3 y T4?",
+    "options": [
+      "Dos moléculas de T1 forman T4; una de T1 y una de T2 forman T3",
+      "Dos moléculas de T2 forman T4; una de T1 y una de T2 forman T3",
+      "Tres moléculas de T1 forman T3; cuatro moléculas de T1 forman T4",
+      "Una molécula de T2 y una de yodo libre forman T3; dos de T2 forman T4"
+    ],
+    "answer": 1,
+    "explanation": "En el paso 5 (acoplamiento), dos moléculas de diyodotirosina (T2) se combinan para formar T4, mientras que una molécula de monoyodotirosina (T1) y una de T2 forman T3."
+  },
+  {
+    "q": "¿Para aproximadamente cuántos días almacena la glándula tiroidea su producto secretorio, siendo la única glándula endocrina que lo hace en grandes cantidades?",
+    "options": [
+      "30 días",
+      "60 días",
+      "100 días",
+      "180 días"
+    ],
+    "answer": 2,
+    "explanation": "Según los apuntes, la glándula tiroidea es la única glándula endocrina que almacena su producto secretorio en grandes cantidades, habitualmente suficiente para unos 100 días."
+  },
+  {
+    "q": "En la etapa de pinocitosis y digestión del coloide, ¿qué orgánulo intracelular degrada la tiroglobulina para liberar T3 y T4?",
+    "options": [
+      "El retículo endoplasmático liso",
+      "El aparato de Golgi supranuclear",
+      "Los lisosomas fusionados con las gotitas de coloide",
+      "Las mitocondrias con crestas tubulares"
+    ],
+    "answer": 2,
+    "explanation": "Las gotitas de coloide vuelven a ingresar en las células foliculares por pinocitosis y se fusionan con lisosomas que degradan la TGB y liberan T3 y T4."
+  },
+  {
+    "q": "En relación con la proporción secretada y la potencia de las hormonas tiroideas, señale lo correcto:",
+    "options": [
+      "Se produce aproximadamente 20 veces más T4 que T3, aunque la T3 es más potente",
+      "Se secreta 20 veces más T3 que T4, pero la T4 tiene mayor afinidad por el receptor",
+      "Ambas se secretan en proporción 1:1 y solo la T4 ejerce efectos biológicos",
+      "Menos del 10 % circula unido a proteínas transportadoras en sangre"
+    ],
+    "answer": 0,
+    "explanation": "Se produce aproximadamente 20 veces más T4 que T3, aunque la T4 se convierte en T3 en órganos periféricos como el hígado y el riñón, siendo la T3 más activa. Además, más del 99 % viaja unida a proteínas transportadoras."
+  },
+  {
+    "q": "¿Por qué las hormonas tiroideas estimulan la termogénesis y ayudan a mantener la temperatura corporal?",
+    "options": [
+      "Porque inhiben la fosforilación oxidativa en el tejido adiposo",
+      "Porque estimulan la síntesis de bombas ATPasa Na+/K+, cuyo uso continuo de ATP genera calor",
+      "Porque bloquean los receptores beta-adrenérgicos reduciendo la pérdida cutánea de calor",
+      "Porque disminuyen el metabolismo basal y redirigen la energía hacia la piel"
+    ],
+    "answer": 1,
+    "explanation": "Las hormonas tiroideas estimulan la síntesis de bombas sodio-potasio (ATPasa Na+/K+), que consumen grandes cantidades de ATP y generan calor al funcionar continuamente."
+  },
+  {
+    "q": "¿Cómo atraviesan la barrera hematoencefálica la T4 y la T3 para ejercer retroalimentación negativa sobre el hipotálamo?",
+    "options": [
+      "Por difusión pasiva simple gracias a su bajo peso molecular",
+      "Mediante transportadores de aniones orgánicos (OATP)",
+      "Por endocitosis mediada por receptores de LDL en el endotelio capilar",
+      "A través de canales dependientes de voltaje regulados por TRH"
+    ],
+    "answer": 1,
+    "explanation": "Para inhibir al hipotálamo, T4 y T3 atraviesan la barrera hematoencefálica mediante transportadores de aniones orgánicos (OATP)."
+  },
+  {
+    "q": "Una vez en el sistema nervioso central, ¿qué células convierten la T4 en T3 antes de que esta entre principalmente en las neuronas?",
+    "options": [
+      "Los oligodendrocitos y la microglía",
+      "Los astrocitos (y también los tanicitos en el líquido cefalorraquídeo)",
+      "Las células de Schwann de los nervios craneales",
+      "Las células cromófobas de la eminencia media"
+    ],
+    "answer": 1,
+    "explanation": "En el cerebro, la T4 se convierte en T3 dentro de los astrocitos (y en el LCR por tanicitos y astrocitos), siendo la T3 la hormona que entra principalmente en las neuronas."
+  },
+  {
+    "q": "¿Qué efecto adicional tiene la TRH sobre la adenohipófisis y qué hormona hipotalámica inhibe la producción de TSH?",
+    "options": [
+      "La TRH estimula la prolactina; la somatostatina inhibe la TSH",
+      "La TRH estimula la ACTH; la dopamina inhibe la TSH",
+      "La TRH inhibe la GH; la GnRH inhibe la TSH",
+      "La TRH no tiene efecto sobre otras células; no existe inhibidor hipotalámico de TSH"
+    ],
+    "answer": 0,
+    "explanation": "En el Tema 5 se indica expresamente que la TRH también estimula la producción de prolactina en las células lactotropas, y que la somatostatina secretada por el hipotálamo inhibe la producción de TSH."
+  },
+  {
+    "q": "¿Qué fármaco análogo de la calcitonina humana, derivado del salmón, es diez veces más potente y se emplea en el tratamiento de la osteoporosis?",
+    "options": [
+      "Miacalcina",
+      "Mifepristona",
+      "Reserpina",
+      "Octreotida"
+    ],
+    "answer": 0,
+    "explanation": "Un análogo de la calcitonina humana es la miacalcina, derivada del salmón, que es diez veces más potente y se utiliza para tratar la osteoporosis."
+  },
+  {
+    "q": "En las glándulas paratiroides adultas, ¿qué porcentaje de la masa glandular pueden llegar a constituir los adipocitos?",
+    "options": [
+      "10 a 20 %",
+      "30 a 40 %",
+      "60 a 70 %",
+      "Menos del 5 %"
+    ],
+    "answer": 2,
+    "explanation": "En adultos, el tejido conjuntivo de las paratiroides es más evidente debido al desarrollo de adipocitos, que pueden constituir entre el 60 y 70 % de la masa glandular."
+  },
+  {
+    "q": "Respecto al origen embriológico de las glándulas paratiroides, señale la opción correcta:",
+    "options": [
+      "Las inferiores derivan de la 3.ª bolsa faríngea y las superiores de la 4.ª bolsa faríngea",
+      "Las superiores derivan de la 3.ª bolsa faríngea y las inferiores de la 4.ª bolsa faríngea",
+      "Todas derivan de la 2.ª bolsa faríngea junto con el divertículo tiroideo",
+      "Derivan exclusivamente del ectodermo de la cresta neural"
+    ],
+    "answer": 0,
+    "explanation": "Las paratiroides inferiores se originan en la tercera bolsa faríngea (descienden junto con el timo) y las superiores derivan de la cuarta bolsa faríngea."
+  },
+  {
+    "q": "¿En qué momento del desarrollo aparecen habitualmente las células oxífilas de las glándulas paratiroides?",
+    "options": [
+      "En la cuarta semana de gestación",
+      "En el séptimo mes fetal",
+      "Generalmente a partir de la pubertad",
+      "Únicamente en la ancianidad avanzada"
+    ],
+    "answer": 2,
+    "explanation": "Las células principales se diferencian durante el desarrollo embrionario, mientras que las células oxífilas aparecen más tarde, generalmente a partir de la pubertad."
+  },
+  {
+    "q": "¿A qué orgánulo se debe la marcada acidofilia citoplasmática de las células oxífilas paratiroideas?",
+    "options": [
+      "A vesículas densas cargadas de PTH cristalizada",
+      "A una gran cantidad de mitocondrias que llenan casi todo el citoplasma",
+      "A un retículo endoplasmático rugoso hipertrofiado",
+      "A múltiples inclusiones de lipofuscina y tiroglobulina"
+    ],
+    "answer": 1,
+    "explanation": "La marcada acidofilia de las células oxífilas se debe a la gran cantidad de mitocondrias que llenan casi por completo el citoplasma; carecen de vesículas de secreción."
+  },
+  {
+    "q": "¿Qué efecto ejerce la hormona paratiroidea (PTH) sobre el manejo renal del calcio, el magnesio y el fosfato?",
+    "options": [
+      "Aumenta la excreción urinaria de Ca2+ y Mg2+ y disminuye la de fosfato",
+      "Disminuye la excreción de Ca2+ y Mg2+ hacia la orina e incrementa la eliminación de HPO4²⁻",
+      "Retiene Ca2+ y HPO4²⁻ pero elimina Mg2+ masivamente",
+      "Inhibe la síntesis renal de calcitriol para evitar la hipercalcemia"
+    ],
+    "answer": 1,
+    "explanation": "En el riñón, la PTH disminuye la excreción de Ca2+ y Mg2+ hacia la orina, incrementa la eliminación de fosfato (HPO4²⁻) y estimula la síntesis de calcitriol."
+  },
+  {
+    "q": "¿Cuál es la principal diferencia de los lóbulos laterales de la tiroides respecto a sus dimensiones aproximadas y peso total de la glándula?",
+    "options": [
+      "Cada lóbulo mide 2 cm de largo y la glándula pesa entre 5 y 10 g",
+      "Cada lóbulo mide unos 5 cm de largo por 2,5 cm de ancho y la glándula pesa entre 20 y 30 g",
+      "Cada lóbulo mide 8 cm de largo y la glándula pesa entre 50 y 60 g",
+      "El istmo atraviesa el cuarto y quinto cartílago traqueal y la glándula pesa 40 mg"
+    ],
+    "answer": 1,
+    "explanation": "Cada lóbulo tiroideo mide aproximadamente 5 cm de largo y 2,5 cm de ancho, la glándula pesa entre 20 y 30 g, y el istmo atraviesa los segundo y tercer cartílagos traqueales."
+  },
+  {
+    "q": "En las células foliculares de la tiroides, ¿cómo se denominan las vesículas endocíticas presentes en el citoplasma apical?",
+    "options": [
+      "Cuerpos de Herring",
+      "Inclusiones de reabsorción coloidal",
+      "Gránulos de lipofuscina cromafín",
+      "Vacuolas de cromogranina A"
+    ],
+    "answer": 1,
+    "explanation": "En el citoplasma apical de las células foliculares se encuentran lisosomas y vesículas endocíticas llamadas inclusiones de reabsorción coloidal."
+  },
+  {
+    "q": "¿Por qué las hormonas tiroideas potencian las acciones de las catecolaminas (adrenalina y noradrenalina)?",
+    "options": [
+      "Porque inhiben la enzima COMT y la recaptación neuronal",
+      "Porque incrementan el número de receptores beta (β), amplificando sus efectos",
+      "Porque estimulan directamente las células cromafines de la médula suprarrenal",
+      "Porque bloquean los receptores alfa-2 adrenérgicos presinápticos"
+    ],
+    "answer": 1,
+    "explanation": "Las hormonas tiroideas potencian las acciones de las catecolaminas incrementando el número de receptores beta (β), lo que amplifica la respuesta celular."
+  },
+  {
+    "q": "¿Cuál de las siguientes afirmaciones sobre las células principales paratiroideas es correcta?",
+    "options": [
+      "Miden de 30 a 40 micras y no pueden dividirse por mitosis en la vida adulta",
+      "Son pequeñas (7 a 10 micras), poligonales y pueden dividirse por mitosis ante estímulos crónicos",
+      "Carecen de vesículas de secreción y contienen exclusivamente glucógeno",
+      "Solo son activas en el metabolismo del calcio tras la pubertad"
+    ],
+    "answer": 1,
+    "explanation": "Las células principales miden entre 7 y 10 micras de diámetro, tienen núcleo central y vesículas pequeñas densas, y pueden dividirse por mitosis cuando se estimulan de forma crónica por variaciones prolongadas de calcio."
+  },
+  {
+    "q": "¿Qué efecto tienen los niveles elevados de yodo en sangre sobre la secreción de hormonas tiroideas?",
+    "options": [
+      "Estimulan indefinidamente la liberación de T3 y T4",
+      "Suprimen o inhiben la secreción de T3 y T4",
+      "Activan directamente las células parafoliculares para liberar calcitonina",
+      "Aumentan la conversión periférica de T3 en T4"
+    ],
+    "answer": 1,
+    "explanation": "Según el Tema 5, los niveles elevados de yodo en sangre pueden inhibir o suprimir la secreción de T3 y T4."
+  },
+  {
+    "q": "Respecto a la regulación del metabolismo del calcio por calcitonina y PTH, señale lo verdadero:",
+    "options": [
+      "Está controlada directamente por la adenohipófisis mediante retroalimentación negativa",
+      "No involucra a la hipófisis y depende directamente de los niveles de Ca2+ en sangre",
+      "La calcitonina estimula a los osteoclastos para liberar calcio desde el hueso",
+      "La PTH disminuye la absorción intestinal de calcio a través del calcitriol"
+    ],
+    "answer": 1,
+    "explanation": "La regulación del calcio se controla mediante retroalimentación negativa que no involucra a la hipófisis, sino directamente a la calcemia: hipercalcemia libera calcitonina (inhibe osteoclastos) e hipocalcemia libera PTH."
+  },
+  {
+    "q": "¿Cuál es la forma anatómica característica de cada glándula suprarrenal y qué proporción del peso total representa la corteza?",
+    "options": [
+      "Derecha en semiluna, izquierda triangular; la corteza representa el 50 %",
+      "Derecha triangular, izquierda en semiluna; la corteza representa alrededor del 90 %",
+      "Ambas ovaladas; la médula representa el 75 % del peso total",
+      "Derecha piramidal, izquierda circular; la corteza representa el 70 % en adultos"
+    ],
+    "answer": 1,
+    "explanation": "La glándula suprarrenal derecha tiene forma triangular y la izquierda de semiluna; la corteza suprarrenal representa alrededor del 90 % del peso total de la glándula."
+  },
+  {
+    "q": "Embriológicamente, ¿de qué capas germinativas derivan la corteza y la médula suprarrenal respectivamente?",
+    "options": [
+      "Corteza del ectodermo y médula del endodermo",
+      "Corteza del mesodermo (mesénquima mesodérmico) y médula del ectodermo (cresta neural)",
+      "Ambas del mesodermo intermedio junto con las gónadas",
+      "Corteza del endodermo y médula del mesodermo"
+    ],
+    "answer": 1,
+    "explanation": "La corteza suprarrenal se origina a partir del mesénquima mesodérmico (mesodermo intermedio), mientras que la médula procede de las células de la cresta neural (ectodermo)."
+  },
+  {
+    "q": "En el desarrollo fetal de la glándula suprarrenal, ¿qué porcentaje de la glándula representa la corteza fetal hacia el séptimo mes de gestación?",
+    "options": [
+      "30 %",
+      "50 %",
+      "70 %",
+      "95 %"
+    ],
+    "answer": 2,
+    "explanation": "Hacia el séptimo mes de gestación, la corteza fetal representa alrededor del 70 % de la glándula; la corteza permanente se forma externamente a esta y la reemplaza por completo."
+  },
+  {
+    "q": "En la vascularización de la glándula suprarrenal, ¿cuál de los tres patrones arteriales atraviesa la corteza para llevar sangre arterial directa a los sinusoides capilares de la médula?",
+    "options": [
+      "Rama capsular de la arteria suprarrenal",
+      "Arteriola cortical",
+      "Arteriola medular",
+      "Vena adrenomedular central"
+    ],
+    "answer": 2,
+    "explanation": "La arteriola medular atraviesa la corteza ingresando en los tabiques para llevar sangre arterial directamente a los sinusoides capilares de la médula."
+  },
+  {
+    "q": "¿Qué complejo proteico secretado por las células cromafines, que almacena adrenalina y noradrenalina, es distribuido por los vasos linfáticos?",
+    "options": [
+      "Tiroglobulina",
+      "Cromogranina A",
+      "Neurofisina",
+      "Osteoprotegerina"
+    ],
+    "answer": 1,
+    "explanation": "Los vasos linfáticos participan en la distribución de cromogranina A, un complejo proteico secretado por las células cromafines que almacena adrenalina y noradrenalina."
+  },
+  {
+    "q": "¿Cuál es la proporción aproximada del volumen cortical que ocupan las zonas glomerular, fascicular y reticular respectivamente?",
+    "options": [
+      "Glomerular 15 %, fascicular 80 %, reticular 5-7 %",
+      "Glomerular 50 %, fascicular 30 %, reticular 20 %",
+      "Glomerular 5 %, fascicular 15 %, reticular 80 %",
+      "Glomerular 33 %, fascicular 33 %, reticular 33 %"
+    ],
+    "answer": 0,
+    "explanation": "La zona glomerular representa aproximadamente el 15 % del volumen cortical, la fascicular alrededor del 80 % y la reticular entre el 5 y 7 %."
+  },
+  {
+    "q": "¿Por qué las células de la zona glomerular no pueden sintetizar cortisol ni andrógenos suprarrenales?",
+    "options": [
+      "Porque carecen de receptores para colesterol LDL",
+      "Porque no poseen las enzimas 17α-hidroxilasa ni 17,20-liasa",
+      "Porque carecen de la enzima aldosterona-sintasa",
+      "Porque son inhibidas de forma permanente por la ACTH"
+    ],
+    "answer": 1,
+    "explanation": "Las células de la zona glomerular expresan exclusivamente aldosterona-sintasa y no poseen las enzimas 17α-hidroxilasa ni 17,20-liasa, necesarias para producir cortisol y andrógenos."
+  },
+  {
+    "q": "En el sistema renina-angiotensina-aldosterona (SRAA), ¿dónde se localiza la enzima convertidora de angiotensina (ECA) que transforma la angiotensina I en angiotensina II?",
+    "options": [
+      "En los hepatocitos",
+      "En las células yuxtaglomerulares del riñón",
+      "En los capilares pulmonares",
+      "En la zona reticular de la corteza suprarrenal"
+    ],
+    "answer": 2,
+    "explanation": "En los capilares pulmonares, la enzima convertidora de angiotensina (ECA) transforma la angiotensina I en angiotensina II."
+  },
+  {
+    "q": "Además de la angiotensina II, ¿qué alteración electrolítica estimula directamente la secreción de aldosterona por la corteza suprarrenal?",
+    "options": [
+      "El aumento de potasio (K+) en sangre",
+      "El aumento de calcio (Ca2+) en sangre",
+      "La disminución de potasio (K+) en sangre",
+      "El aumento de magnesio (Mg2+) intracelular"
+    ],
+    "answer": 0,
+    "explanation": "Además de la angiotensina II, un aumento de K+ en sangre (líquido extracelular) estimula la secreción de aldosterona, mientras que niveles bajos de K+ la disminuyen."
+  },
+  {
+    "q": "¿Qué efectos iónicos ejerce la aldosterona en los riñones?",
+    "options": [
+      "Aumenta la excreción de Na+ y agua, y reabsorbe K+ y H+",
+      "Incrementa la reabsorción de Na+ y agua, y aumenta la excreción de K+ y H+ en orina",
+      "Disminuye la reabsorción de Na+ y estimula la síntesis de renina",
+      "Aumenta la excreción de Ca2+ e inhibe la de H+"
+    ],
+    "answer": 1,
+    "explanation": "La aldosterona incrementa la reabsorción renal de Na+ y agua (elevando la volemia y la presión arterial) y aumenta la excreción de K+ y H+ en orina."
+  },
+  {
+    "q": "Las células de la zona fascicular se caracterizan al microscopio electrónico por presentar:",
+    "options": [
+      "Escasas inclusiones lipídicas y abundante lipofuscina",
+      "Numerosas inclusiones lipídicas, retículo endoplasmático liso muy desarrollado y mitocondrias con crestas tubulares",
+      "Gránulos secretores densos de adrenalina y ausencia de retículo endoplasmático liso",
+      "Un citoplasma basófilo con folículos llenos de coloide"
+    ],
+    "answer": 1,
+    "explanation": "Las células de la zona fascicular son grandes y poliédricas, con abundante REL, mitocondrias grandes con crestas tubulares y numerosas inclusiones lipídicas precursoras de esteroides."
+  },
+  {
+    "q": "¿Qué glucocorticoide es el más abundante y responsable de aproximadamente el 95 % de la actividad glucocorticoidea?",
+    "options": [
+      "Corticosterona",
+      "Cortisona",
+      "Cortisol (hidrocortisona)",
+      "Aldosterona"
+    ],
+    "answer": 2,
+    "explanation": "El cortisol (hidrocortisona) es el glucocorticoide más abundante y responsable de aproximadamente el 95 % de la actividad glucocorticoidea."
+  },
+  {
+    "q": "¿Cómo se denominan respectivamente el cuadro clínico por déficit de cortisol y el cuadro por exceso de cortisol?",
+    "options": [
+      "Síndrome de Cushing y enfermedad de Addison",
+      "Enfermedad de Addison y síndrome de Cushing",
+      "Hiperaldosteronismo y feocromocitoma",
+      "Hiperplasia suprarrenal congénita y diabetes insípida"
+    ],
+    "answer": 1,
+    "explanation": "El déficit de cortisol produce la enfermedad de Addison y el exceso de cortisol produce el síndrome de Cushing."
+  },
+  {
+    "q": "¿Por qué los glucocorticoides son útiles en pacientes con trasplantes de órganos?",
+    "options": [
+      "Porque estimulan la síntesis de proteínas musculares y la curación rápida de heridas",
+      "Porque a dosis elevadas deprimen la respuesta inmunitaria previniendo el rechazo",
+      "Porque aumentan la actividad de los macrófagos en el órgano trasplantado",
+      "Porque reducen la glucemia evitando la hipertensión postrasplante"
+    ],
+    "answer": 1,
+    "explanation": "A dosis elevadas, los glucocorticoides deprimen la respuesta inmunitaria, lo que se aprovecha en pacientes con trasplantes de órganos para prevenir el rechazo inmunológico."
+  },
+  {
+    "q": "Respecto a la zona reticular de la corteza suprarrenal, ¿cuál de los siguientes es un hallazgo morfológico característico?",
+    "options": [
+      "Células más pequeñas con núcleos hipercromáticos, escasas inclusiones lipídicas y abundantes gránulos de lipofuscina",
+      "Células dispuestas en columnas largas y rectas con vacuolas lipídicas abundantes",
+      "Células cilíndricas dispuestas en grupos ovoides inmediatamente bajo la cápsula",
+      "Células epitelioides con vesículas de adrenalina y sin retículo endoplasmático liso"
+    ],
+    "answer": 0,
+    "explanation": "La zona reticular tiene células notablemente más pequeñas que la fasciculada, con núcleos hipercromáticos, escasas inclusiones lipídicas y abundantes gránulos de lipofuscina."
+  },
+  {
+    "q": "¿En qué población tienen mayor relevancia fisiológica los andrógenos suprarrenales débiles (DHEA, DHEAS y androstendiona)?",
+    "options": [
+      "En varones adultos, donde superan a la testosterona testicular",
+      "En mujeres, donde estimulan la libido y tras la menopausia son la principal fuente de estrógenos",
+      "En lactantes, donde regulan el equilibrio de sodio y potasio",
+      "En ancianos varones, donde inhiben la espermatogénesis"
+    ],
+    "answer": 1,
+    "explanation": "En los hombres tras la pubertad predomina la testosterona testicular. En las mujeres, los andrógenos suprarrenales estimulan la libido, se convierten en estrógenos en otros tejidos y tras la menopausia son la fuente principal de estrógenos."
+  },
+  {
+    "q": "En la hiperplasia suprarrenal congénita (HSC), ¿por qué se agrandan ambas glándulas suprarrenales y se produce virilización?",
+    "options": [
+      "Porque el exceso de cortisol estimula la liberación de ACTH",
+      "Porque la ausencia de enzimas para sintetizar cortisol reduce la retroalimentación negativa, elevando la ACTH y acumulando precursores androgénicos",
+      "Porque un tumor medular secreta adrenalina y testosterona en exceso",
+      "Porque la enzima aldosterona-sintasa se convierte en 17α-hidroxilasa"
+    ],
+    "answer": 1,
+    "explanation": "Al faltar enzimas de la síntesis de cortisol, el cortisol baja, no hay retroalimentación negativa y sube la ACTH, lo que agranda la corteza y acumula precursores androgénicos débiles que se convierten en testosterona (virilización)."
+  },
+  {
+    "q": "¿Cuál es el tratamiento descrito en los apuntes para la hiperplasia suprarrenal congénita (HSC)?",
+    "options": [
+      "Inhibidores de la ECA",
+      "Terapia con cortisol, que inhibe la secreción de ACTH y reduce la producción de andrógenos suprarrenales",
+      "Miacalcina en dosis altas",
+      "Reserpina para vaciar las vesículas de secreción"
+    ],
+    "answer": 1,
+    "explanation": "El tratamiento incluye terapia con cortisol, que inhibe la secreción de ACTH por retroalimentación negativa y reduce así la producción de andrógenos suprarrenales."
+  },
+  {
+    "q": "Desde el punto de vista neuroanatómico, ¿qué representan las células cromafines de la médula suprarrenal?",
+    "options": [
+      "Neuronas presinápticas parasimpáticas con axones mielinizados",
+      "Neuronas modificadas postsinápticas del sistema simpático que carecen de axones",
+      "Células gliales especializadas equivalentes a los pituicitos",
+      "Fibras musculares lisas modificadas sensibles a la angiotensina II"
+    ],
+    "answer": 1,
+    "explanation": "Las células cromafines son neuronas modificadas postsinápticas simpáticas, inervadas por fibras simpáticas preganglionares, que carecen de prolongaciones axónicas."
+  },
+  {
+    "q": "¿Qué neurotransmisor liberado por los axones simpáticos presinápticos desencadena la exocitosis de catecolaminas en las células cromafines?",
+    "options": [
+      "Dopamina",
+      "Acetilcolina",
+      "Serotonina",
+      "Noradrenalina"
+    ],
+    "answer": 1,
+    "explanation": "La exocitosis de las vesículas de las células cromafines se desencadena por la liberación de acetilcolina desde los axones simpáticos presinápticos."
+  },
+  {
+    "q": "¿En qué proporción secreta la médula suprarrenal adrenalina y noradrenalina, y qué hormonas inducen la conversión de noradrenalina en adrenalina?",
+    "options": [
+      "50 % adrenalina y 50 % noradrenalina; inducida por aldosterona",
+      "80 % adrenalina y 20 % noradrenalina; inducida por glucocorticoides corticales",
+      "20 % adrenalina y 80 % noradrenalina; inducida por andrógenos",
+      "95 % adrenalina y 5 % noradrenalina; inducida por ACTH"
+    ],
+    "answer": 1,
+    "explanation": "La médula suprarrenal secreta principalmente adrenalina (80 %) y noradrenalina (20 %). Los glucocorticoides de la corteza suprarrenal inducen la conversión de noradrenalina en adrenalina dentro de las células cromafines."
+  },
+  {
+    "q": "¿Qué fármaco antihipertensivo provoca la disminución de catecolaminas almacenadas en las vesículas de la médula suprarrenal?",
+    "options": [
+      "Reserpina",
+      "Mifepristona",
+      "Sildenafil",
+      "Ibuprofeno"
+    ],
+    "answer": 0,
+    "explanation": "El fármaco reserpina, utilizado como antihipertensivo, provoca la disminución de catecolaminas almacenadas en las vesículas."
+  },
+  {
+    "q": "¿Cuál de las siguientes NO es una manifestación clínica típica del feocromocitoma según los apuntes?",
+    "options": [
+      "Hipertensión arterial (HTA) y palpitaciones",
+      "Dolor torácico y cefalea",
+      "Hiperglucemia",
+      "Hipoglucemia severa con bradicardia e hipotensión"
+    ],
+    "answer": 3,
+    "explanation": "El feocromocitoma secreta catecolaminas en exceso y se manifiesta con hipertensión arterial, palpitaciones, dolor torácico, cefalea e hiperglucemia."
+  },
+  {
+    "q": "¿Qué diferencia morfológica existe entre las vesículas de las células cromafines que secretan noradrenalina y las que secretan adrenalina?",
+    "options": [
+      "Las de noradrenalina son grandes y densas; las de adrenalina son más pequeñas y homogéneas",
+      "Las de adrenalina son grandes y vacuoladas; las de noradrenalina son escasas y claras",
+      "Ambas son idénticas al microscopio electrónico y se distinguen solo por su núcleo",
+      "Las de noradrenalina carecen de membrana lipídica"
+    ],
+    "answer": 0,
+    "explanation": "Algunas células cromafines contienen vesículas grandes y densas que secretan noradrenalina, mientras que otras poseen vesículas más pequeñas y homogéneas que secretan adrenalina."
+  },
+  {
+    "q": "¿Cuál es el efecto vascular diferencial de las catecolaminas durante la respuesta de lucha o huida?",
+    "options": [
+      "Vasoconstricción en músculo esquelético y dilatación en tubo digestivo",
+      "Dilatación de vasos coronarios y del sistema musculoesquelético, con vasoconstricción en piel y tubo digestivo",
+      "Vasodilatación generalizada con descenso de la presión arterial",
+      "Vasoconstricción coronaria y broncoconstricción"
+    ],
+    "answer": 1,
+    "explanation": "Las catecolaminas producen dilatación de los vasos coronarios y del sistema musculoesquelético, vasoconstricción en piel y tubo digestivo, e incremento de la frecuencia y del gasto cardíaco."
+  }
+];
+const letters = ['A', 'B', 'C', 'D'];
+let userAnswers = new Array(questions.length).fill(null);
+
+function renderQuiz() {
+  const container = document.getElementById('quiz');
+  questions.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    let optsHtml = '';
+    item.options.forEach((opt, oIdx) => {
+      optsHtml += `<label id="lbl-${idx}-${oIdx}" onclick="selectOption(${idx}, ${oIdx})"><strong>${letters[oIdx]})</strong> ${opt}</label>`;
+    });
+    card.innerHTML = `<div class="question-title">${idx + 1}. ${item.q}</div><div class="options">${optsHtml}</div><div class="explanation" id="exp-${idx}"></div>`;
+    container.appendChild(card);
+  });
+}
+
+function selectOption(qIdx, oIdx) {
+  if (userAnswers[qIdx] !== null) return;
+  userAnswers[qIdx] = oIdx;
+  const correctIdx = questions[qIdx].answer;
+  const expEl = document.getElementById(`exp-${qIdx}`);
+  if (oIdx === correctIdx) {
+    document.getElementById(`lbl-${qIdx}-${oIdx}`).classList.add('correct');
+    expEl.innerHTML = `<strong style="color:#2e7d32;">¡Correcto!</strong> ${questions[qIdx].explanation}`;
+  } else {
+    document.getElementById(`lbl-${qIdx}-${oIdx}`).classList.add('wrong');
+    document.getElementById(`lbl-${qIdx}-${correctIdx}`).classList.add('actual-correct');
+    expEl.innerHTML = `<strong style="color:#e65100;">Incorrecto.</strong> La respuesta correcta es <strong style="color:#1565c0;">${letters[correctIdx]}) ${questions[qIdx].options[correctIdx]}</strong>.<br>${questions[qIdx].explanation}`;
+  }
+  expEl.classList.add('show');
+}
+
+function finishQuiz() {
+  let aciertos = 0, fallos = 0, blanco = 0;
+  for (let i = 0; i < questions.length; i++) {
+    if (userAnswers[i] === null) blanco++;
+    else if (userAnswers[i] === questions[i].answer) aciertos++;
+    else fallos++;
+  }
+  const total = questions.length;
+  const penalizacion = fallos / 3;
+  const rawPuntos = aciertos - penalizacion;
+  const puntos = Math.max(0, rawPuntos);
+  const nota10 = (puntos / total) * 10;
+  let tramo = '', color = '';
+  if (nota10 < 5) { tramo = 'Suspenso (repasar apuntes)'; color = '#c62828'; }
+  else if (nota10 < 6) { tramo = 'Aprobado / Suficiente'; color = '#ef6c00'; }
+  else if (nota10 < 7) { tramo = 'Bien'; color = '#f9a825'; }
+  else if (nota10 < 9) { tramo = 'Notable'; color = '#2e7d32'; }
+  else { tramo = 'Sobresaliente'; color = '#1565c0'; }
+
+  const res = document.getElementById('results');
+  res.style.display = 'block';
+  res.innerHTML = `
+    <h2>Resultados Finales</h2>
+    <div class="stat"><strong>Total de preguntas:</strong> ${total}</div>
+    <div class="stat" style="color:#2e7d32;"><strong>Aciertos:</strong> ${aciertos}</div>
+    <div class="stat" style="color:#e65100;"><strong>Fallos:</strong> ${fallos}</div>
+    <div class="stat"><strong>En blanco:</strong> ${blanco}</div>
+    <div class="stat"><strong>Penalización aplicada:</strong> -${penalizacion.toFixed(2)} puntos (${fallos} / 3 = ${penalizacion.toFixed(2)} puntos restados)</div>
+    <div class="stat"><strong>Puntuación total:</strong> ${aciertos} - ${penalizacion.toFixed(2)} = ${puntos.toFixed(2)} / ${total}</div>
+    <div class="stat"><strong>Nota equivalente sobre 10:</strong> ${nota10.toFixed(2)} / 10</div>
+    <div class="badge" style="background:${color};">${tramo}</div>
+  `;
+  res.scrollIntoView({ behavior: 'smooth' });
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
