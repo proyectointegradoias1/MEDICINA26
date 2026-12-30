@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen Merchi · Piel Bloque 2 (Dermis e Hipodermis)</title>
+<style>
+ :root {
+ --bg: #f4f6f9;
+ --card: #ffffff;
+ --primary: #1a365d;
+ --accent: #2b6cb0;
+ --text: #1a202c;
+ --muted: #4a5568;
+ --border: #cbd5e0;
+ --ok: #22543d;
+ --ok-bg: #c6f6d5;
+ --err: #742a2a;
+ --err-bg: #fed7d7;
+ --warn: #744210;
+ --warn-bg: #fefcbf;
+ }
+ * { box-sizing: border-box; }
+ body {
+ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+ background: var(--bg);
+ color: var(--text);
+ margin: 0;
+ padding: 0;
+ line-height: 1.5;
+ }
+ header {
+ background: var(--primary);
+ color: #fff;
+ padding: 1.25rem 1rem;
+ text-align: center;
+ position: sticky;
+ top: 0;
+ z-index: 100;
+ box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+ }
+ header h1 { margin: 0; font-size: 1.25rem; }
+ header p { margin: 0.35rem 0 0; font-size: 0.9rem; opacity: 0.9; }
+ .container {
+ max-width: 900px;
+ margin: 1.5rem auto;
+ padding: 0 1rem 4rem;
+ }
+ .info-box {
+ background: #ebf8ff;
+ border-left: 4px solid var(--accent);
+ padding: 0.9rem 1rem;
+ border-radius: 6px;
+ margin-bottom: 1.25rem;
+ font-size: 0.92rem;
+ }
+ .progress-bar {
+ font-size: 0.85rem;
+ margin-top: 0.4rem;
+ color: #e2e8f0;
+ }
+ .question-card {
+ background: var(--card);
+ border: 1px solid var(--border);
+ border-radius: 8px;
+ padding: 1.2rem;
+ margin-bottom: 1.1rem;
+ box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+ }
+ .q-meta {
+ font-size: 0.78rem;
+ text-transform: uppercase;
+ letter-spacing: 0.04em;
+ color: var(--accent);
+ font-weight: 700;
+ margin-bottom: 0.35rem;
+ }
+ .q-title {
+ font-weight: 600;
+ margin-bottom: 0.85rem;
+ font-size: 1rem;
+ }
+ .option-label {
+ display: block;
+ padding: 0.65rem 0.8rem;
+ margin-bottom: 0.45rem;
+ border: 1px solid var(--border);
+ border-radius: 6px;
+ cursor: pointer;
+ transition: background 0.15s, border-color 0.15s;
+ font-size: 0.95rem;
+ }
+ .option-label:hover { background: #f7fafc; border-color: var(--accent); }
+ .option-label input { margin-right: 0.55rem; }
+ .option-label.selected {
+ background: #ebf8ff;
+ border-color: var(--accent);
+ }
+ .btn-clear {
+ background: none;
+ border: none;
+ color: var(--muted);
+ font-size: 0.8rem;
+ text-decoration: underline;
+ cursor: pointer;
+ padding: 0.2rem 0;
+ margin-top: 0.2rem;
+ }
+ .submit-wrap {
+ text-align: center;
+ margin: 2rem 0;
+ }
+ .btn-submit {
+ background: var(--primary);
+ color: #fff;
+ border: none;
+ padding: 0.9rem 2rem;
+ font-size: 1.05rem;
+ font-weight: 700;
+ border-radius: 8px;
+ cursor: pointer;
+ }
+ .btn-submit:hover { background: #2c5282; }
+ .btn-reset {
+ background: #e2e8f0;
+ color: var(--text);
+ border: none;
+ padding: 0.65rem 1.2rem;
+ font-size: 0.95rem;
+ border-radius: 6px;
+ cursor: pointer;
+ margin-left: 0.5rem;
+ }
+ #results {
+ display: none;
+ background: var(--card);
+ border: 2px solid var(--primary);
+ border-radius: 10px;
+ padding: 1.5rem;
+ margin-bottom: 2rem;
+ }
+ .score-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+ gap: 0.75rem;
+ margin: 1rem 0 1.5rem;
+ }
+ .score-card {
+ background: var(--bg);
+ border: 1px solid var(--border);
+ border-radius: 8px;
+ padding: 0.85rem;
+ text-align: center;
+ }
+ .score-card .val { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+ .score-card .lbl { font-size: 0.8rem; color: var(--muted); }
+ .review-item {
+ border-radius: 6px;
+ padding: 1rem;
+ margin-bottom: 0.9rem;
+ font-size: 0.93rem;
+ }
+ .review-err { background: var(--err-bg); border-left: 4px solid var(--err); }
+ .review-blank { background: var(--warn-bg); border-left: 4px solid var(--warn); }
+ .disabled-exam .option-label { pointer-events: none; opacity: 0.85; }
+</style>
+</head>
+<body>
+<header>
+ <h1>Examen Merchi · Piel Bloque 2: Dermis e Hipodermis</h1>
+ <p>60 preguntas · Modalidad examen real · 3 fallos restan 1 acierto</p>
+ <div class="progress-bar" id="progressText">Respondidas: 0 / 60</div>
+</header>
+
+<div class="container">
+ <div class="info-box">
+ <strong>Instrucciones:</strong> Selecciona una única opción por pregunta (puedes cambiarla o dejarla en blanco). No se muestran resultados hasta que pulses <em>«Entregar examen y corregir»</em>. Fórmula de nota: <strong>(Aciertos − Fallos/3) / 60 × 10</strong> (mínimo 0,00).
+ </div>
+
+ <div id="results"></div>
+ <form id="quizForm"></form>
+
+ <div class="submit-wrap" id="submitWrap">
+ <button type="button" class="btn-submit" onclick="submitExam()">Entregar examen y corregir</button>
+ <button type="button" class="btn-reset" onclick="resetExam()">Reiniciar respuestas</button>
+ </div>
+</div>
+
+<script>
+const QUESTIONS = [{"tema": "1. Dermis: partes", "enunciado": "Al comparar la dermis papilar y la dermis reticular en un corte histológico de piel humana, ¿qué combinación de tejido conectivo, tipo principal de colágeno y función fisiológica corresponde exclusivamente a la dermis papilar?", "opciones": ["Es la más superficial, formada por tejido conectivo laxo rico en colágeno III; forma las papilas, contiene nervios y receptores sensoriales, y nutre e irriga a la epidermis por difusión.", "Es la más superficial, formada por tejido conectivo denso rico en colágeno I; forma las líneas de Langer y alberga exclusivamente las glándulas sudoríparas ecrinas.", "Es la más superficial, formada por tejido conectivo denso rico en colágeno III; aporta el freno mecánico máximo al estiramiento de la elastina reticular.", "Es la más profunda y gruesa, formada por tejido conectivo laxo rico en colágeno IV; carece de vascularización y recibe nutrientes desde el tejido adiposo pardo."], "correcta": 0, "explicacion": "La dermis papilar es la más superficial, de tejido conectivo laxo (colágeno III), forma las papilas, contiene nervios y receptores sensoriales y vasculariza/nutre la epidermis por difusión."}, {"tema": "1. Dermis: partes", "enunciado": "¿Cómo se definen las líneas de Langer en los apuntes y en qué capa específica de la dermis se organizan los haces de fibras que las constituyen?", "opciones": ["Son haces verticales de fibras de oxitalán en la dermis papilar que anclan el plexo vascular superficial a la lámina basal.", "Son patrones de fibras de colágeno I paralelas en la dermis reticular que indican la dirección de menor tensión en el cuerpo.", "Son surcos superficiales de la epidermis creados por las crestas primarias y secundarias que determinan la huella dactilar.", "Son cordones fibrosos de tejido conjuntivo en la hipodermis que separan los lobulillos de adipocitos blancos."], "correcta": 1, "explicacion": "En la dermis reticular (profunda, más gruesa, tejido conectivo denso con colágeno I), la malla de haces de fibras de colágeno forma las líneas de Langer: patrones paralelos que indican la dirección de menor tensión en el cuerpo."}, {"tema": "1. Dermis: partes", "enunciado": "En términos de proporción y arquitectura mecánica, ¿qué rasgo distingue a la dermis reticular frente a la dermis papilar según el apartado 1?", "opciones": ["La dermis reticular es superficial y delgada, encargada principalmente de nutrir a la epidermis avascular mediante capilares de difusión.", "La dermis reticular es idéntica a la dermis papilar en tipo de colágeno (tipo III) y únicamente se diferencia en su menor grosor.", "La dermis reticular es profunda y la más gruesa, con tejido conectivo denso (colágeno I) que aporta resistencia y elasticidad mediante una malla de muchos haces de colágeno.", "La dermis reticular carece de haces de colágeno y depende de las fibras de oxitalán para soportar la tracción mecánica."], "correcta": 2, "explicacion": "La dermis reticular es la profunda y la más gruesa, formada por tejido conectivo denso (colágeno I), aporta resistencia y elasticidad y forma las líneas de Langer."}, {"tema": "1. Dermis: partes", "enunciado": "Dado que la epidermis es un epitelio avascular, ¿mediante qué mecanismo y desde qué estrato dérmico obtiene su nutrición?", "opciones": ["Por transporte activo mediado por hemidesmosomas desde la dermis reticular.", "Por filtración plasmática directa desde los vasos del plexo subcutáneo de la hipodermis.", "Por secreción holocrina de los fibroblastos residentes en las líneas de Langer.", "Por difusión desde la dermis papilar."], "correcta": 3, "explicacion": "La dermis papilar realiza la vascularización de la epidermis por difusión y asegura su nutrición."}, {"tema": "1. Dermis: partes", "enunciado": "¿Cuál de las siguientes parejas capa dérmica–colágeno predominante coincide estrictamente con lo expuesto en el apartado 1?", "opciones": ["Dermis papilar: colágeno III; dermis reticular: colágeno I.", "Dermis papilar: colágeno I; dermis reticular: colágeno IV.", "Dermis papilar: colágeno IV; dermis reticular: colágeno III.", "Dermis papilar: colágeno I; dermis reticular: colágeno III."], "correcta": 0, "explicacion": "Dermis papilar: tejido conectivo laxo (colágeno III). Dermis reticular: tejido conectivo denso (colágeno I)."}, {"tema": "2. Componentes de la dermis", "enunciado": "En la clasificación general de los componentes de la dermis, ¿cuál es el tipo celular mayoritario y qué dos elementos sintetiza para mantener la estructura dérmica?", "opciones": ["Los mastocitos, que sintetizan ácido hialurónico y queratán sulfato.", "Los fibroblastos, que sintetizan fibras (colágeno y elastina) y matriz extracelular.", "Los linfocitos, que sintetizan fibras elásticas de oxitalán y elaunina.", "Los macrófagos, que sintetizan colágeno I y proteoglicanos sulfatados."], "correcta": 1, "explicacion": "En el apartado 2 se indica que los fibroblastos son la mayoría celular de la dermis y sintetizan fibras (colágeno y elastina) y matriz extracelular."}, {"tema": "2. Componentes de la dermis", "enunciado": "¿Qué tres tipos de leucocitos se enumeran explícitamente como parte de la población celular de la dermis en el apartado 2?", "opciones": ["Queratinocitos, melanocitos y células de Merkel.", "Fibroblastos, miofibroblastos y células de Langerhans.", "Macrófagos, mastocitos y linfocitos.", "Neutrófilos, basófilos y plaquetas."], "correcta": 2, "explicacion": "Los apuntes citan textualmente como leucocitos de la dermis: macrófagos, mastocitos y linfocitos."}, {"tema": "2. Componentes de la dermis", "enunciado": "En la matriz o sustancia fundamental de la dermis, ¿qué dos glucosaminoglicanos sulfatados unidos a proteoglicanos y qué molécula no sulfatada se mencionan para la retención de agua?", "opciones": ["Heparán sulfato y dermatán sulfato (en proteoglicanos), junto con fibrilina-1.", "Queratán sulfato y colágeno IV (en proteoglicanos), junto con laminina.", "Condroitín sulfato y fibrilina-1 (en proteoglicanos), junto con elastina amorfa.", "Condroitín sulfato y queratán sulfato (en proteoglicanos), junto con ácido hialurónico."], "correcta": 3, "explicacion": "El apartado 2 cita: proteoglicanos con glucosaminoglicanos (condroitín sulfato, queratán sulfato) y ácido hialurónico."}, {"tema": "2. Componentes de la dermis", "enunciado": "Respecto a las funciones asignadas a las fibras y al plexo vascular en el listado de componentes de la dermis, ¿cuál es la relación correcta?", "opciones": ["El colágeno I y III dan resistencia y sostén de los anexos, la elastina aporta elasticidad y el plexo vascular (concentrado en la zona papilar) realiza termorregulación y nutrición.", "El colágeno III y IV forman la membrana vítrea y la elastina se encarga de la nutrición de la epidermis por difusión.", "El colágeno IV da elasticidad, la elastina retiene sodio por ósmosis y el plexo vascular se concentra exclusivamente en la dermis reticular.", "El colágeno I retiene agua por ósmosis y el plexo vascular papilar carece de papel en la termorregulación."], "correcta": 0, "explicacion": "Fibras: colágeno I y III (resistencia, sostén de los anexos) y elastina (elasticidad). Plexo vascular: concentrado en la zona papilar; termorregulación y nutrición."}, {"tema": "2. Componentes de la dermis", "enunciado": "Además de células, matriz extracelular, fibras y plexo vascular, ¿qué quinto componente estructural general se enumera en el apartado 2 de la dermis?", "opciones": ["Los corpúsculos de Golgi.", "Los anexos.", "Los desmosomas.", "Los corneocitos."], "correcta": 1, "explicacion": "El apartado 2 enumera cinco componentes de la dermis: células, matriz o sustancia fundamental, fibras, anexos y plexo vascular."}, {"tema": "3. Unión dermo-epidérmica", "enunciado": "¿Qué complejo de unión asegura la adhesión entre la epidermis y la dermis y en qué localización celular exacta se sitúa?", "opciones": ["Las uniones estrechas u ocluyentes, situadas en la capa superficial del estrato granuloso.", "Los desmosomas, situados entre las células poliédricas del estrato espinoso.", "Los hemidesmosomas, situados en la membrana plasmática basal de los queratinocitos del estrato basal de la epidermis.", "Las anastomosis arteriovenosas, situadas entre el plexo vascular superficial y el profundo."], "correcta": 2, "explicacion": "La unión entre epidermis y dermis se realiza mediante hemidesmosomas, situados en la membrana plasmática basal de los queratinocitos del estrato basal."}, {"tema": "3. Unión dermo-epidérmica", "enunciado": "A nivel molecular, ¿qué estructuras intracelulares y qué dos proteínas concretas de la lámina basal conectan los hemidesmosomas?", "opciones": ["Vinculan los melanosomas del estrato basal con la fibrilina-1 de las fibras de oxitalán.", "Vinculan la filagrina del estrato córneo con el ácido hialurónico y el condroitín sulfato de la matriz dérmica.", "Vinculan los microtúbulos de kinesina y dineína con proteínas de la dermis reticular como el colágeno tipo I y la elastina.", "Vinculan el citoesqueleto intracelular de filamentos de queratina (filamentos intermedios) con proteínas de la lámina basal como la laminina y el colágeno tipo IV."], "correcta": 3, "explicacion": "Los hemidesmosomas vinculan el citoesqueleto intracelular de filamentos de queratina (filamentos intermedios) con las proteínas de la lámina basal de la dermis (como la laminina y el colágeno tipo IV)."}, {"tema": "3. Unión dermo-epidérmica", "enunciado": "¿Qué tipo de patología cutánea se produce como consecuencia directa de la rotura de la unión dermo-epidérmica según el apartado 3?", "opciones": ["Enfermedades ampollosas (como las ilustra el texto con la ampolla en el talón y el pénfigo).", "Enfermedades del tejido elástico como el síndrome de Marfan.", "Trastornos de la termogénesis por falta de adipocitos marrones.", "Alteraciones de la melanogénesis como el melasma y el albinismo."], "correcta": 0, "explicacion": "El texto señala explícitamente que la rotura de la unión dermo-epidérmica da lugar a enfermedades ampollosas, mostrando imágenes de ampolla en el talón y pénfigo."}, {"tema": "3. Unión dermo-epidérmica", "enunciado": "¿Cómo se originan los dermatoglifos (huella dactilar) visibles en la superficie cutánea según la descripción de la unión dermo-epidérmica?", "opciones": ["A partir de la fragmentación de las fibras de colágeno I en la dermis reticular.", "A partir de las crestas primarias y secundarias y las papilas de la unión dermo-epidérmica, que forman surcos en la superficie.", "A partir de los cordones conjuntivos de la hipodermis que traccionan el tejido adiposo hacia arriba.", "A partir de la disposición de las líneas de Langer en el estrato córneo."], "correcta": 1, "explicacion": "La unión presenta crestas primarias y secundarias; las crestas y papilas forman surcos en la superficie denominados dermatoglifos (huella dactilar)."}, {"tema": "3. Unión dermo-epidérmica", "enunciado": "Un paciente presenta despegamiento epidérmico ampolloso tras un traumatismo mínimo. Si el defecto se localiza en el anclaje de la lámina basal dérmica, ¿qué par de proteínas estaría comprometido según los apuntes?", "opciones": ["Filagrina y loricrina.", "Queratán sulfato y ácido hialurónico.", "Laminina y colágeno tipo IV.", "Elastina amorfa y colágeno tipo I."], "correcta": 2, "explicacion": "Las proteínas de la lámina basal de la dermis citadas en la unión dermo-epidérmica son la laminina y el colágeno tipo IV."}, {"tema": "3. Unión dermo-epidérmica", "enunciado": "En la anatomía de los hemidesmosomas descrita en el apartado 3, ¿a qué categoría del citoesqueleto pertenecen los filamentos de queratina intracelulares que se anclan en estos complejos?", "opciones": ["A las fibras de oxitalán.", "A los microtúbulos de tubulina.", "A los microfilamentos de actina.", "A los filamentos intermedios."], "correcta": 3, "explicacion": "El texto define literalmente los filamentos de queratina entre paréntesis como «(filamentos intermedios)»."}, {"tema": "4.1. Dinámica de las estrías", "enunciado": "¿Cuál es la causa exacta del color rojo, violáceo o purpúreo de las estrías en su fase aguda (striae rubrae) según la tabla del apartado 4?", "opciones": ["La vasodilatación del plexo vascular papilar debida a un proceso inflamatorio agudo.", "La reparación tardía por fibroblastos mediante colágeno denso y avascular.", "La liberación masiva de melanina desde el estrato basal hacia la dermis reticular.", "La acumulación de adipocitos marrones con abundantes mitocondrias bajo la depresión lineal."], "correcta": 0, "explicacion": "En la fase aguda (striae rubrae), el plexo vascular papilar está vasodilatado por un proceso inflamatorio agudo, produciendo el color rojo, violáceo o purpúreo."}, {"tema": "4.1. Dinámica de las estrías", "enunciado": "¿Qué proceso celular y qué tipo de tejido explican la transición de las estrías hacia un color blanco nacarado en la fase crónica (striae albae)?", "opciones": ["El plexo vascular profundo sufre una vasodilatación crónica permanente.", "Los fibroblastos reparan la zona con colágeno denso y avascular.", "Los macrófagos eliminan todo el colágeno tipo I dejando únicamente ácido hialurónico.", "Los queratinocitos acumulan profilagrina y loricrina en la unión dermo-epidérmica."], "correcta": 1, "explicacion": "En la fase crónica (evolutiva), los fibroblastos reparan la zona con colágeno denso y avascular, dando el color blanco nacarado (striae albae)."}, {"tema": "4.1. Dinámica de las estrías", "enunciado": "En ambas fases evolutivas de una estría (tanto aguda como crónica), ¿qué dos alteraciones fibrilares persisten y cuál es su manifestación clínica respectiva?", "opciones": ["Fibras de colágeno IV rotas (ampolla epidérmica) y fibras de elaunina intactas (turgencia conservada).", "Solo se rompen las fibras de elastina en la fase aguda; el colágeno I permanece íntegro en ambas fases.", "Fibras de colágeno I desgarradas y rotas por tracción excesiva (depresión lineal/atrofia) y fibras de elastina fragmentadas con pérdida de memoria elástica (pérdida de turgencia local).", "Fibras de colágeno III vasodilatadas (color rojo) y fibras de oxitalán hipertrofiadas (abultamiento en queloide)."], "correcta": 2, "explicacion": "Según la tabla del apartado 4: en ambas fases las fibras de colágeno I están desgarradas y rotas (depresión lineal; atrofia) y las fibras de elastina están fragmentadas, perdiendo memoria elástica (pérdida de turgencia local)."}, {"tema": "4.2. Elasticidad de la piel", "enunciado": "¿Hasta qué porcentaje puede estirarse la elastina de la dermis reticular y qué fibra actúa como freno mecánico limitando dicho estiramiento?", "opciones": ["Hasta un 250%, con el freno de la fibrilina-1.", "Hasta un 100%, con el freno del ácido hialurónico.", "Hasta un 50%, con el freno del colágeno III.", "Hasta un 150%, con el freno del colágeno I."], "correcta": 3, "explicacion": "El apartado 4.2 señala: la elastina se estira hasta un 150%, con el freno del colágeno I."}, {"tema": "4.2. Elasticidad de la piel", "enunciado": "¿De qué factor biofísico depende principalmente el signo del pliegue y cómo se define en los apuntes?", "opciones": ["Depende de la cantidad de agua y es el tiempo que tarda la piel en recuperar la normalidad.", "Depende exclusivamente de la concentración de melanina y es el tiempo que tarda en aparecer el eritema solar.", "Depende de la densidad de adipocitos blancos y es la profundidad del hoyuelo celulítico.", "Depende del grosor del estrato lúcido y es la velocidad de descamación de los corneocitos."], "correcta": 0, "explicacion": "El signo del pliegue depende de la cantidad de agua y se define como el tiempo que tarda la piel en recuperar la normalidad."}, {"tema": "4.2. Elasticidad de la piel", "enunciado": "¿Qué enfermedad genética se cita en el apartado 4.2 por una mutación en la fibrilina-1 que afecta a las fibras elásticas de la dermis?", "opciones": ["La aplasia cutis congénita.", "El síndrome de Marfan.", "El albinismo oculocutáneo.", "La ictiosis laminar."], "correcta": 1, "explicacion": "El síndrome de Marfan se produce por una mutación en la fibrilina-1 que afecta a estas fibras elásticas."}, {"tema": "4.2. Elasticidad de la piel", "enunciado": "¿Qué efecto específico ejerce la radiación ultravioleta (UV) sobre las fibras elásticas de la dermis reticular según el apartado 4.2?", "opciones": ["Aumenta la proporción de fibras de oxitalán ricas en elastina amorfa en la hipodermis.", "Inactiva a las metaloproteinasas de matriz (MMP) previniendo el signo del pliegue.", "Destruye de forma específica la elastina reticular, provocando arrugas (elastosis solar).", "Estimula la síntesis ordenada de colágeno tipo I, aumentando la firmeza dérmica."], "correcta": 2, "explicacion": "La radiación UV destruye de forma específica la elastina reticular, provocando arrugas (elastosis solar)."}, {"tema": "4.2. Elasticidad de la piel", "enunciado": "Según la tabla de fibras elásticas del apartado 4.2, ¿qué tipo de fibra, composición y orientación corresponden exclusivamente a la dermis papilar (superficial)?", "opciones": ["Fibras elásticas maduras; gruesas, ricas en proteína elastina principal y amorfas; orientadas horizontalmente en red tridimensional.", "Fibras de oxitalán; gruesas y amorfas sin fibrilina; encargadas de la recuperación principal tras la deformación.", "Fibras de colágeno tipo I; muy gruesas, ricas en cisteína; orientadas formando las líneas de Langer.", "Fibras de oxitalán (fibrilina-1) y elaunina; muy delgadas, ricas en fibrilina y con escasa elastina; orientadas perpendicular o paralelamente a la epidermis."], "correcta": 3, "explicacion": "En la dermis papilar se encuentran las fibras de oxitalán (fibrilina-1) y elaunina: muy delgadas, ricas en fibrilina, escasa elastina, orientación perpendicular/paralela a la epidermis y función de anclaje elástico de la unión dermo-epidérmica."}, {"tema": "4.2. Elasticidad de la piel", "enunciado": "En contraste con la dermis papilar, ¿qué composición y función mecánica definen a las fibras elásticas maduras de la dermis reticular profunda?", "opciones": ["Son gruesas, ricas en proteína elastina principal (amorfa), dispuestas en red tridimensional horizontal y responsables de la elasticidad principal (recuperación tras la deformación).", "Son haces de colágeno III dispuestos verticalmente hacia las papilas dérmicas.", "Son polímeros de ácido hialurónico que atraen sodio (Na⁺) y agua por ósmosis.", "Son muy delgadas, ricas en fibrilina-1 con escasa elastina, y aseguran el anclaje elástico de la unión dermo-epidérmica."], "correcta": 0, "explicacion": "Dermis reticular (profunda): fibras elásticas maduras, gruesas, ricas en proteína elastina principal (amorfa), orientación horizontal/red tridimensional, elasticidad principal (recuperación tras la deformación)."}, {"tema": "5. Matriz de la dermis", "enunciado": "¿Cómo se define globalmente la matriz extracelular de la dermis en el apartado 5 y qué dos propiedades mecánicas aporta al tejido?", "opciones": ["Una red seca y rígida de puentes disulfuro que limita la flexión cutánea.", "Un gel extracelular hidrofílico que aporta turgencia y viscoelasticidad.", "Una lámina lipídica hidrófoba que impide la evaporación insensible de agua.", "Un tejido adiposo unilocular encargado de la termogénesis no temblorosa."], "correcta": 1, "explicacion": "La matriz es un gel extracelular hidrofílico formado por ácido hialurónico, proteoglicanos y GAG sulfatados, que aporta turgencia y viscoelasticidad."}, {"tema": "5. Matriz de la dermis", "enunciado": "En la analogía estructural del «cepillo» utilizada en la tabla del apartado 5, ¿qué molécula actúa como el eje central del gel dérmico y qué característica biofísica posee?", "opciones": ["El proteoglicano, un GAG no sulfatado encargado de atraer sodio.", "El queratán sulfato, una ramificación proteica de bajo peso molecular.", "El ácido hialurónico (GAG largo no sulfatado), de alta viscosidad y peso molecular.", "El condroitín sulfato (GAG sulfatado), de bajas cargas negativas."], "correcta": 2, "explicacion": "Ácido hialurónico: eje central (GAG largo no sulfatado), alta viscosidad y peso molecular; andamiaje principal del gel dérmico."}, {"tema": "5. Matriz de la dermis", "enunciado": "¿Qué componente molecular de la matriz dérmica cumple la función específica de «unir los GAG al eje central y al colágeno» según la tabla del apartado 5?", "opciones": ["El condroitín sulfato (cerdas del cepillo).", "Los hemidesmosomas de integrinas.", "El ácido hialurónico (eje central no sulfatado).", "Los proteoglicanos (ramificaciones proteicas que actúan como punto de enlace macromolecular)."], "correcta": 3, "explicacion": "Proteoglicanos: ramificaciones proteicas, punto de enlace macromolecular; unen los GAG al eje central y al colágeno."}, {"tema": "5. Matriz de la dermis", "enunciado": "¿Cuál es el mecanismo físico-químico exacto por el cual las «cerdas del cepillo» (condroitín y queratán sulfato) hidratan la dermis?", "opciones": ["Poseen altas cargas negativas (–) que atraen sodio (Na⁺) y retienen agua por ósmosis.", "Destruyen las moléculas de elastina amorfa liberando agua metabólica al intersticio.", "Secretan agua directamente desde los vasos del plexo profundo por estimulación colinérgica.", "Forman puentes disulfuro hidrófobos que atrapan moléculas de grasa en la dermis papilar."], "correcta": 0, "explicacion": "Condroitín / queratán sulfato («cerdas del cepillo», GAG sulfatados): altas cargas negativas (–), atraen sodio (Na⁺) y retienen agua por ósmosis."}, {"tema": "5. Matriz de la dermis", "enunciado": "Si en una piel envejecida desaparecieran los GAG sulfatados (condroitín y queratán sulfato) pero se conservaran las fibras de colágeno, ¿qué propiedad física se perdería de forma inmediata?", "opciones": ["El freno mecánico que impide que la elastina se estire más de un 150%.", "La capacidad osmótica de atraer sodio (Na⁺) y retener agua, provocando deshidratación y pérdida de turgencia.", "La formación de crestas primarias y secundarias de los dermatoglifos.", "La capacidad de los queratinocitos para expresar queratinas K5 y K12."], "correcta": 1, "explicacion": "Sin GAG sulfatados (condroitín/queratán sulfato) se pierden las cargas negativas (–) que atraen Na⁺ y retienen agua por ósmosis."}, {"tema": "5. Matriz de la dermis", "enunciado": "¿Qué tres funciones globales resume la última fila de la tabla de la matriz dérmica en el apartado 5?", "opciones": ["Impermeabilización lipídica, descamación y síntesis de vitamina D.", "Fagocitosis bacteriana, presentación de antígenos y vasodilatación.", "Amortiguación, hidratación y soporte de fibras.", "Termogénesis no temblorosa, almacenamiento de triglicéridos y aislamiento eléctrico."], "correcta": 2, "explicacion": "Matriz en conjunto: gel extracelular hidrofílico; turgencia y viscoelasticidad; amortiguación, hidratación y soporte de fibras."}, {"tema": "6. Envejecimiento de la dermis", "enunciado": "¿Cuál es la diferencia fundamental entre el envejecimiento intrínseco (cronológico) y el envejecimiento extrínseco (fotoenvejecimiento) de la dermis?", "opciones": ["Ambos procesos afectan únicamente al estrato córneo de la epidermis sin modificar las fibras elásticas ni los fibroblastos dérmicos.", "El intrínseco aumenta la síntesis de ácido hialurónico y colágeno I; el extrínseco reduce la actividad de las metaloproteinasas de matriz (MMP).", "El intrínseco se debe exclusivamente a la radiación UVB; el extrínseco es una mutación genética en la fibrilina-1 que aparece al nacer.", "El intrínseco es una pérdida paulatina y genéticamente programada de las funciones de los fibroblastos; el extrínseco se debe a radicales libres inducidos por UV que activan exponencialmente las MMP y causan elastosis solar."], "correcta": 3, "explicacion": "Intrínseco (cronológico): pérdida paulatina y genéticamente programada de las funciones de los fibroblastos. Extrínseco (fotoenvejecimiento): la UV genera radicales libres que activan exponencialmente las MMP (destruyendo el colágeno) y producen elastosis solar."}, {"tema": "6. Envejecimiento de la dermis", "enunciado": "¿Qué enzimas aumentan su actividad en los fibroblastos envejecidos y en el fotoenvejecimiento, fragmentando y destruyendo las mallas de colágeno tipo I existentes?", "opciones": ["Las metaloproteinasas de matriz (MMP).", "Las integrinas y las cadherinas.", "La tirosinasa y la proteína AP-3.", "La kinesina y la dineína."], "correcta": 0, "explicacion": "Con la edad aumentan las metaloproteinasas de matriz (MMP), que fragmentan y destruyen las mallas de colágeno tipo I existentes."}, {"tema": "6. Envejecimiento de la dermis", "enunciado": "¿Cómo se explica la elastosis solar en el contexto del envejecimiento extrínseco de la dermis?", "opciones": ["Como una síntesis excesiva de fibras de oxitalán funcionales en la epidermis basal.", "Como una acumulación anómala de material elástico degradado y no funcional en la dermis inducida por la radiación UV.", "Como la sustitución de las fibras de colágeno III por colágeno IV en la lámina basal.", "Como el aumento de la concentración de triglicéridos en los adipocitos marrones."], "correcta": 1, "explicacion": "El fotoenvejecimiento causa una acumulación anómala de material elástico degradado y no funcional en la dermis (elastosis solar)."}, {"tema": "6. Envejecimiento de la dermis", "enunciado": "En la elastosis senil de la dermis reticular, ¿qué signo clínico exploratorio se vuelve positivo prolongado y por qué?", "opciones": ["El signo de la ampolla, porque los hemidesmosomas basales se rompen al contacto con el agua.", "El signo del hoyuelo celulítico, porque los fibroblastos sintetizan exceso de ácido hialurónico.", "El signo del pliegue, porque las fibras elásticas maduras se fragmentan y pierden su polímero de elastina amorfa, por lo que al estirarse la piel ya no regresa con fuerza.", "El signo de la estría violácea, porque el plexo vascular papilar sufre una vasodilatación crónica irreversible."], "correcta": 2, "explicacion": "En la elastosis senil, las fibras elásticas maduras se fragmentan y pierden su elastina amorfa; al estirarse, la piel ya no regresa con fuerza (signo del pliegue positivo prolongado)."}, {"tema": "6. Envejecimiento de la dermis", "enunciado": "¿Qué consecuencia osmótica tiene la disminución drástica de la síntesis de ácido hialurónico y proteoglicanos con la edad?", "opciones": ["Se incrementa la producción de sudor seroso en el plexo vascular superficial.", "Los GAG sulfatados pasan a formar puentes disulfuro en el estrato lúcido.", "La dermis aumenta su retención de agua provocando edema inflamatorio constante.", "La dermis pierde su capacidad osmótica para atraer sodio y retener agua, produciendo deshidratación."], "correcta": 3, "explicacion": "Al disminuir el ácido hialurónico y los proteoglicanos (con sus GAG como el condroitín sulfato), la dermis pierde su capacidad osmótica para atraer sodio y retener agua."}, {"tema": "6. Envejecimiento de la dermis", "enunciado": "Un paciente de 72 años con exposición solar laboral intensa durante décadas presenta piel flácida, arrugas profundas y un signo del pliegue muy lento. ¿Qué combinación de tres mecanismos dérmicos explica su cuadro?", "opciones": ["Pérdida de sustancia fundamental (deshidratación), degradación del colágeno tipo I por ↑ MMP y elastosis senil/solar.", "Hiperplasia de adipocitos marrones, exceso de fibrilina-1 y ausencia de radicales libres.", "Aumento de ácido hialurónico, inhibición de MMP y acumulación de elastina amorfa funcional.", "Hipertrofia de fibroblastos, exceso de colágeno III y vasodilatación del plexo papilar."], "correcta": 0, "explicacion": "Los tres mecanismos descritos en el apartado 6 son: pérdida de sustancia fundamental (↓ ácido hialurónico/proteoglicanos), degradación del colágeno tipo I (↓ síntesis, ↑ MMP) y elastosis senil/solar."}, {"tema": "7. Vascularización y termorregulación", "enunciado": "¿Cómo se organiza en profundidad la red vascular de la dermis y qué estructura conecta ambos plexos?", "opciones": ["Un único plexo vascular situado en la unión dermo-epidérmica que carece de anastomosis arteriovenosas.", "Plexo superficial (dermis papilar: red capilar para nutrición epidérmica y termorregulación) y plexo profundo (dermis reticular: vasos de mayor calibre para glándulas sudoríparas y folículos), conectados por vasos comunicantes (anastomosis arteriovenosas).", "Plexo superficial (dermis reticular: vasos de gran calibre) y plexo profundo (epidermis basal: red capilar), conectados por conductos excretores ecrinos.", "Plexo superficial (estrato espinoso) y plexo profundo (hipodermis parda), conectados por fibras de oxitalán."], "correcta": 1, "explicacion": "Apartado 7: plexo superficial (dermis papilar; red capilar), vasos comunicantes (anastomosis arteriovenosas) y plexo profundo (dermis reticular; vasos de mayor calibre, glándulas sudoríparas y folículos)."}, {"tema": "7. Vascularización y termorregulación", "enunciado": "En un ambiente cálido, ¿qué sucede con los vasos comunicantes, la dirección del flujo sanguíneo y el aspecto clínico de la piel?", "opciones": ["Vasoconstricción (se cierran los comunicantes), el flujo queda retenido en el plexo profundo (dermis reticular), la piel se ve pálida y fría.", "Vasodilatación (se cierran los comunicantes), la sangre pasa a la hipodermis parda para conservar la temperatura central.", "Vasodilatación (se abren los comunicantes), el flujo se dirige hacia el plexo superficial (dermis papilar), la piel se ve rojiza y caliente, y se disipa el exceso de calor corporal.", "Vasoconstricción (se abren los comunicantes), la sangre se enfría por conducción hacia el tejido adiposo unilocular."], "correcta": 2, "explicacion": "Según la tabla del apartado 7: ambiente cálido → vasodilatación (se abren comunicantes) → hacia el plexo superficial (dermis papilar) → rojiza y caliente → disipar exceso de calor."}, {"tema": "7. Vascularización y termorregulación", "enunciado": "En un ambiente frío, ¿qué ajuste vascular dérmico permite conservar la temperatura central (homeostasis)?", "opciones": ["Apertura masiva del plexo papilar acompañada de secreción colinérgica de sudor seroso.", "Vasodilatación (se abren los comunicantes), enviando toda la sangre hacia el plexo superficial para captar calor ambiental.", "Colapso total del plexo profundo de la dermis reticular con desvío hacia la epidermis.", "Vasoconstricción (se cierran los comunicantes), reteniendo la sangre en el plexo profundo (dermis reticular), lo que deja la piel pálida y fría."], "correcta": 3, "explicacion": "Ambiente frío → vasoconstricción (se cierran los comunicantes) → retenida en el plexo profundo (dermis reticular) → pálida y fría → conservar temperatura central."}, {"tema": "7. Vascularización y termorregulación", "enunciado": "Al aumentar la temperatura sanguínea, ¿qué centro nervioso desencadena el mecanismo de la sudoración y qué neurotransmisor se libera en las glándulas ecrinas?", "opciones": ["El hipotálamo anterior envía señales por fibras nerviosas simpáticas liberando acetilcolina (estimulación sudomotora colinérgica).", "La corteza cerebral envía señales somáticas motoras liberando histamina.", "La médula suprarrenal libera adrenalina directamente sobre las células de Langerhans.", "El hipotálamo posterior envía señales por fibras parasimpáticas liberando noradrenalina."], "correcta": 0, "explicacion": "El hipotálamo anterior envía señales a través de fibras nerviosas simpáticas hacia la piel, liberando en las glándulas ecrinas el neurotransmisor acetilcolina (estimulación sudomotora)."}, {"tema": "7. Vascularización y termorregulación", "enunciado": "De acuerdo con la tabla del mecanismo de la sudoración, ¿qué estímulo autónomo específico induce la vasodilatación de los vasos del plexo superficial?", "opciones": ["La activación hormonal de los andrógenos.", "La inhibición adrenérgica.", "La liberación masiva de histamina por los queratinocitos.", "La estimulación colinérgica (simpática)."], "correcta": 1, "explicacion": "Tabla del apartado 7: vasos del plexo superficial (dermis papilar) → inhibición adrenérgica (vasodilatación) → conducción y radiación."}, {"tema": "7. Vascularización y termorregulación", "enunciado": "En la secuencia fisiológica de 4 pasos de la sudoración, ¿qué electrolitos y líquido extrae el ovillo secretor de la glándula ecrina directamente del plasma de los capilares del plexo profundo?", "opciones": ["Triglicéridos, potasio y fibrilina.", "Colágeno soluble, agua y bicarbonato.", "Agua, sodio y cloruro.", "Urea, melanina y calcio."], "correcta": 2, "explicacion": "Paso 1: el ovillo secretor de la glándula sudorípara, rodeado por los vasos del plexo profundo, extrae agua, sodio y cloruro directamente del plasma de sus capilares."}, {"tema": "7. Vascularización y termorregulación", "enunciado": "¿Qué tres mecanismos físicos participan de forma escalonada en los vasos del plexo superficial, las glándulas ecrinas y la superficie cutánea (poro) durante la disipación de calor?", "opciones": ["Los tres compartimentos actúan únicamente mediante conducción térmica sin cambio de estado líquido a gas.", "Plexo superficial: evaporación; glándulas ecrinas: ósmosis; superficie cutánea: radiación.", "Plexo superficial: filtración plasmática; glándulas ecrinas: evaporación; superficie cutánea: conducción.", "Plexo superficial: conducción y radiación; glándulas ecrinas: filtración plasmática y secreción; superficie cutánea: evaporación."], "correcta": 3, "explicacion": "Tabla del apartado 7: vasos del plexo superficial (conducción y radiación), glándulas ecrinas (filtración plasmática y secreción) y superficie cutánea/poro (evaporación)."}, {"tema": "7. Vascularización y termorregulación", "enunciado": "¿Por qué vías regresa a la circulación central la sangre enfriada del plexo papilar tras el efecto refrigerante por evaporación del sudor?", "opciones": ["Por las venas comunicantes.", "Por difusión directa a través del estrato córneo.", "Por los conductos excretores de las glándulas ecrinas.", "Por los vasos linfáticos de la unión dermo-epidérmica."], "correcta": 0, "explicacion": "Paso 4: la sangre del plexo papilar, ya más fría, regresa por las venas comunicantes hacia la circulación central, bajando la temperatura de todo el organismo."}, {"tema": "7. Vascularización y termorregulación", "enunciado": "Durante una carrera intensa en un día caluroso, un deportista tiene inhibida su secreción colinérgica simpática en las glándulas ecrinas pero mantiene la inhibición adrenérgica en el plexo superficial. ¿Qué ocurrirá?", "opciones": ["El retorno venoso por las venas comunicantes se detendrá por completo.", "La piel se pondrá rojiza y caliente por la vasodilatación superficial, pero perderá el efecto refrigerante por evaporación del sudor.", "La piel se pondrá pálida y fría por vasoconstricción del plexo profundo.", "Las glándulas sebáceas producirán sudor acuoso compensatorio a partir del plasma."], "correcta": 1, "explicacion": "La inhibición adrenérgica abre el plexo superficial (piel rojiza y caliente), pero sin estimulación colinérgica no hay secreción ecrina de sudor ni evaporación refrigerante."}, {"tema": "8. Células de la dermis: inmunidad e inflamación", "enunciado": "¿Cómo se describen morfológicamente los fibroblastos residentes de la dermis y cuál es su función principal en la homeostasis estructural?", "opciones": ["Células dendríticas con citoplasma claro («vacuolado») exclusivas del estrato espinoso.", "Células multinucleadas dispuestas en hilera sobre la membrana vítrea que liberan histamina.", "Células alargadas o fusiformes con núcleos ovoides, dispersas entre los densos haces rosados de colágeno; sintetizan colágeno, elastina y GAG.", "Células esféricas con una gran vacuola lipídica periférica que almacenan triglicéridos entre las papilas dérmicas."], "correcta": 2, "explicacion": "Fibroblastos (células residentes): alargadas o fusiformes con núcleos ovoides, dispersas entre los densos haces rosados de colágeno; mantenimiento de la homeostasis estructural (síntesis de colágeno, elastina y GAG)."}, {"tema": "8. Células de la dermis: inmunidad e inflamación", "enunciado": "Ante un estímulo patológico en la dermis, ¿qué diferencia existe entre la población basal de vigilancia y el infiltrado leucocitario perivascular e intersticial?", "opciones": ["En condiciones normales no hay ningún leucocito en la dermis; ante inflamación migran fibroblastos desde el estrato córneo.", "En condiciones normales residen neutrófilos y eosinófilos; ante inflamación son sustituidos por adipocitos blancos.", "El infiltrado inflamatorio procede exclusivamente de la hipodermis parda sin intervención del plexo vascular superficial.", "En condiciones normales residen macrófagos, mastocitos y linfocitos; ante un estímulo patológico se reclutan masivamente neutrófilos, eosinófilos o linfocitos desde el plexo vascular superficial."], "correcta": 3, "explicacion": "Población basal de vigilancia: macrófagos, mastocitos y linfocitos. Ante estímulo patológico: infiltrado perivascular e intersticial masivo (reclutamiento de neutrófilos, eosinófilos o linfocitos desde el plexo vascular superficial)."}, {"tema": "8. Células de la dermis: inmunidad e inflamación", "enunciado": "¿Qué secuencia fisiopatológica resume el apartado 8 para la aparición del eritema maculopapular diseminado (exantema)?", "opciones": ["Liberación de histamina → vasos sanguíneos → eritema maculopapular diseminado (exantema).", "Rotura de hemidesmosomas → lámina basal → eritema maculopapular diseminado.", "Activación de MMP → colágeno tipo I → eritema maculopapular diseminado.", "Liberación de acetilcolina → glándulas ecrinas → eritema maculopapular diseminado."], "correcta": 0, "explicacion": "El texto resume: liberación de histamina → vasos sanguíneos → eritema maculopapular diseminado (exantema)."}, {"tema": "9. Histología de la dermis (tinción de orceína)", "enunciado": "En un corte histológico de dermis teñido con orceína (específica para elastina), ¿cómo se observan las fibras elásticas de la dermis papilar superficial frente a las de la dermis reticular profunda?", "opciones": ["Ambas capas se tiñen de color rosa pálido translúcido idéntico al colágeno circundante.", "En la dermis papilar aparecen como líneas finas y delgadas; en la dermis reticular profunda aparecen como haces gruesos, ramificados y oscuros.", "La tinción de orceína tiñe exclusivamente el núcleo ovoide de los fibroblastos y deja blancas las fibras elásticas.", "En la dermis papilar aparecen como haces gruesos y oscuros; en la dermis reticular profunda no se tiñen."], "correcta": 1, "explicacion": "Tabla del apartado 9: dermis papilar superficial (líneas finas y delgadas = anclaje elástico suave de las papilas) y dermis reticular profunda (haces gruesos, ramificados y oscuros = red tridimensional de elastina)."}, {"tema": "9. Histología de la dermis (tinción de orceína)", "enunciado": "En la misma preparación teñida con orceína, ¿qué coloración adopta el fondo tisular (matriz y colágeno circundante) y qué función mecánica cumple?", "opciones": ["Blanco vacío; se debe a la disolución de los triglicéridos con el alcohol de la tinción.", "Morado basófilo; actúa como capa impermeable de queratohialina.", "Rosa pálido / traslúcido; actúa como cables de resistencia (colágeno I) que limitan el estiramiento.", "Negro intenso y opaco; actúa como resorte elástico que estira la piel hasta un 150%."], "correcta": 2, "explicacion": "Fondo tisular (matriz y colágeno circundante): coloración rosa pálido / traslúcido; cables de resistencia (colágeno I) que limitan el estiramiento."}, {"tema": "9. Histología de la dermis (tinción de orceína)", "enunciado": "Si en una biopsia cutánea teñida con orceína se observa pérdida casi total de los haces gruesos, ramificados y oscuros de la dermis reticular, ¿qué propiedad fisiológica de la piel estará más comprometida?", "opciones": ["La síntesis de vitamina D3 a partir de 7-dehidrocolesterol.", "La disipación de calor mediante secreción colinérgica ecrina.", "La adhesión de las células basales mediante hemidesmosomas.", "La capacidad de recuperar la forma de la piel tras estirarse (elasticidad principal)."], "correcta": 3, "explicacion": "Los haces gruesos, ramificados y oscuros de la dermis reticular son la red tridimensional de elastina responsable de recuperar la forma de la piel."}, {"tema": "10. Hipodermis", "enunciado": "¿Cómo se organiza la hipodermis (panículo adiposo) y qué característica citológica define a sus adipocitos predominantes?", "opciones": ["Compuesta por adipocitos que almacenan triglicéridos en una sola vacuola desplazando el núcleo a la periferia, organizados en lóbulos o aglomerados por tejido conectivo laxo.", "Compuesta por células epiteliales queratinizadas anucleadas recubiertas por lípidos de Odland.", "Compuesta por adipocitos multiloculares con núcleo central esférico sin tejido conectivo que los separe.", "Compuesta por haces densos de colágeno tipo I que forman las líneas de Langer sin vacuolas lipídicas."], "correcta": 0, "explicacion": "La hipodermis (tejido subcutáneo o panículo adiposo) está formada por adipocitos (triglicéridos en una sola vacuola desplazando el núcleo a la periferia) y tejido conectivo laxo que los organiza en lóbulos o aglomerados."}, {"tema": "10. Hipodermis", "enunciado": "¿Cómo evoluciona el número de adipocitos en la hipodermis humana a lo largo de la vida según el apartado 10?", "opciones": ["Desaparece por completo en la pubertad siendo sustituido por fibroblastos.", "Aumenta en la infancia y se mantiene estable en la edad adulta.", "Se mantiene invariable desde la semana 12 de gestación hasta la vejez.", "Disminuye progresivamente durante la infancia y se duplica cada década en la edad adulta."], "correcta": 1, "explicacion": "El texto señala textualmente: «El número de adipocitos aumenta en la infancia y se mantiene estable en la edad adulta»."}, {"tema": "10. Hipodermis", "enunciado": "¿Qué receptor sensorial específico de presión profunda y qué plexos vasculares se alojan en la hipodermis?", "opciones": ["Los discos de Merkel y los capilares papilares que nutren la epidermis por difusión.", "Los corpúsculos de Krause y el manto ácido hidro-lipídico.", "Los corpúsculos de Pacini y los plexos subcutáneos (vasos sanguíneos y linfáticos) que darán lugar al plexo profundo de la dermis.", "Los corpúsculos de Meissner y las anastomosis arteriovenosas del estrato granuloso."], "correcta": 2, "explicacion": "La hipodermis contiene nervios (incluyendo corpúsculos de Pacini para la presión profunda) y vasos sanguíneos y linfáticos que forman los plexos subcutáneos, origen del plexo profundo de la dermis."}, {"tema": "10. Hipodermis", "enunciado": "¿Por qué los adipocitos de la hipodermis se ven de color blanco («panal de abeja») en los cortes histológicos teñidos con hematoxilina-eosina (HE)?", "opciones": ["Porque su única vacuola está llena de aire procedente de las glándulas sudoríparas.", "Porque los triglicéridos absorben específicamente el colorante blanco de la eosina.", "Porque contienen abundante proteína eleidina que repele la hematoxilina.", "Por la disolución de la grasa con el alcohol empleado en la preparación de la tinción."], "correcta": 3, "explicacion": "Color blanco en la tinción HE por la disolución de la grasa con el alcohol de la preparación de la tinción."}, {"tema": "10. Hipodermis", "enunciado": "En la tabla comparativa de tipos de adipocitos, ¿qué cuatro rasgos definen exactamente a los adipocitos blancos («gordos»)?", "opciones": ["Tamaño grande, una sola gota grande de grasa (unilocular), pocas mitocondrias y función principal de almacenamiento de energía en forma de triglicéridos.", "Tamaño más pequeño, múltiples gotas pequeñas (multilocular), abundantes mitocondrias y función de termogénesis.", "Tamaño grande, múltiples gotas pequeñas (multilocular), abundantes mitocondrias y almacenamiento de energía.", "Tamaño más pequeño, una sola gota grande (unilocular), pocas mitocondrias y producción de calor."], "correcta": 0, "explicacion": "Adipocitos blancos («gordos»): mayoría en la hipodermis, tamaño grande, una sola gota grande (unilocular), pocas mitocondrias, almacenamiento de energía en forma de triglicéridos."}, {"tema": "10. Hipodermis", "enunciado": "¿En qué etapa de la vida son frecuentes los adipocitos marrones («delgados», tejido adiposo pardo) y cuál es su función fisiológica principal?", "opciones": ["Solo aparecen en la dermis papilar de la piel gruesa para absorber radiación UV.", "Son frecuentes en el niño y su función principal es la producción de calor (termogénesis).", "Son exclusivos del anciano y su función principal es el anclaje de la unión dermo-epidérmica.", "Son mayoría en la hipodermis del adulto y su función principal es el almacenamiento de energía."], "correcta": 1, "explicacion": "Los adipocitos marrones («delgados», tejido adiposo pardo) son frecuentes en el niño, más pequeños, multiloculares, con abundantes mitocondrias, y su función principal es la producción de calor (termogénesis)."}, {"tema": "10. Hipodermis", "enunciado": "¿Qué característica subcelular explica directamente la elevada capacidad termogénica de los adipocitos marrones en comparación con los blancos?", "opciones": ["La secreción de acetilcolina hacia las glándulas ecrinas del plexo profundo.", "La ausencia total de mitocondrias en la periferia de la vacuola.", "La presencia de abundantes mitocondrias (junto con múltiples gotas lipídicas pequeñas o multilocularidad).", "La acumulación de fibrilina-1 y elastina amorfa en su citoplasma."], "correcta": 2, "explicacion": "En la tabla del apartado 10, los adipocitos marrones tienen abundantes mitocondrias (frente a pocas en los blancos) y múltiples gotas pequeñas (multilocular), cumpliendo la función de termogénesis."}, {"tema": "10. Hipodermis", "enunciado": "Un estudiante observa un corte de tejido subcutáneo con células pequeñas llenas de múltiples vacuolas pequeñas (multiloculares) y escaso espacio blanco. Según los apuntes, ¿de qué tejido se trata?", "opciones": ["De dermis reticular teñida con orceína para visualizar la elastina.", "De tejido adiposo blanco («panal de abeja»), mayoritario en la hipodermis adulta.", "De un estrato córneo paraqueratinizado con núcleos picnóticos.", "De tejido adiposo marrón (pardo), rico en mitocondrias y especializado en producir calor."], "correcta": 3, "explicacion": "Las células pequeñas con múltiples gotas pequeñas de grasa (multilocular) corresponden a los adipocitos marrones (tejido adiposo pardo)."}];
+const LETTERS = ["A", "B", "C", "D"];
+const STORAGE_KEY = "examen_merchi_piel_bloque2_60";
+let answers = {};
+let submitted = false;
+
+function loadState() {
+ try {
+ const saved = localStorage.getItem(STORAGE_KEY);
+ if (saved) answers = JSON.parse(saved);
+ } catch (e) {}
+}
+
+function saveState() {
+ try {
+ localStorage.setItem(STORAGE_KEY, JSON.stringify(answers));
+ } catch (e) {}
+}
+
+function updateProgress() {
+ const count = Object.keys(answers).length;
+ document.getElementById("progressText").textContent = `Respondidas: ${count} / ${QUESTIONS.length}`;
+}
+
+function renderQuiz() {
+ const form = document.getElementById("quizForm");
+ form.innerHTML = "";
+ QUESTIONS.forEach((q, idx) => {
+ const card = document.createElement("div");
+ card.className = "question-card";
+ card.id = `q-card-${idx}`;
+
+ const meta = document.createElement("div");
+ meta.className = "q-meta";
+ meta.textContent = q.tema;
+ card.appendChild(meta);
+
+ const title = document.createElement("div");
+ title.className = "q-title";
+ title.textContent = `Pregunta ${idx + 1}. ${q.enunciado}`;
+ card.appendChild(title);
+
+ q.opciones.forEach((opt, optIdx) => {
+ const lbl = document.createElement("label");
+ lbl.className = "option-label" + (answers[idx] === optIdx ? " selected" : "");
+ const radio = document.createElement("input");
+ radio.type = "radio";
+ radio.name = `q_${idx}`;
+ radio.value = optIdx;
+ radio.checked = (answers[idx] === optIdx);
+ radio.onchange = () => {
+ if (submitted) return;
+ answers[idx] = optIdx;
+ saveState();
+ card.querySelectorAll(".option-label").forEach(el => el.classList.remove("selected"));
+ lbl.classList.add("selected");
+ updateProgress();
+ };
+ lbl.appendChild(radio);
+ const span = document.createElement("span");
+ span.textContent = `${LETTERS[optIdx]}) ${opt}`;
+ lbl.appendChild(span);
+ card.appendChild(lbl);
+ });
+
+ const btnClear = document.createElement("button");
+ btnClear.type = "button";
+ btnClear.className = "btn-clear";
+ btnClear.textContent = "Dejar en blanco";
+ btnClear.onclick = () => {
+ if (submitted) return;
+ delete answers[idx];
+ saveState();
+ card.querySelectorAll("input[type=radio]").forEach(r => r.checked = false);
+ card.querySelectorAll(".option-label").forEach(el => el.classList.remove("selected"));
+ updateProgress();
+ };
+ card.appendChild(btnClear);
+ form.appendChild(card);
+ });
+ updateProgress();
+}
+
+function submitExam() {
+ if (submitted) return;
+ const total = QUESTIONS.length;
+ const blankCount = total - Object.keys(answers).length;
+ if (blankCount > 0) {
+ const ok = confirm(`Te quedan ${blankCount} preguntas en blanco. ¿Quieres entregar igualmente el examen y corregirlo?`);
+ if (!ok) return;
+ }
+
+ submitted = true;
+ document.getElementById("quizForm").classList.add("disabled-exam");
+ document.getElementById("submitWrap").style.display = "none";
+
+ let correct = 0;
+ let wrong = 0;
+ let blanks = 0;
+ const wrongList = [];
+ const blankList = [];
+
+ QUESTIONS.forEach((q, idx) => {
+ const userAns = answers[idx];
+ if (userAns === undefined) {
+ blanks++;
+ blankList.push({ idx, q });
+ } else if (userAns === q.correcta) {
+ correct++;
+ } else {
+ wrong++;
+ wrongList.push({ idx, q, userAns });
+ }
+ });
+
+ const rawScore = correct;
+ const netScore = correct - (wrong / 3);
+ const clampedNet = netScore < 0 ? 0 : netScore;
+ const grade10 = (clampedNet / total) * 10;
+ const pct = (correct / total) * 100;
+
+ let html = `
+ <h2>Resultados del examen</h2>
+ <div class="score-grid">
+ <div class="score-card"><div class="val">${grade10.toFixed(2).replace(".", ",")}</div><div class="lbl">Nota sobre 10</div></div>
+ <div class="score-card"><div class="val">${correct}</div><div class="lbl">Aciertos</div></div>
+ <div class="score-card"><div class="val">${wrong}</div><div class="lbl">Errores</div></div>
+ <div class="score-card"><div class="val">${blanks}</div><div class="lbl">En blanco</div></div>
+ <div class="score-card"><div class="val">${rawScore}</div><div class="lbl">Puntuación bruta</div></div>
+ <div class="score-card"><div class="val">${netScore.toFixed(2).replace(".", ",")}</div><div class="lbl">Puntuación neta</div></div>
+ <div class="score-card"><div class="val">${pct.toFixed(1).replace(".", ",")}%</div><div class="lbl">% de aciertos</div></div>
+ </div>
+ `;
+
+ if (wrongList.length > 0) {
+ html += `<h3>Preguntas falladas (${wrongList.length})</h3>`;
+ wrongList.forEach(item => {
+ html += `<div class="review-item review-err">
+ <strong>Pregunta ${item.idx + 1}</strong> (${item.q.tema})<br>
+ ${item.q.enunciado}<br><br>
+ <strong>Tu respuesta:</strong> ${LETTERS[item.userAns]}) ${item.q.opciones[item.userAns]}<br>
+ <strong>Respuesta correcta:</strong> ${LETTERS[item.q.correcta]}) ${item.q.opciones[item.q.correcta]}<br>
+ <strong>Explicación:</strong> ${item.q.explicacion}
+ </div>`;
+ });
+ }
+
+ if (blankList.length > 0) {
+ html += `<h3>Preguntas en blanco (${blankList.length})</h3>`;
+ blankList.forEach(item => {
+ html += `<div class="review-item review-blank">
+ <strong>Pregunta ${item.idx + 1}</strong> (${item.q.tema})<br>
+ ${item.q.enunciado}<br><br>
+ <strong>Tu respuesta:</strong> En blanco<br>
+ <strong>Respuesta correcta:</strong> ${LETTERS[item.q.correcta]}) ${item.q.opciones[item.q.correcta]}<br>
+ <strong>Explicación:</strong> ${item.q.explicacion}
+ </div>`;
+ });
+ }
+
+ const resDiv = document.getElementById("results");
+ resDiv.innerHTML = html;
+ resDiv.style.display = "block";
+ window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function resetExam() {
+ if (submitted) return;
+ if (!confirm("¿Seguro que quieres borrar todas tus respuestas seleccionadas?")) return;
+ answers = {};
+ saveState();
+ renderQuiz();
+}
+
+loadState();
+renderQuiz();
+</script>
+</body>
+</html>
