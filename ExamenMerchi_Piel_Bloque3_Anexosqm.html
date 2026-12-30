@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen Merchi · Piel Bloque 3 (Anexos Cutáneos y Receptores)</title>
+<style>
+ :root {
+ --bg: #f4f6f9;
+ --card: #ffffff;
+ --primary: #1a365d;
+ --accent: #2b6cb0;
+ --text: #1a202c;
+ --muted: #4a5568;
+ --border: #cbd5e0;
+ --ok: #22543d;
+ --ok-bg: #c6f6d5;
+ --err: #742a2a;
+ --err-bg: #fed7d7;
+ --warn: #744210;
+ --warn-bg: #fefcbf;
+ }
+ * { box-sizing: border-box; }
+ body {
+ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+ background: var(--bg);
+ color: var(--text);
+ margin: 0;
+ padding: 0;
+ line-height: 1.5;
+ }
+ header {
+ background: var(--primary);
+ color: #fff;
+ padding: 1.25rem 1rem;
+ text-align: center;
+ position: sticky;
+ top: 0;
+ z-index: 100;
+ box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+ }
+ header h1 { margin: 0; font-size: 1.25rem; }
+ header p { margin: 0.35rem 0 0; font-size: 0.9rem; opacity: 0.9; }
+ .container {
+ max-width: 900px;
+ margin: 1.5rem auto;
+ padding: 0 1rem 4rem;
+ }
+ .info-box {
+ background: #ebf8ff;
+ border-left: 4px solid var(--accent);
+ padding: 0.9rem 1rem;
+ border-radius: 6px;
+ margin-bottom: 1.25rem;
+ font-size: 0.92rem;
+ }
+ .progress-bar {
+ font-size: 0.85rem;
+ margin-top: 0.4rem;
+ color: #e2e8f0;
+ }
+ .question-card {
+ background: var(--card);
+ border: 1px solid var(--border);
+ border-radius: 8px;
+ padding: 1.2rem;
+ margin-bottom: 1.1rem;
+ box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+ }
+ .q-meta {
+ font-size: 0.78rem;
+ text-transform: uppercase;
+ letter-spacing: 0.04em;
+ color: var(--accent);
+ font-weight: 700;
+ margin-bottom: 0.35rem;
+ }
+ .q-title {
+ font-weight: 600;
+ margin-bottom: 0.85rem;
+ font-size: 1rem;
+ }
+ .option-label {
+ display: block;
+ padding: 0.65rem 0.8rem;
+ margin-bottom: 0.45rem;
+ border: 1px solid var(--border);
+ border-radius: 6px;
+ cursor: pointer;
+ transition: background 0.15s, border-color 0.15s;
+ font-size: 0.95rem;
+ }
+ .option-label:hover { background: #f7fafc; border-color: var(--accent); }
+ .option-label input { margin-right: 0.55rem; }
+ .option-label.selected {
+ background: #ebf8ff;
+ border-color: var(--accent);
+ }
+ .btn-clear {
+ background: none;
+ border: none;
+ color: var(--muted);
+ font-size: 0.8rem;
+ text-decoration: underline;
+ cursor: pointer;
+ padding: 0.2rem 0;
+ margin-top: 0.2rem;
+ }
+ .submit-wrap {
+ text-align: center;
+ margin: 2rem 0;
+ }
+ .btn-submit {
+ background: var(--primary);
+ color: #fff;
+ border: none;
+ padding: 0.9rem 2rem;
+ font-size: 1.05rem;
+ font-weight: 700;
+ border-radius: 8px;
+ cursor: pointer;
+ }
+ .btn-submit:hover { background: #2c5282; }
+ .btn-reset {
+ background: #e2e8f0;
+ color: var(--text);
+ border: none;
+ padding: 0.65rem 1.2rem;
+ font-size: 0.95rem;
+ border-radius: 6px;
+ cursor: pointer;
+ margin-left: 0.5rem;
+ }
+ #results {
+ display: none;
+ background: var(--card);
+ border: 2px solid var(--primary);
+ border-radius: 10px;
+ padding: 1.5rem;
+ margin-bottom: 2rem;
+ }
+ .score-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+ gap: 0.75rem;
+ margin: 1rem 0 1.5rem;
+ }
+ .score-card {
+ background: var(--bg);
+ border: 1px solid var(--border);
+ border-radius: 8px;
+ padding: 0.85rem;
+ text-align: center;
+ }
+ .score-card .val { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+ .score-card .lbl { font-size: 0.8rem; color: var(--muted); }
+ .review-item {
+ border-radius: 6px;
+ padding: 1rem;
+ margin-bottom: 0.9rem;
+ font-size: 0.93rem;
+ }
+ .review-err { background: var(--err-bg); border-left: 4px solid var(--err); }
+ .review-blank { background: var(--warn-bg); border-left: 4px solid var(--warn); }
+ .disabled-exam .option-label { pointer-events: none; opacity: 0.85; }
+</style>
+</head>
+<body>
+<header>
+ <h1>Examen Merchi · Piel Bloque 3: Anexos Cutáneos y Receptores</h1>
+ <p>60 preguntas · Modalidad examen real · 3 fallos restan 1 acierto</p>
+ <div class="progress-bar" id="progressText">Respondidas: 0 / 60</div>
+</header>
+
+<div class="container">
+ <div class="info-box">
+ <strong>Instrucciones:</strong> Selecciona una única opción por pregunta (puedes cambiarla o dejarla en blanco). No se muestran resultados hasta que pulses <em>«Entregar examen y corregir»</em>. Fórmula de nota: <strong>(Aciertos − Fallos/3) / 60 × 10</strong> (mínimo 0,00).
+ </div>
+
+ <div id="results"></div>
+ <form id="quizForm"></form>
+
+ <div class="submit-wrap" id="submitWrap">
+ <button type="button" class="btn-submit" onclick="submitExam()">Entregar examen y corregir</button>
+ <button type="button" class="btn-reset" onclick="resetExam()">Reiniciar respuestas</button>
+ </div>
+</div>
+
+<script>
+const QUESTIONS = [{"tema": "1. Embriología de los anexos", "enunciado": "En la clasificación embriológica de los anexos y estructuras cutáneas, ¿qué grupo deriva exclusivamente del ectodermo (como evaginaciones de la epidermis)?", "opciones": ["Glándulas sebáceas, glándulas sudoríparas, folículo piloso y uñas.", "Nervios sensitivos, células de Merkel y melanocitos.", "Músculo piloerector, células de Langerhans y vasos sanguíneos.", "Fibras de colágeno, adipocitos y folículo piloso."], "correcta": 0, "explicacion": "Según la tabla de embriología de los anexos, del ectodermo (epidermis) derivan las glándulas sebáceas, glándulas sudoríparas, el folículo piloso y las uñas."}, {"tema": "1. Embriología de los anexos", "enunciado": "¿Cuál es el origen embrionario exacto del músculo piloerector y de las células de Langerhans según la tabla de embriología de los anexos?", "opciones": ["Ectodermo (epidermis).", "Mesodermo (dermis e hipodermis; las células de Langerhans proceden de la médula ósea).", "Neuroectodermo (cresta neural).", "Endodermo primitivo."], "correcta": 1, "explicacion": "El mesodermo origina vasos, fibras de colágeno y elásticas, adipocitos, músculo piloerector y células de Langerhans (de la médula ósea)."}, {"tema": "1. Embriología de los anexos", "enunciado": "En la interacción recíproca ectodermo–mesénquima que origina los anexos, ¿qué función específica cumple la molécula de señalización WNT?", "opciones": ["Regular la proliferación y el crecimiento de los brotes epiteliales hacia la dermis.", "Modular la síntesis de matriz extracelular (colágeno y GAG) en los tabiques de la hipodermis.", "Determinar el lugar exacto donde nacerá un folículo piloso o una glándula.", "Inducir la apoptosis de la vaina radicular interna a nivel del istmo."], "correcta": 2, "explicacion": "WNT determina el lugar exacto donde nacerá un folículo piloso o una glándula; FGF regula la proliferación de los brotes; TGF-β modula la síntesis de matriz extracelular."}, {"tema": "1. Embriología de los anexos", "enunciado": "¿Qué factor de señalización regula la proliferación y el crecimiento de los brotes epiteliales hacia la dermis durante la formación de los anexos?", "opciones": ["TGF-β.", "WNT.", "IL-1β.", "FGF (factor de crecimiento fibroblástico)."], "correcta": 3, "explicacion": "El FGF (factor de crecimiento fibroblástico) regula la proliferación y el crecimiento de los brotes epiteliales hacia la dermis."}, {"tema": "1. Embriología de los anexos", "enunciado": "¿Qué tres vías de señalización se citan conjuntamente para que una célula epitelial progenitora dé origen al folículo piloso, a las glándulas sebáceas y a las sudoríparas?", "opciones": ["Wnt, c-Myc y hedgehog.", "FGF, TGF-β y TNF-α.", "IL-1β, TNF-α e inflamasoma.", "ACTH, α-MSH y TGF-β."], "correcta": 0, "explicacion": "El texto señala que una célula epitelial progenitora da origen al folículo piloso, a las glándulas sebáceas y a las sudoríparas mediante las vías Wnt, c-Myc y hedgehog."}, {"tema": "1. Embriología de los anexos", "enunciado": "¿Qué secuencia de fases atraviesa el folículo pilosebáceo (pelo + glándula sebácea) en su formación embriológica?", "opciones": ["Bulbo → placoda → folículo maduro.", "Placoda → fase de yema → folículo maduro.", "Yema → papila dérmica → placoda.", "Infundíbulo → istmo → placoda."], "correcta": 1, "explicacion": "El folículo pilosebáceo se forma a partir de la placoda, que pasa por las fases de yema y folículo maduro."}, {"tema": "2. Anatomía del pelo", "enunciado": "En la anatomía del folículo piloso, ¿qué límites anatómicos definen exactamente al istmo y qué estructura clave alberga?", "opciones": ["Del ostium a la glándula sebácea; es la porción más superficial y expuesta.", "Del músculo erector a la línea de Adamson; es la zona de tránsito hacia el tallo.", "De la glándula sebácea al músculo erector; contiene el bulge (protuberancia de células madre).", "La base folicular profunda que abraza la papila; contiene la matriz del pelo."], "correcta": 2, "explicacion": "El istmo pertenece al segmento superior (permanente), va de la glándula sebácea al músculo erector y contiene el bulge (protuberancia de células madre)."}, {"tema": "2. Anatomía del pelo", "enunciado": "¿Qué dos subdivisiones pertenecen al segmento superior (permanente) del folículo piloso y no involucionan durante el ciclo?", "opciones": ["Región suprabulbar y bulbo piloso.", "Línea de Auber y línea de Adamson.", "Istmo y región suprabulbar.", "Infundíbulo e istmo."], "correcta": 3, "explicacion": "El segmento superior (permanente) comprende el infundíbulo (del ostium a la glándula sebácea) y el istmo (de la glándula sebácea al músculo erector)."}, {"tema": "2. Anatomía del pelo", "enunciado": "En el bulbo piloso, ¿cómo se define la línea de Auber y qué fenómeno celular predomina por debajo de ella?", "opciones": ["Es el máximo diámetro del bulbo; por debajo hay mitosis intensa.", "Es el límite superior del bulbo piloso; por debajo las células pierden el núcleo.", "Es el punto de inserción del músculo erector; alberga el bulge.", "Es la unión entre la glándula sebácea y el infundíbulo; hay apoptosis masiva."], "correcta": 0, "explicacion": "La línea de Auber marca el máximo diámetro del bulbo piloso; por debajo de ella existe una mitosis intensa."}, {"tema": "2. Anatomía del pelo", "enunciado": "¿Qué hito anatómico del segmento inferior transitorio marca el límite superior del bulbo piloso y el nivel donde las células pierden el núcleo?", "opciones": ["La línea de Auber.", "La línea de Adamson.", "El bulge o protuberancia.", "El ostium folicular."], "correcta": 1, "explicacion": "La línea de Adamson es el límite superior del bulbo piloso; en ella las células pierden el núcleo."}, {"tema": "2. Anatomía del pelo", "enunciado": "¿Qué ocurre con la región suprabulbar y el bulbo piloso durante la fase de catágeno?", "opciones": ["Permanecen intactos porque forman parte del segmento superior permanente.", "Se fusionan con el infundíbulo para expulsar el sebo.", "Se destruyen en catágeno al pertenecer al segmento inferior (transitorio).", "Aumentan su mitosis por debajo de la línea de Auber."], "correcta": 2, "explicacion": "Tanto la región suprabulbar como el bulbo piloso pertenecen al segmento inferior (transitorio) y se destruyen en catágeno."}, {"tema": "2. Anatomía del pelo", "enunciado": "Si una lesión destruye el ostium pero respeta el istmo y la glándula sebácea, ¿qué porción del folículo piloso se habrá afectado?", "opciones": ["El bulbo piloso.", "La región suprabulbar.", "La línea de Adamson.", "El infundíbulo."], "correcta": 3, "explicacion": "El infundíbulo se extiende desde el ostium hasta la glándula sebácea y es la porción más superficial y expuesta."}, {"tema": "3. Estructura del pelo y vainas", "enunciado": "¿Qué porcentaje aproximado del pelo corresponde a queratina y cuál de las tres capas del tallo forma la mayor parte de este?", "opciones": ["~90% queratina; la corteza (capa intermedia y más gruesa, de queratina dura).", "~50% queratina; la médula (eje central laxo).", "~90% queratina; la cutícula (una hilera de células escamosas).", "~70% queratina; la vaina radicular interna."], "correcta": 0, "explicacion": "El pelo es ~90% queratina; la corteza es la capa intermedia y más gruesa, formada por queratina dura, y forma la mayor parte del tallo piloso."}, {"tema": "3. Estructura del pelo y vainas", "enunciado": "Respecto a la médula del tallo piloso, ¿qué afirmación es estrictamente correcta según los apuntes?", "opciones": ["Está presente en el vello y en el pelo fino, y falta en el pelo oscuro.", "Falta en el vello y en el pelo fino; en el pelo blanco no tiene gránulos de pigmento y presenta burbujas de aire.", "Es la capa más externa del tallo dispuesta como tejas transparentes.", "Contiene la mayor cantidad de melanina del pelo rubio y carece de azufre."], "correcta": 1, "explicacion": "La médula falta en el vello y en el pelo fino; contiene muchos gránulos de pigmento en el pelo oscuro, pocos en el gris y ninguno en el blanco (con burbujas de aire)."}, {"tema": "3. Estructura del pelo y vainas", "enunciado": "¿Qué dos elementos químicos se encuentran en mayor cantidad en el pelo rubio y pelirrojo según los apuntes?", "opciones": ["Calcio y fósforo.", "Sodio y potasio.", "Azufre y hierro.", "Cobre y zinc."], "correcta": 2, "explicacion": "El texto especifica literalmente: «El color rubio y pelirrojo contiene más azufre y hierro»."}, {"tema": "3. Estructura del pelo y vainas", "enunciado": "En la vaina radicular interna (VRI), ¿cuáles son sus tres subcapas desde la más interna (en contacto con la cutícula del pelo) hasta la más externa?", "opciones": ["Henle, Huxley y membrana vítrea.", "Médula, corteza y cutícula.", "VRE, capa de Huxley y cutícula de la vaina.", "Cutícula de la vaina, capa de Huxley (gránulos de tricohialina) y capa de Henle (la más externa)."], "correcta": 3, "explicacion": "Subcapas de la VRI: cutícula de la vaina (en contacto con la cutícula del pelo), capa de Huxley (células planas con gránulos de tricohialina) y capa de Henle (la más externa)."}, {"tema": "3. Estructura del pelo y vainas", "enunciado": "¿Cuál es la diferencia fundamental entre la vaina radicular interna (VRI) y la vaina radicular externa (VRE)?", "opciones": ["La VRI procede de la matriz, crece con el pelo y se desintegra a nivel del istmo; la VRE es continuación de la epidermis, es permanente y no acompaña al pelo en su crecimiento.", "La VRI almacena células madre y ancla el folículo; la VRE actúa como molde rígido que se desintegra en el istmo.", "La VRI está formada por tejido conectivo denso sintetizado por la dermis; la VRE se separa de ella por la línea de Auber.", "Ambas vainas crecen continuamente junto con el tallo piloso y carecen de gránulos de tricohialina."], "correcta": 0, "explicacion": "La VRI procede de la matriz, crece con el pelo y se desintegra en el istmo. La VRE es continuación de la epidermis (basal y espinosa), es permanente, almacena células madre y no acompaña al pelo en su crecimiento."}, {"tema": "3. Estructura del pelo y vainas", "enunciado": "¿Qué estructura separa la vaina radicular dérmica (tejido conectivo denso) de la vaina radicular externa (VRE)?", "opciones": ["La capa de Henle.", "La membrana vítrea (lámina basal engrosada).", "La línea de Adamson.", "La cutícula de la vaina."], "correcta": 1, "explicacion": "La vaina radicular dérmica rodea a todo el folículo y está separada de la VRE por la membrana vítrea (lámina basal engrosada)."}, {"tema": "3. Estructura del pelo y vainas", "enunciado": "Cuando se rompe la vaina fibrosa del folículo piloso, el pelo crece hacia otro lado y desencadena una respuesta inflamatoria contra la queratina mediada por:", "opciones": ["WNT, FGF y TGF-β.", "Acetilcolina, noradrenalina y dopamina.", "Inflamasoma, IL-1β y TNF-α (como en la celulitis disecante o la hidrosadenitis supurativa).", "IgA, lisozima y sebo."], "correcta": 2, "explicacion": "La rotura de la vaina desencadena una respuesta inflamatoria contra la queratina (inflamasoma, IL-1β y TNF-α), como ocurre en la celulitis disecante o la hidrosadenitis supurativa."}, {"tema": "4. Fases del ciclo del pelo", "enunciado": "¿Cuál es la proporción correcta de folículos pilosos en cada fase del ciclo del pelo según la tabla de los apuntes?", "opciones": ["Anágeno 13%, catágeno 1-2%, telógeno 85%.", "Anágeno 70%, catágeno 15%, telógeno 15%.", "Anágeno 85%, catágeno 13%, telógeno 1-2%.", "Anágeno 85%, catágeno 1-2%, telógeno 13%."], "correcta": 3, "explicacion": "Según la tabla del ciclo del pelo: anágeno 85%, catágeno 1-2% y telógeno 13%."}, {"tema": "4. Fases del ciclo del pelo", "enunciado": "¿Qué duración aproximada tienen las fases anágeno, catágeno y telógeno, respectivamente?", "opciones": ["Anágeno: 4-6 años; catágeno: 2-3 semanas; telógeno: 3-4 meses.", "Anágeno: 3-4 meses; catágeno: 4-6 años; telógeno: 2-3 semanas.", "Anágeno: 2-3 semanas; catágeno: 3-4 meses; telógeno: 4-6 años.", "Anágeno: 1-2 años; catágeno: 1-2 meses; telógeno: 1-2 semanas."], "correcta": 0, "explicacion": "Duración: anágeno 4-6 años (largo máximo del pelo), catágeno 2-3 semanas y telógeno 3-4 meses (caída normal de 100-150 pelos/día)."}, {"tema": "4. Fases del ciclo del pelo", "enunciado": "¿Qué ocurre en la fase de catágeno del ciclo piloso?", "opciones": ["Crecimiento activo continuo con mitosis intensa bajo la línea de Auber.", "Involución: se detiene la mitosis; la porción transitoria sufre apoptosis, se encoge y queratiniza, separándose de la papila dérmica.", "Reposo: el istmo/bulge inicia un nuevo brote y el pelo antiguo cae.", "Sustitución del lanugo por pelo terminal mediada por andrógenos."], "correcta": 1, "explicacion": "En catágeno hay involución: se detiene la mitosis; la porción transitoria sufre apoptosis, se encoge y queratiniza, separándose de la papila dérmica."}, {"tema": "4. Fases del ciclo del pelo", "enunciado": "Respecto al número total de cabellos en la cabeza humana, ¿qué afirmación coincide con los apuntes?", "opciones": ["Hay unos 50.000 cabellos y son más abundantes en personas pelirrojas.", "Hay unos 150.000 cabellos y son más abundantes en varones que en mujeres.", "Hay unos 150.000 cabellos (100.000-200.000), más en rubios y menos en pelirrojos, y más en mujeres.", "El número de folículos aumenta progresivamente con la edad."], "correcta": 2, "explicacion": "Hay unos 150.000 cabellos (100.000-200.000); más en rubios, menos en pelirrojos, menos folículos con los años y más en las mujeres."}, {"tema": "4. Fases del ciclo del pelo", "enunciado": "¿Qué efecto ejercen los andrógenos, las tiroidopatías, ciertos fármacos y el estrés (cortisol) sobre el ciclo del pelo?", "opciones": ["Alargan la fase anágena y acortan el telógeno, engrosando el folículo.", "Suprimen por completo la fase de catágeno.", "Provocan el crecimiento de médula en el vello corporal.", "Acortan la fase anágena y alargan el telógeno (miniaturización del folículo: pelo cada vez más fino y corto)."], "correcta": 3, "explicacion": "Andrógenos, tiroidopatías, fármacos y estrés (cortisol) acortan el anágeno y alargan el telógeno, produciendo miniaturización del folículo."}, {"tema": "4. Fases del ciclo del pelo", "enunciado": "¿Por qué no se cae el pelo de la región occipital en la alopecia androgénica?", "opciones": ["Porque la región occipital carece de receptores de andrógenos.", "Porque el pelo occipital carece de fase telógeno.", "Porque su vaina radicular interna no se desintegra en el istmo.", "Porque no posee músculo erector del pelo."], "correcta": 0, "explicacion": "Los apuntes indican literalmente: «La región occipital carece de receptores de andrógenos, por lo que ahí el pelo no se cae»."}, {"tema": "5. Tipos de pelo y complejo pilosebáceo", "enunciado": "¿Qué diferencia estructural clave separa al pelo terminal del lanugo y del vello según la tabla de tipos de pelo?", "opciones": ["Solo el lanugo tiene médula y pigmento.", "El pelo terminal es grueso, largo, pigmentado, tiene médula y su folículo es profundo (hasta la dermis reticular); el lanugo y el vello no tienen médula y su folículo es superficial.", "El vello tiene folículo profundo y carece de función de aislamiento.", "El lanugo reemplaza al vello tras la pubertad."], "correcta": 1, "explicacion": "El pelo terminal es grueso y largo, pigmentado, con médula y folículo profundo (dermis reticular). Tanto el lanugo como el vello carecen de médula y tienen folículo superficial."}, {"tema": "5. Tipos de pelo y complejo pilosebáceo", "enunciado": "¿Qué proporción de pelo corporal es terminal y cuál es vello en el varón frente a la mujer tras la pubertad?", "opciones": ["Varón: 65% terminal y 35% vello; mujer: 95% terminal y 5% vello.", "Ambos sexos tienen 50% terminal y 50% vello.", "Varón: 95% terminal (5% vello); mujer: 35% terminal (65% vello).", "Varón: 85% terminal (15% vello); mujer: 15% terminal (85% vello)."], "correcta": 2, "explicacion": "El 95% del pelo corporal del varón es terminal (5% vello); en la mujer, 35% terminal y 65% vello."}, {"tema": "5. Tipos de pelo y complejo pilosebáceo", "enunciado": "¿En qué semana aparecen los folículos pilosos y en qué mes producen el lanugo fetal?", "opciones": ["Folículos en semana 5; lanugo en tercer mes.", "Folículos en semana 8; lanugo en octavo mes.", "Folículos en semana 20; lanugo en noveno mes.", "Folículos hacia la semana 12; lanugo hacia el quinto mes."], "correcta": 3, "explicacion": "Los folículos aparecen hacia la semana 12 y hacia el quinto mes producen el lanugo."}, {"tema": "5. Tipos de pelo y complejo pilosebáceo", "enunciado": "¿En qué porción exacta del folículo piloso desemboca el conducto de la glándula sebácea?", "opciones": ["En el istmo.", "En el infundíbulo (por encima de la apocrina).", "En la región suprabulbar.", "Directamente en la superficie epidérmica por un poro."], "correcta": 0, "explicacion": "La glándula sebácea está situada en el ángulo entre el músculo erector y el folículo; su conducto desemboca en el istmo."}, {"tema": "5. Tipos de pelo y complejo pilosebáceo", "enunciado": "¿Dónde se ancla el músculo erector del pelo y qué dos efectos produce al contraerse?", "opciones": ["Se ancla en la línea de Auber y asciende a la hipodermis; secreta sudor seroso y melanosomas.", "Se ancla en la vaina radicular dérmica (a nivel del bulge) y asciende hasta la dermis papilar; endereza el pelo («piel de gallina») y comprime la glándula sebácea para expulsar los lípidos.", "Se ancla en el estrato espinoso y comprime las glándulas apocrinas.", "Se ancla en la membrana vítrea del bulbo y acorta la fase anágena."], "correcta": 1, "explicacion": "El músculo erector (fibras lisas) se ancla en la vaina radicular dérmica a nivel del bulge y asciende hasta la dermis papilar; su contracción endereza el pelo y comprime la glándula sebácea."}, {"tema": "5. Tipos de pelo y complejo pilosebáceo", "enunciado": "¿En qué nivel del folículo piloso desemboca el conducto de la glándula sudorípara apocrina?", "opciones": ["En el bulbo piloso.", "En el istmo, por debajo de la glándula sebácea.", "En el infundíbulo del folículo piloso, por encima de la glándula sebácea.", "Directamente en la superficie de la piel, independiente del folículo."], "correcta": 2, "explicacion": "La glándula apocrina desemboca en el infundíbulo del folículo piloso, por encima de la glándula sebácea."}, {"tema": "6. Glándulas de la piel", "enunciado": "¿Qué mecanismo de secreción corresponde respectivamente a las glándulas sebáceas, sudoríparas ecrinas y sudoríparas apocrinas?", "opciones": ["Sebácea: merocrino; ecrina: holocrino; apocrina: apocrino.", "Sebácea: apocrino; ecrina: holocrino; apocrina: merocrino.", "Sebácea: holocrino; ecrina: apocrino; apocrina: merocrino.", "Sebácea: holocrino; ecrina: merocrino; apocrina: apocrino."], "correcta": 3, "explicacion": "Sebácea: holocrino (la célula completa se destruye). Ecrina: merocrino (sin pérdida celular). Apocrina: apocrino (se pierde parte del citoplasma apical)."}, {"tema": "6. Glándulas de la piel", "enunciado": "¿Qué tipo morfológico describe correctamente a la glándula sebácea frente a las glándulas sudoríparas ecrina y apocrina?", "opciones": ["Sebácea: simple (conducto), ramificada (porción secretora); ecrina: simple enrollada de luz estrecha; apocrina: simple enrollada de luz amplia.", "Sebácea: simple enrollada de luz amplia; ecrina: compuesta alveolar; apocrina: simple tubular recta.", "Las tres son glándulas simples ramificadas con luz estrecha.", "Sebácea: simple enrollada de luz estrecha; ecrina: simple ramificada; apocrina: compuesta enrollada."], "correcta": 0, "explicacion": "Según la tabla: sebácea (simple, ramificada), ecrina (simple enrollada, de luz estrecha) y apocrina (simple enrollada, de luz amplia)."}, {"tema": "6. Glándulas de la piel", "enunciado": "¿En qué zonas anatómicas están ausentes las glándulas sebáceas?", "opciones": ["En la frente y el cuero cabelludo.", "En las palmas de las manos y las plantas de los pies.", "En las axilas y la región perianal.", "En el conducto auditivo externo."], "correcta": 1, "explicacion": "Las glándulas sebáceas no existen en las palmas de las manos ni en las plantas de los pies."}, {"tema": "6. Glándulas de la piel", "enunciado": "¿Cómo está regulada la actividad de las glándulas sebáceas?", "opciones": ["Por estimulación colinérgica simpática.", "Por inhibición adrenérgica del plexo superficial.", "Por hormonas (andrógenos y estrógenos), ya que carecen de inervación neurovegetativa.", "Por los corpúsculos de Ruffini de la dermis reticular."], "correcta": 2, "explicacion": "Las glándulas sebáceas carecen de inervación neurovegetativa; su actividad está regulada por hormonas (andrógenos y estrógenos)."}, {"tema": "6. Glándulas de la piel", "enunciado": "¿En qué localizaciones anatómicas exactas están AUSENTES las glándulas sudoríparas ecrinas según la tabla?", "opciones": ["Palmas de las manos y plantas de los pies.", "Axilas, ingle y región frontal de la cara.", "Cuero cabelludo y espalda.", "Borde de los labios, glande, clítoris, labios menores y membrana timpánica."], "correcta": 3, "explicacion": "Las ecrinas no existen en el borde de los labios, glande, clítoris, labios menores ni membrana timpánica."}, {"tema": "6. Glándulas de la piel", "enunciado": "¿Cuántas glándulas sudoríparas ecrinas hay por cm² de piel y cuál es el rango diario de secreción de sudor citado en el apartado 1.2?", "opciones": ["Unas 600 por cm²; de ~1 litro a unos 10 litros al día.", "Unas 40 por cm²; hasta 2 litros al día.", "Unas 100 por cm²; de 100 ml a 500 ml al día.", "Unas 2.000 por cm²; hasta 20 litros al día."], "correcta": 0, "explicacion": "En el apartado 1.2 se indica que existen unas 600 por cm² y su secreción varía desde ~1 litro hasta unos 10 litros de sudor al día según calor y ejercicio."}, {"tema": "6. Glándulas de la piel", "enunciado": "¿Qué dos tipos celulares forman la porción secretora (adenómero) de la glándula sudorípara ecrina y cuáles forman su conducto excretor?", "opciones": ["Porción secretora: queratinocitos y melanocitos; conducto: células de Langerhans.", "Porción secretora: células luminales y células mioepiteliales; conducto: células basales y luminales.", "Porción secretora: células sebáceas en apoptosis; conducto: células escamosas anucleadas.", "Porción secretora: fibroblastos y mastocitos; conducto: células de Merkel."], "correcta": 1, "explicacion": "La porción secretora ecrina contiene células luminales y células mioepiteliales (expulsan el producto); el conducto tiene células basales y luminales."}, {"tema": "6. Glándulas de la piel", "enunciado": "¿Dónde se localizan las glándulas sudoríparas apocrinas y qué sustancias y momento de activación las caracterizan?", "opciones": ["Dermis superficial; secretan sebo oleoso desde el nacimiento.", "Dermis profunda; secretan sudor seroso para termorregulación desde la infancia.", "Hipodermis; secretan una sustancia viscosa con feromonas, activa desde la pubertad, responsable del olor corporal por degradación bacteriana.", "Epidermis basal; secretan cerumen con acción hidrófoba."], "correcta": 2, "explicacion": "Las apocrinas se localizan en la hipodermis, desembocan en el infundíbulo folicular y secretan un producto viscoso con feromonas a partir de la pubertad (su degradación bacteriana contribuye al olor corporal)."}, {"tema": "6. Glándulas de la piel", "enunciado": "¿Qué son las glándulas ceruminosas del conducto auditivo externo y cómo se forma el cerumen?", "opciones": ["Glándulas sebáceas modificadas que vierten directamente en la membrana timpánica.", "Glándulas mucosas del oído interno que producen linfa.", "Glándulas sudoríparas ecrinas de la dermis papilar del pabellón auricular.", "Glándulas sudoríparas apocrinas modificadas del tejido subcutáneo; la combinación de su secreción cérea con la de las glándulas sebáceas forma el cerumen."], "correcta": 3, "explicacion": "Las glándulas ceruminosas son sudoríparas apocrinas modificadas del tejido subcutáneo; la combinación de su secreción cérea con la de las sebáceas constituye el cerumen (barrera viscosa antibacteriana e hidrófoba)."}, {"tema": "6. Glándulas de la piel", "enunciado": "¿Qué nombre reciben las glándulas sebáceas ectópicas localizadas en los párpados y en la boca, respectivamente?", "opciones": ["Párpados: glándulas de Meibomio; boca: condición (gránulos) de Fordyce.", "Párpados: glándulas de Tyson; boca: glándulas de Montgomery.", "Párpados: glándulas de Montgomery; boca: glándulas de Meibomio.", "Párpados: gránulos de Fordyce; boca: glándulas de Tyson."], "correcta": 0, "explicacion": "Glándulas sebáceas ectópicas: pezón (Montgomery), boca (Fordyce), pene (Tyson) y párpados (Meibomio)."}, {"tema": "6. Glándulas de la piel", "enunciado": "¿Qué glándulas sebáceas ectópicas se localizan en el pezón y en el pene?", "opciones": ["Pezón: Tyson; pene: Meibomio.", "Pezón: Montgomery; pene: Tyson.", "Pezón: Fordyce; pene: Montgomery.", "Pezón: Meibomio; pene: Fordyce."], "correcta": 1, "explicacion": "Pezón: glándulas de Montgomery. Pene: glándulas de Tyson."}, {"tema": "6. Glándulas de la piel", "enunciado": "¿Qué cuatro componentes se mencionan en la composición del sebo producido por las glándulas sebáceas?", "opciones": ["Agua, urea, amonio y fármacos.", "Triglicéridos, glucógeno, elastina y melanina.", "Colesterol, proteínas, sales y feromonas.", "Queratina, filagrina, loricrina y ácido hialurónico."], "correcta": 2, "explicacion": "Los apuntes definen el sebo como una secreción oleosa mezcla de colesterol, proteínas, sales y feromonas."}, {"tema": "7. Uña", "enunciado": "¿Cómo se definen histológicamente las uñas en el apartado 2?", "opciones": ["Láminas de tejido conectivo denso calcificado situadas en la dermis reticular.", "Placas de células adiposas uniloculares recubiertas de eleidina.", "Estructuras de colágeno tipo I sintetizadas por fibroblastos ungueales.", "Placas sólidas y endurecidas de células epidérmicas queratinizadas sobre la cara dorsal de la porción distal de los dedos."], "correcta": 3, "explicacion": "Las uñas son placas sólidas y endurecidas de células epidérmicas queratinizadas que forman una cubierta traslúcida sobre la cara dorsal distal de los dedos."}, {"tema": "7. Uña", "enunciado": "¿A qué se debe la coloración rosada del cuerpo ungueal?", "opciones": ["A la sangre que fluye por los capilares subyacentes.", "A la presencia de eumelanina en la lámina ungueal.", "A la vasodilatación de las glándulas sebáceas subungueales.", "A la abundancia de corpúsculos de Pacini en el borde libre."], "correcta": 0, "explicacion": "La coloración rosada del cuerpo ungueal se debe a la sangre que fluye por los capilares subyacentes."}, {"tema": "7. Uña", "enunciado": "¿Cuál de las siguientes no es una de las tres partes principales de la uña descritas en el texto?", "opciones": ["Cuerpo ungueal.", "Tallo piloso.", "Borde libre.", "Raíz."], "correcta": 1, "explicacion": "Las tres partes principales de la uña son el cuerpo ungueal, el borde libre y la raíz."}, {"tema": "7. Uña", "enunciado": "¿Dónde se oculta la raíz de la uña?", "opciones": ["Bajo el hiponiquio del extremo distal del dedo.", "Dentro del estrato granuloso de la palma.", "Bajo un pliegue de piel denominado repliegue ungueal proximal, que se continúa con los repliegues laterales.", "En la hipodermis volar junto a los corpúsculos de Meissner."], "correcta": 2, "explicacion": "La raíz es la parte proximal oculta bajo el repliegue ungueal proximal, que se continúa con los repliegues laterales."}, {"tema": "7. Uña", "enunciado": "¿Qué parte de la uña se extiende más allá del extremo distal del dedo?", "opciones": ["La lúnula.", "La cutícula.", "La matriz ungueal.", "El borde libre."], "correcta": 3, "explicacion": "El borde libre es la parte que se extiende más allá del extremo distal del dedo."}, {"tema": "8. Receptores sensoriales e inervación", "enunciado": "¿Qué tres estructuras cutáneas están controladas por la inervación autónoma (neurovegetativa) y qué estructura queda explícitamente excluida?", "opciones": ["Controla vasos sanguíneos, glándulas sudoríparas y músculo erector del pelo; las glándulas sebáceas quedan excluidas.", "Controla glándulas sebáceas, folículos pilosos y melanocitos; las glándulas sudoríparas quedan excluidas.", "Controla únicamente los corpúsculos de Meissner y Pacini; los vasos sanguíneos quedan excluidos.", "Controla todas las glándulas de la piel incluidas las sebáceas."], "correcta": 0, "explicacion": "Los nervios autónomos inervan vasos sanguíneos, músculo erector del pelo y glándulas sudoríparas; las glándulas sebáceas carecen de inervación neurovegetativa."}, {"tema": "8. Receptores sensoriales e inervación", "enunciado": "¿Qué receptor sensorial NO posee cápsula, se localiza en el estrato basal de la epidermis y detecta presión constante y formas (detalles finos)?", "opciones": ["Corpúsculo de Meissner.", "Células (discos) de Merkel.", "Corpúsculo de Ruffini.", "Corpúsculo de Pacini."], "correcta": 1, "explicacion": "Las células (discos) de Merkel están en la epidermis (basal), no tienen cápsula y detectan presión constante/sostenida, formas y textura (detalles finos)."}, {"tema": "8. Receptores sensoriales e inervación", "enunciado": "¿En qué capa de la piel se localizan los corpúsculos de Meissner, qué morfología capsular tienen y qué estímulo detectan?", "opciones": ["Hipodermis; láminas de cebolla; vibración de alta frecuencia.", "Dermis reticular; alargado; estiramiento de la piel.", "Dermis papilar; cápsula con aspecto de pila de monedas; tacto ligero, deslizamiento y vibraciones de baja frecuencia.", "Epidermis espinosa; sin cápsula; dolor y picor."], "correcta": 2, "explicacion": "Los corpúsculos de Meissner están en la dermis papilar, tienen cápsula en pila de monedas y detectan tacto ligero, deslizamiento y vibraciones de baja frecuencia (muy numerosos en yemas de los dedos y labios)."}, {"tema": "8. Receptores sensoriales e inervación", "enunciado": "¿Qué receptor encapsulado con aspecto de «láminas de cebolla» se sitúa en la dermis profunda e hipodermis y detecta vibración de alta frecuencia y presión profunda?", "opciones": ["Corpúsculo de Krause.", "Corpúsculo de Ruffini.", "Disco de Merkel.", "Corpúsculo de Pacini (Vater-Pacini)."], "correcta": 3, "explicacion": "Los corpúsculos de Pacini tienen cápsula en láminas de cebolla, se encuentran en la dermis profunda e hipodermis y detectan presión profunda y vibraciones de alta frecuencia."}, {"tema": "8. Receptores sensoriales e inervación", "enunciado": "¿Qué función sensorial y morfología capsular caracterizan a los corpúsculos de Ruffini?", "opciones": ["Cápsula alargada; estiramiento de la piel, presión continua y calor (termo- y mecanorreceptor).", "Sin cápsula; dolor, temperatura y picor.", "Cápsula en pila de monedas; tacto suave y vibración de baja frecuencia.", "Cápsula en láminas de cebolla; detección exclusiva de frío."], "correcta": 0, "explicacion": "Los corpúsculos de Ruffini tienen cápsula alargada y responden al estiramiento de la piel, presión continua y calor."}, {"tema": "8. Receptores sensoriales e inervación", "enunciado": "¿Qué receptor se relaciona con la detección del frío y en qué capa dérmica se localiza?", "opciones": ["Corpúsculo de Ruffini, en la hipodermis.", "Corpúsculo de Krause, en la dermis papilar.", "Disco de Merkel, en el estrato basal.", "Corpúsculo de Pacini, en la dermis profunda."], "correcta": 1, "explicacion": "Según la tabla de tipos de receptores: Krause detecta frío y se localiza en la dermis papilar."}, {"tema": "8. Receptores sensoriales e inervación", "enunciado": "¿Qué tipo de receptores son los nociceptores, cuál es su estructura y en qué capas se distribuyen?", "opciones": ["Receptores encapsulados exclusivos de la dermis papilar.", "Células dendríticas del estrato espinoso.", "Terminaciones nerviosas libres (sin cápsula) distribuidas por toda la dermis y la epidermis, que detectan dolor, temperatura y picor.", "Placas motoras autónomas situadas alrededor de las glándulas sebáceas."], "correcta": 2, "explicacion": "Las terminaciones libres (nociceptores) carecen de cápsula, se distribuyen en la epidermis y toda la dermis, y responden a dolor, temperatura y picor."}, {"tema": "8. Receptores sensoriales e inervación", "enunciado": "¿Qué pareja de receptores distingue vibraciones de baja frecuencia frente a vibraciones de alta frecuencia?", "opciones": ["Baja frecuencia: Ruffini; alta frecuencia: Krause.", "Baja frecuencia: Pacini; alta frecuencia: Meissner.", "Baja frecuencia: Merkel; alta frecuencia: terminaciones libres.", "Baja frecuencia: Meissner; alta frecuencia: Pacini."], "correcta": 3, "explicacion": "Meissner detecta tacto suave y vibraciones de baja frecuencia; Pacini detecta presión profunda y vibraciones de alta frecuencia."}, {"tema": "8. Receptores sensoriales e inervación", "enunciado": "¿En qué dos zonas corporales son especialmente numerosos los corpúsculos de Meissner según el apartado 3.3?", "opciones": ["Yemas de los dedos y labios.", "Planta del pie y espalda.", "Cuero cabelludo y antebrazos.", "Región lumbar y codos."], "correcta": 0, "explicacion": "Los corpúsculos de Meissner son muy numerosos en las yemas de los dedos y los labios."}, {"tema": "8. Receptores sensoriales e inervación", "enunciado": "¿Qué tipo de control biológico rige a los receptores sensitivos encapsulados (Meissner, Vater-Pacini, Krause y Ruffini) y a las terminaciones nerviosas libres?", "opciones": ["Sistema nervioso autónomo (neurovegetativo).", "Sistema nervioso central (los nervios sensitivos proceden del encéfalo y de la médula espinal).", "Control puramente hormonal por andrógenos y estrógenos.", "Control paracrino por histamina mastocitaria."], "correcta": 1, "explicacion": "Según la tabla de inervación, tanto la sensitiva libre como la sensitiva encapsulada están bajo el control del sistema nervioso central."}, {"tema": "8. Receptores sensoriales e inervación", "enunciado": "Un paciente sufre una quemadura superficial que solo afecta a la epidermis y la dermis papilar. ¿Qué dos receptores encapsulados o especializados se verían alterados en primer lugar?", "opciones": ["Corpúsculos de Pacini y corpúsculos de Ruffini.", "Corpúsculos de Pacini y glándulas apocrinas.", "Discos de Merkel (epidermis basal) y corpúsculos de Meissner / Krause (dermis papilar).", "Solo las terminaciones autónomas de las glándulas sebáceas."], "correcta": 2, "explicacion": "En la epidermis basal están los discos de Merkel; en la dermis papilar están los corpúsculos de Meissner y Krause."}, {"tema": "8. Receptores sensoriales e inervación", "enunciado": "¿Qué tres receptores se clasifican explícitamente como mecanorreceptores (junto a Ruffini) en la tabla del apartado 3.3?", "opciones": ["Krause, terminaciones libres y glándulas ecrinas.", "Meissner, Krause y nociceptores.", "Pacini, Krause y terminaciones libres.", "Meissner, Pacini y discos de Merkel."], "correcta": 3, "explicacion": "Los mecanorreceptores descritos son Meissner, Pacini, discos de Merkel y Ruffini."}];
+const LETTERS = ["A", "B", "C", "D"];
+const STORAGE_KEY = "examen_merchi_piel_bloque3_60";
+let answers = {};
+let submitted = false;
+
+function loadState() {
+ try {
+ const saved = localStorage.getItem(STORAGE_KEY);
+ if (saved) answers = JSON.parse(saved);
+ } catch (e) {}
+}
+
+function saveState() {
+ try {
+ localStorage.setItem(STORAGE_KEY, JSON.stringify(answers));
+ } catch (e) {}
+}
+
+function updateProgress() {
+ const count = Object.keys(answers).length;
+ document.getElementById("progressText").textContent = `Respondidas: ${count} / ${QUESTIONS.length}`;
+}
+
+function renderQuiz() {
+ const form = document.getElementById("quizForm");
+ form.innerHTML = "";
+ QUESTIONS.forEach((q, idx) => {
+ const card = document.createElement("div");
+ card.className = "question-card";
+ card.id = `q-card-${idx}`;
+
+ const meta = document.createElement("div");
+ meta.className = "q-meta";
+ meta.textContent = q.tema;
+ card.appendChild(meta);
+
+ const title = document.createElement("div");
+ title.className = "q-title";
+ title.textContent = `Pregunta ${idx + 1}. ${q.enunciado}`;
+ card.appendChild(title);
+
+ q.opciones.forEach((opt, optIdx) => {
+ const lbl = document.createElement("label");
+ lbl.className = "option-label" + (answers[idx] === optIdx ? " selected" : "");
+ const radio = document.createElement("input");
+ radio.type = "radio";
+ radio.name = `q_${idx}`;
+ radio.value = optIdx;
+ radio.checked = (answers[idx] === optIdx);
+ radio.onchange = () => {
+ if (submitted) return;
+ answers[idx] = optIdx;
+ saveState();
+ card.querySelectorAll(".option-label").forEach(el => el.classList.remove("selected"));
+ lbl.classList.add("selected");
+ updateProgress();
+ };
+ lbl.appendChild(radio);
+ const span = document.createElement("span");
+ span.textContent = `${LETTERS[optIdx]}) ${opt}`;
+ lbl.appendChild(span);
+ card.appendChild(lbl);
+ });
+
+ const btnClear = document.createElement("button");
+ btnClear.type = "button";
+ btnClear.className = "btn-clear";
+ btnClear.textContent = "Dejar en blanco";
+ btnClear.onclick = () => {
+ if (submitted) return;
+ delete answers[idx];
+ saveState();
+ card.querySelectorAll("input[type=radio]").forEach(r => r.checked = false);
+ card.querySelectorAll(".option-label").forEach(el => el.classList.remove("selected"));
+ updateProgress();
+ };
+ card.appendChild(btnClear);
+ form.appendChild(card);
+ });
+ updateProgress();
+}
+
+function submitExam() {
+ if (submitted) return;
+ const total = QUESTIONS.length;
+ const blankCount = total - Object.keys(answers).length;
+ if (blankCount > 0) {
+ const ok = confirm(`Te quedan ${blankCount} preguntas en blanco. ¿Quieres entregar igualmente el examen y corregirlo?`);
+ if (!ok) return;
+ }
+
+ submitted = true;
+ document.getElementById("quizForm").classList.add("disabled-exam");
+ document.getElementById("submitWrap").style.display = "none";
+
+ let correct = 0;
+ let wrong = 0;
+ let blanks = 0;
+ const wrongList = [];
+ const blankList = [];
+
+ QUESTIONS.forEach((q, idx) => {
+ const userAns = answers[idx];
+ if (userAns === undefined) {
+ blanks++;
+ blankList.push({ idx, q });
+ } else if (userAns === q.correcta) {
+ correct++;
+ } else {
+ wrong++;
+ wrongList.push({ idx, q, userAns });
+ }
+ });
+
+ const rawScore = correct;
+ const netScore = correct - (wrong / 3);
+ const clampedNet = netScore < 0 ? 0 : netScore;
+ const grade10 = (clampedNet / total) * 10;
+ const pct = (correct / total) * 100;
+
+ let html = `
+ <h2>Resultados del examen</h2>
+ <div class="score-grid">
+ <div class="score-card"><div class="val">${grade10.toFixed(2).replace(".", ",")}</div><div class="lbl">Nota sobre 10</div></div>
+ <div class="score-card"><div class="val">${correct}</div><div class="lbl">Aciertos</div></div>
+ <div class="score-card"><div class="val">${wrong}</div><div class="lbl">Errores</div></div>
+ <div class="score-card"><div class="val">${blanks}</div><div class="lbl">En blanco</div></div>
+ <div class="score-card"><div class="val">${rawScore}</div><div class="lbl">Puntuación bruta</div></div>
+ <div class="score-card"><div class="val">${netScore.toFixed(2).replace(".", ",")}</div><div class="lbl">Puntuación neta</div></div>
+ <div class="score-card"><div class="val">${pct.toFixed(1).replace(".", ",")}%</div><div class="lbl">% de aciertos</div></div>
+ </div>
+ `;
+
+ if (wrongList.length > 0) {
+ html += `<h3>Preguntas falladas (${wrongList.length})</h3>`;
+ wrongList.forEach(item => {
+ html += `<div class="review-item review-err">
+ <strong>Pregunta ${item.idx + 1}</strong> (${item.q.tema})<br>
+ ${item.q.enunciado}<br><br>
+ <strong>Tu respuesta:</strong> ${LETTERS[item.userAns]}) ${item.q.opciones[item.userAns]}<br>
+ <strong>Respuesta correcta:</strong> ${LETTERS[item.q.correcta]}) ${item.q.opciones[item.q.correcta]}<br>
+ <strong>Explicación:</strong> ${item.q.explicacion}
+ </div>`;
+ });
+ }
+
+ if (blankList.length > 0) {
+ html += `<h3>Preguntas en blanco (${blankList.length})</h3>`;
+ blankList.forEach(item => {
+ html += `<div class="review-item review-blank">
+ <strong>Pregunta ${item.idx + 1}</strong> (${item.q.tema})<br>
+ ${item.q.enunciado}<br><br>
+ <strong>Tu respuesta:</strong> En blanco<br>
+ <strong>Respuesta correcta:</strong> ${LETTERS[item.q.correcta]}) ${item.q.opciones[item.q.correcta]}<br>
+ <strong>Explicación:</strong> ${item.q.explicacion}
+ </div>`;
+ });
+ }
+
+ const resDiv = document.getElementById("results");
+ resDiv.innerHTML = html;
+ resDiv.style.display = "block";
+ window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function resetExam() {
+ if (submitted) return;
+ if (!confirm("¿Seguro que quieres borrar todas tus respuestas seleccionadas?")) return;
+ answers = {};
+ saveState();
+ renderQuiz();
+}
+
+loadState();
+renderQuiz();
+</script>
+</body>
+</html>
