@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuestionario Medicina - Endocrino Bloque 4 (Temas 7 y 8)</title>
+<style>
+  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f6f9; color: #1a202c; margin: 0; padding: 20px; }
+  .container { max-width: 900px; margin: auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+  h1 { color: #1565c0; text-align: center; margin-bottom: 5px; }
+  .subtitle { text-align: center; color: #555; margin-bottom: 25px; font-size: 0.95em; }
+  .question-card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; margin-bottom: 20px; background: #fafbfc; }
+  .question-title { font-weight: 600; margin-bottom: 12px; font-size: 1.05em; }
+  .options label { display: block; padding: 10px 14px; margin: 6px 0; border: 1px solid #cbd5e0; border-radius: 6px; cursor: pointer; background: #fff; transition: background 0.2s; }
+  .options label:hover { background: #edf2f7; }
+  .options label.correct { background: #e8f5e9; border-color: #2e7d32; color: #2e7d32; font-weight: bold; }
+  .options label.wrong { background: #fff3e0; border-color: #e65100; color: #e65100; font-weight: bold; }
+  .options label.actual-correct { background: #e3f2fd; border-color: #1565c0; color: #1565c0; font-weight: bold; }
+  .explanation { display: none; margin-top: 12px; padding: 12px; border-left: 4px solid #1565c0; background: #e3f2fd; border-radius: 4px; font-size: 0.95em; }
+  .explanation.show { display: block; }
+  .btn-finish { display: block; width: 100%; padding: 15px; background: #1565c0; color: #fff; font-size: 1.1em; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; margin-top: 25px; }
+  .btn-finish:hover { background: #0d47a1; }
+  #results { display: none; margin-top: 30px; padding: 25px; background: #f8fafc; border: 2px solid #1565c0; border-radius: 10px; }
+  #results h2 { color: #1565c0; margin-top: 0; }
+  .stat { font-size: 1.08em; margin: 8px 0; }
+  .badge { display: inline-block; padding: 6px 12px; border-radius: 6px; font-weight: bold; color: #fff; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Endocrino — Bloque 4 (50 preguntas)</h1>
+  <p class="subtitle">Temas 7 y 8: Páncreas endocrino, homeostasis glucémica y metabolismo energético | Nivel: 2.º–3.º Medicina<br>Penalización: +1 acierto | −1/3 fallo (cada 3 mal restan 1 bien) | 0 en blanco</p>
+  <div id="quiz"></div>
+  <button class="btn-finish" onclick="finishQuiz()">Finalizar y Calcular Nota</button>
+  <div id="results"></div>
+</div>
+<script>
+const questions = [
+  {
+    "q": "¿Cuáles son las dimensiones aproximadas del páncreas humano y cómo se divide anatómicamente?",
+    "options": [
+      "12-15 cm de longitud y 2,5 cm de ancho; cabeza, cuerpo y cola",
+      "5-7 cm de longitud y 4 cm de ancho; lóbulo derecho, istmo y lóbulo izquierdo",
+      "20-25 cm de longitud y 5 cm de ancho; fundus, cuerpo y píloro",
+      "8-10 cm de longitud y 1,5 cm de ancho; corteza y médula"
+    ],
+    "answer": 0,
+    "explanation": "El páncreas es una glándula retroperitoneal de aproximadamente 12-15 cm de longitud y 2,5 cm de ancho, dividida en cabeza, cuerpo y cola."
+  },
+  {
+    "q": "¿En qué estructura duodenal desemboca el conducto pancreático principal (de Wirsung) junto con el colédoco?",
+    "options": [
+      "En el ligamento de Treitz",
+      "En la ampolla hepatopancreática (de Vater)",
+      "En el conducto de Santorini exclusivamente",
+      "En el hilio del bazo"
+    ],
+    "answer": 1,
+    "explanation": "El conducto pancreático principal (de Wirsung) recorre toda la glándula y desemboca en el duodeno a nivel de la ampolla hepatopancreática (de Vater), junto con el colédoco."
+  },
+  {
+    "q": "¿Qué proporción aproximada de las células pancreáticas corresponde al componente exocrino y cuál al endocrino?",
+    "options": [
+      "90 % exocrino y 10 % endocrino",
+      "99 % exocrino (acinos) y 1 % endocrino (islotes de Langerhans)",
+      "75 % exocrino y 25 % endocrino",
+      "50 % exocrino y 50 % endocrino"
+    ],
+    "answer": 1,
+    "explanation": "El componente exocrino (acinos) representa cerca del 99 % de las células pancreáticas, mientras que el componente endocrino (islotes de Langerhans) constituye aproximadamente el 1 %."
+  },
+  {
+    "q": "¿Cuántos islotes de Langerhans se estima que existen en el páncreas humano y en qué región son más abundantes?",
+    "options": [
+      "Entre 100 000 y 200 000, más abundantes en la cabeza",
+      "Entre 1 y 3 millones, más abundantes en la cola del órgano",
+      "Entre 5 y 10 millones, distribuidos solo en el cuerpo",
+      "Menos de 50 000, concentrados en el conducto de Wirsung"
+    ],
+    "answer": 1,
+    "explanation": "Se estima que existen entre 1 y 3 millones de islotes (1-2 % del volumen total del páncreas), siendo más abundantes en la cola del órgano."
+  },
+  {
+    "q": "¿En qué semanas de gestación se desarrollan las células endocrinas definitivas de los islotes pancreáticos?",
+    "options": [
+      "Entre la 3.ª y 4.ª semana",
+      "Entre la 9.ª y 12.ª semana",
+      "Entre la 18.ª y 22.ª semana",
+      "A partir de la 28.ª semana"
+    ],
+    "answer": 1,
+    "explanation": "Las células endocrinas definitivas de los islotes de Langerhans se desarrollan entre la novena y la duodécima semana de gestación."
+  },
+  {
+    "q": "Respecto a la localización y proporción de las células alfa (A), beta (B) y delta (D) en los islotes humanos, señale la opción correcta:",
+    "options": [
+      "Alfa (60-70 %) en el centro; beta (5-17 %) en la periferia; delta (5-10 %) en el centro",
+      "Alfa (5-17 %) en la periferia; beta (60-70 %) en la porción central; delta (5-10 %) en la periferia",
+      "Alfa (30 %) en la periferia; beta (30 %) en el centro; delta (40 %) en la periferia",
+      "Todas se distribuyen al azar con igual proporción"
+    ],
+    "answer": 1,
+    "explanation": "En humanos, las células beta representan el 60-70 % y se ubican en la porción central; las alfa son el 5-17 % (periferia) y las delta el 5-10 % (periferia)."
+  },
+  {
+    "q": "¿Qué rasgo ultraestructural caracteriza a los gránulos de secreción de las células beta (B) pancreáticas?",
+    "options": [
+      "Son uniformes, grandes y sin matriz clara",
+      "Presentan un centro poliédrico denso (insulina cristalizada) rodeado de una matriz pálida",
+      "Carecen de membrana lipídica y se tiñen con PAS",
+      "Contienen vesículas de lipofuscina y crestas tubulares"
+    ],
+    "answer": 1,
+    "explanation": "Las células beta poseen abundantes gránulos de secreción con un centro poliédrico denso (considerado insulina cristalizada) y una matriz pálida."
+  },
+  {
+    "q": "¿Qué hormona secretan las células delta (D) y cuál es su mecanismo de acción sobre las células alfa y beta?",
+    "options": [
+      "Polipéptido pancreático; estimula la insulina y el glucagón",
+      "Somatostatina; actúa de manera paracrina inhibiendo la secreción de insulina y glucagón",
+      "Grelina; activa la secreción de enzimas digestivas pancreáticas",
+      "VIP; estimula la contracción de la vesícula biliar"
+    ],
+    "answer": 1,
+    "explanation": "Las células delta (D) secretan somatostatina, que actúa de manera paracrina inhibiendo la secreción de insulina y glucagón, además de disminuir la absorción de nutrientes."
+  },
+  {
+    "q": "Entre las células insulares menores (aprox. 5 % del tejido endocrino), ¿qué hormona secreta la célula épsilon y cuál la célula D1?",
+    "options": [
+      "Épsilon secreta grelina; D1 secreta péptido intestinal vasoactivo (VIP)",
+      "Épsilon secreta secretina; D1 secreta polipéptido pancreático",
+      "Épsilon secreta motilina; D1 secreta sustancia P",
+      "Épsilon secreta VIP; D1 secreta grelina"
+    ],
+    "answer": 0,
+    "explanation": "La célula épsilon secreta grelina, la célula D1 secreta péptido intestinal vasoactivo (VIP), la célula PP (o F) secreta polipéptido pancreático y la célula EC secreta secretina, motilina y sustancia P."
+  },
+  {
+    "q": "¿Qué efectos inhibitorios ejerce el polipéptido pancreático secretado por las células PP (o F)?",
+    "options": [
+      "Aumenta la contracción vesicular y la secreción de enzimas digestivas",
+      "Disminuye la secreción de somatostatina, la contracción de la vesícula biliar y la secreción de enzimas digestivas del páncreas",
+      "Inhibe exclusivamente la liberación de glucagón e insulina",
+      "Bloquea la secreción de ácido clorhídrico en el síndrome de Zollinger-Ellison"
+    ],
+    "answer": 1,
+    "explanation": "El polipéptido pancreático tiene efectos inhibitorios: disminuye la secreción de somatostatina, la contracción de la vesícula biliar y la secreción de enzimas digestivas del páncreas."
+  },
+  {
+    "q": "¿Qué otras hormonas se han demostrado mediante inmunohistoquímica en el citoplasma de las células alfa (A) además del glucagón?",
+    "options": [
+      "Insulina, somatostatina y grelina",
+      "Péptido inhibidor gástrico (GIP), colecistoquinina (CCK) y corticotropina (ACTH)",
+      "Calcitonina, PTH y tiroxina",
+      "Aldosterona, cortisol y adrenalina"
+    ],
+    "answer": 1,
+    "explanation": "En las células A, además del glucagón, se ha demostrado por inmunohistoquímica la presencia de GIP, CCK y ACTH."
+  },
+  {
+    "q": "¿Por debajo de qué umbral glucémico se activa clásicamente la secreción de glucagón por las células alfa?",
+    "options": [
+      "< 120 mg/dl",
+      "< 100 mg/dl",
+      "< 70 mg/dl",
+      "< 40 mg/dl"
+    ],
+    "answer": 2,
+    "explanation": "La principal función del glucagón es elevar la glucosa en sangre cuando los niveles caen por debajo de lo normal (<70 mg/dl)."
+  },
+  {
+    "q": "¿Cuál de las siguientes acciones es estimulada directamente por la insulina en sus tejidos diana?",
+    "options": [
+      "Glucogenólisis hepática y gluconeogénesis",
+      "Difusión facilitada de glucosa, glucogenogénesis, síntesis proteica y lipogénesis",
+      "Degradación de triglicéridos (lipólisis) y proteólisis muscular",
+      "Inhibición de la captación de aminoácidos en el músculo esquelético"
+    ],
+    "answer": 1,
+    "explanation": "La insulina acelera la difusión facilitada de glucosa, la glucogenogénesis, la captación de aminoácidos y síntesis proteica, y la lipogénesis; además inhibe glucogenólisis y gluconeogénesis."
+  },
+  {
+    "q": "¿Cómo se regulan mutuamente la insulina y el glucagón dentro del islote pancreático?",
+    "options": [
+      "Ambos se estimulan mutuamente por retroalimentación positiva",
+      "El glucagón puede estimular directamente la liberación de insulina, mientras que la insulina suprime la secreción de glucagón",
+      "La insulina estimula la secreción de glucagón y este inhibe la insulina",
+      "No existe ninguna interacción paracrina entre ambos"
+    ],
+    "answer": 1,
+    "explanation": "El glucagón puede estimular directamente la liberación de insulina, mientras que la insulina suprime la secreción de glucagón. La caída de insulina libera el freno sobre las células alfa."
+  },
+  {
+    "q": "¿Qué par de aminoácidos aumenta tras comidas ricas en proteínas y estimula fuertemente la secreción de insulina?",
+    "options": [
+      "Glicina y prolina",
+      "Arginina y leucina",
+      "Triptófano y fenilalanina",
+      "Cisteína y metionina"
+    ],
+    "answer": 1,
+    "explanation": "Entre los factores que estimulan la secreción de insulina destacan la acetilcolina (vago), el GIP y los aminoácidos arginina y leucina."
+  },
+  {
+    "q": "¿Qué factor neurohumoral parasimpático estimula la secreción de insulina durante la digestión?",
+    "options": [
+      "Noradrenalina liberada por fibras simpáticas",
+      "Acetilcolina liberada por el nervio vago",
+      "Dopamina liberada por el hipotálamo",
+      "Adrenalina secretada por la médula suprarrenal"
+    ],
+    "answer": 1,
+    "explanation": "La acetilcolina liberada por el nervio vago (parasimpático) estimula la secreción de insulina, mientras que el aumento de actividad simpática (como en el ejercicio) estimula el glucagón."
+  },
+  {
+    "q": "¿Qué diferencia fundamental existe entre el catabolismo y el anabolismo desde el punto de vista termodinámico?",
+    "options": [
+      "El catabolismo es endergónico y el anabolismo es exergónico",
+      "El catabolismo degrada moléculas complejas (exergónico) y el anabolismo sintetiza moléculas complejas (endergónico)",
+      "Ambos consumen la misma cantidad de ATP sin liberarlo",
+      "El anabolismo ocurre solo durante el ayuno prolongado"
+    ],
+    "answer": 1,
+    "explanation": "El catabolismo degrada moléculas orgánicas complejas en simples liberando energía (exergónico), mientras que el anabolismo combina monómeros en moléculas complejas consumiendo energía (endergónico)."
+  },
+  {
+    "q": "Aproximadamente ¿cuántas moléculas de ATP contiene una célula y cuánto tiempo permanece cada una antes de ser utilizada?",
+    "options": [
+      "Un millón de moléculas; permanecen 10 minutos",
+      "Alrededor de mil millones de moléculas; cada una permanece menos de un minuto",
+      "Cien mil moléculas; permanecen una hora",
+      "Diez mil millones; permanecen 24 horas"
+    ],
+    "answer": 1,
+    "explanation": "Una célula puede contener alrededor de mil millones de moléculas de ATP, y cada una permanece menos de un minuto antes de ser utilizada."
+  },
+  {
+    "q": "¿Qué es la oxidación biológica y cuál es su relación con la reducción en las reacciones metabólicas?",
+    "options": [
+      "Oxidación es ganancia de electrones; reducción es pérdida de electrones",
+      "Oxidación es pérdida de electrones (disminuye la energía potencial) y reducción es ganancia de electrones (aumenta la energía potencial), ocurriendo siempre acopladas",
+      "Solo ocurren en presencia de oxígeno molecular",
+      "La reducción siempre libera más calor que la oxidación"
+    ],
+    "answer": 1,
+    "explanation": "La oxidación es la pérdida de electrones (suele implicar pérdida de hidrógeno) y la reducción es la ganancia de electrones. Ambas siempre ocurren acopladas (reacciones redox)."
+  },
+  {
+    "q": "¿Cuál de las siguientes coenzimas derivadas de vitaminas del grupo B actúa como transportadora de electrones en las reacciones redox celulares?",
+    "options": [
+      "NAD (derivado de la niacina/vitamina B3) y FAD (derivado de la riboflavina/vitamina B2)",
+      "Calcitriol (vitamina D) y retinol (vitamina A)",
+      "Ácido ascórbico (vitamina C) y tocoferol (vitamina E)",
+      "Cianocobalamina (vitamina B12) exclusivamente"
+    ],
+    "answer": 0,
+    "explanation": "Las dos coenzimas más frecuentes que transportan átomos de hidrógeno/electrones son el NAD (dinucleótido de nicotinamida y adenina, derivado de niacina) y el FAD (derivado de riboflavina)."
+  },
+  {
+    "q": "¿Cuántas vías o mecanismos principales emplean las células para generar ATP a partir de ADP y fosfato?",
+    "options": [
+      "Dos: glucólisis y fermentación láctica",
+      "Tres: fosforilación a nivel de sustrato, fosforilación oxidativa y fotofosforilación (en plantas)",
+      "Una: la síntesis mitocondrial de creatina fosfato",
+      "Cuatro: beta-oxidación, ciclo de Urea, gluconeogénesis y cetogénesis"
+    ],
+    "answer": 1,
+    "explanation": "En los organismos vivos se distinguen tres mecanismos: fosforilación a nivel de sustrato, fosforilación oxidativa (principal en células humanas) y fotofosforilación (solo en vegetales/clorofila)."
+  },
+  {
+    "q": "En el metabolismo de los carbohidratos, ¿por qué los hepatocitos y las fibras musculares son los principales responsables del almacenamiento de glucógeno?",
+    "options": [
+      "Porque carecen de mitocondrias para realizar la respiración aeróbica",
+      "Porque la glucosa no puede almacenarse libre por razones osmóticas y debe polimerizarse a glucógeno",
+      "Porque solo estos tejidos poseen receptores de glucagón",
+      "Porque el cerebro no consume glucosa en condiciones normales"
+    ],
+    "answer": 1,
+    "explanation": "La glucosa se utiliza para producir ATP y, cuando hay exceso, se almacena como glucógeno (glucogenogénesis) en el hígado y el músculo esquelético."
+  },
+  {
+    "q": "¿Cuál es el destino principal de los aminoácidos en exceso en el metabolismo celular?",
+    "options": [
+      "Se almacenan en vacuolas proteicas en el tejido adiposo",
+      "No se almacenan; se oxidan para producir ATP o se convierten en glucosa o grasa",
+      "Se excretan intactos por la orina en su totalidad",
+      "Se transforman en glucógeno muscular directamente sin desaminación"
+    ],
+    "answer": 1,
+    "explanation": "A diferencia de la glucosa (glucógeno) y los lípidos (triglicéridos), el organismo no almacena aminoácidos en exceso; estos se oxidan para generar ATP o se convierten en glucosa o grasa."
+  },
+  {
+    "q": "En la glucólisis anaeróbica, ¿cuál es el balance neto de moléculas producidas a partir de una molécula de glucosa?",
+    "options": [
+      "2 piruvatos, 2 ATP netos y 2 NADH + 2 H+",
+      "2 acetil-CoA, 4 ATP netos y 4 FADH2",
+      "1 piruvato, 32 ATP y 6 CO2",
+      "2 lactatos, 10 ATP y 2 O2"
+    ],
+    "answer": 0,
+    "explanation": "La glucólisis desdobla una molécula de glucosa (6C) en dos moléculas de ácido pirúvico (3C), con una ganancia neta de 2 ATP y 2 NADH + 2 H+."
+  },
+  {
+    "q": "¿En qué compartimento celular se lleva a cabo la glucólisis y qué enzima clave irreversible la regula en el paso 3?",
+    "options": [
+      "Matriz mitocondrial; citrato sintasa",
+      "Citosol; fosfofructocinasa (PFK)",
+      "Retículo endoplasmático liso; glucosa-6-fosfatasa",
+      "Membrana mitocondrial interna; ATP sintasa"
+    ],
+    "answer": 1,
+    "explanation": "La glucólisis ocurre en el citosol y no requiere oxígeno. La fosfofructocinasa (PFK) es una enzima reguladora clave del paso 3."
+  },
+  {
+    "q": "En ausencia de oxígeno (condiciones anaeróbicas), ¿en qué se convierte el ácido pirúvico para regenerar el NAD+ necesario para continuar la glucólisis?",
+    "options": [
+      "En acetil-CoA",
+      "En ácido láctico (lactato)",
+      "En oxalacetato",
+      "En cuerpos cetónicos"
+    ],
+    "answer": 1,
+    "explanation": "Cuando no hay oxígeno disponible, el ácido pirúvico se reduce a ácido láctico, permitiendo reoxidar el NADH a NAD+ para que la glucólisis siga produciendo ATP."
+  },
+  {
+    "q": "En presencia de oxígeno, ¿en qué molécula se transforma el ácido pirúvico al entrar en la matriz mitocondrial antes de ingresar al ciclo de Krebs?",
+    "options": [
+      "Citrato",
+      "Acetil-CoA (liberando CO2 y generando NADH)",
+      "Glicerol-3-fosfato",
+      "Ácido úrico"
+    ],
+    "answer": 1,
+    "explanation": "En la transición al ciclo de Krebs (matriz mitocondrial), cada ácido pirúvico (3C) pierde un carbono como CO2, produce un NADH y se une a la coenzima A formando acetil-CoA (2C)."
+  },
+  {
+    "q": "Por cada molécula de acetil-CoA que entra en el ciclo de Krebs (ciclo del ácido cítrico), ¿cuántas moléculas de CO2, ATP (o GTP), NADH y FADH2 se generan?",
+    "options": [
+      "2 CO2, 1 ATP, 3 NADH y 1 FADH2",
+      "4 CO2, 2 ATP, 6 NADH y 2 FADH2",
+      "1 CO2, 3 ATP, 2 NADH y 2 FADH2",
+      "6 CO2, 30 ATP, 10 NADH y 2 FADH2"
+    ],
+    "answer": 0,
+    "explanation": "Por cada acetil-CoA se producen 2 CO2, 1 ATP (GTP), 3 NADH y 1 FADH2. Como una glucosa origina 2 acetil-CoA, los valores por glucosa se duplican."
+  },
+  {
+    "q": "¿Dónde se localiza la cadena de transporte de electrones (cadena respiratoria) y cuál es el aceptor final de electrones?",
+    "options": [
+      "En la membrana mitocondrial externa; el nitrógeno",
+      "En la membrana mitocondrial interna (crestas); el oxígeno (O2), formando H2O",
+      "En el citosol; el dióxido de carbono (CO2)",
+      "En la matriz mitocondrial; el ácido pirúvico"
+    ],
+    "answer": 1,
+    "explanation": "La cadena de transporte de electrones se encuentra en la membrana mitocondrial interna y el aceptor final de electrones es el oxígeno (O2), que se reduce formando agua (H2O)."
+  },
+  {
+    "q": "¿Cuál es la función del gradiente electroquímico de protones (H+) generado en el espacio intermembrana mitocondrial?",
+    "options": [
+      "Degradar ácidos grasos mediante beta-oxidación",
+      "Impulsar la enzima ATP sintasa para sintetizar ATP a partir de ADP + Pi (quimiosmosis)",
+      "Transportar glucógeno fuera de la mitocondria",
+      "Activar la bomba Na+/K+ de la membrana plasmática"
+    ],
+    "answer": 1,
+    "explanation": "El bombeo de H+ hacia el espacio intermembrana crea una fuerza protón-motriz que, al regresar los protones a la matriz por la ATP sintasa, impulsa la fosforilación de ADP a ATP (quimiosmosis)."
+  },
+  {
+    "q": "¿Cuál es el rendimiento energético aproximado total de la oxidación completa de una molécula de glucosa (respiración celular aeróbica)?",
+    "options": [
+      "2 moléculas de ATP",
+      "Entre 30 y 32 moléculas de ATP",
+      "100 a 120 moléculas de ATP",
+      "12 a 15 moléculas de ATP"
+    ],
+    "answer": 1,
+    "explanation": "La oxidación completa de una molécula de glucosa mediante glucólisis, transición, ciclo de Krebs y cadena respiratoria produce aproximadamente 30 a 32 moléculas de ATP."
+  },
+  {
+    "q": "¿Qué es la glucogenogénesis y qué hormona la estimula principalmente?",
+    "options": [
+      "La degradación del glucógeno a glucosa; estimulada por el glucagón",
+      "La síntesis de glucógeno a partir de glucosa; estimulada por la insulina",
+      "La síntesis de glucosa a partir de aminoácidos; estimulada por el cortisol",
+      "La formación de ácidos grasos a partir de piruvato; estimulada por la adrenalina"
+    ],
+    "answer": 1,
+    "explanation": "La glucogenogénesis es la síntesis de glucógeno para almacenamiento (principalmente en hígado y músculo esquelético), estimulada por la insulina cuando la glucemia es elevada."
+  },
+  {
+    "q": "¿Qué es la glucogenólisis y por qué el músculo esquelético no libera glucosa libre hacia la sangre a partir de su glucógeno?",
+    "options": [
+      "Porque el músculo no almacena glucógeno",
+      "Porque las fibras musculares carecen de la enzima glucosa-6-fosfatasa",
+      "Porque el glucagón destruye los receptores musculares",
+      "Porque la glucosa muscular se transforma siempre en triglicéridos"
+    ],
+    "answer": 1,
+    "explanation": "La glucogenólisis es la degradación de glucógeno a glucosa. A diferencia de los hepatocitos, el músculo esquelético carece de glucosa-6-fosfatasa, por lo que no puede liberar glucosa libre a la sangre."
+  },
+  {
+    "q": "¿Qué sustratos no glucídicos se utilizan en la gluconeogénesis hepática para sintetizar glucosa nueva?",
+    "options": [
+      "Ácido láctico, glicerol y ciertos aminoácidos (como la alanina)",
+      "Colesterol y sales biliares exclusivamente",
+      "Cuerpos cetónicos y ácidos grasos de cadena larga",
+      "Nucleótidos y vitaminas liposolubles"
+    ],
+    "answer": 0,
+    "explanation": "La gluconeogénesis forma glucosa a partir de compuestos no hidrocarbonados como el ácido láctico, el glicerol y algunos aminoácidos, siendo estimulada por el glucagón y el cortisol."
+  },
+  {
+    "q": "¿Qué hormona estimula la glucogenólisis hepática en situaciones de estrés agudo o ejercicio intenso junto con el glucagón?",
+    "options": [
+      "Adrenalina (epinefrina)",
+      "Insulina",
+      "Calcitonina",
+      "Prolactina"
+    ],
+    "answer": 0,
+    "explanation": "Tanto el glucagón como la adrenalina (epinefrina) estimulan la glucogenólisis para elevar rápidamente la glucemia y aportar energía."
+  },
+  {
+    "q": "¿Cuál es la vía de transporte de los lípidos dietéticos desde el intestino hacia la circulación linfática y sanguínea?",
+    "options": [
+      "VLDL secretadas por los enterocitos",
+      "Quilomicrones formados en los enterocitos",
+      "HDL transportadas por la vena porta",
+      "Albúmina unida a colesterol libre"
+    ],
+    "answer": 1,
+    "explanation": "Los lípidos absorbidos en el intestino se empaquetan en quilomicrones, que pasan a los vasos quilíferos (linfa) y luego a la circulación sanguínea."
+  },
+  {
+    "q": "¿Qué tipo de lipoproteína transporta principalmente los triglicéridos endógenos sintetizados en el hígado hacia los tejidos periféricos?",
+    "options": [
+      "HDL",
+      "VLDL (lipoproteínas de muy baja densidad)",
+      "Quilomicrones",
+      "Albúmina plasmática"
+    ],
+    "answer": 1,
+    "explanation": "Las VLDL transportan triglicéridos endógenos desde el hígado hacia el tejido adiposo y otros tejidos periféricos."
+  },
+  {
+    "q": "¿Cuál es la función principal de las lipoproteínas de baja densidad (LDL) y las de alta densidad (HDL)?",
+    "options": [
+      "LDL transporta colesterol desde el hígado a los tejidos; HDL retira el exceso de colesterol de los tejidos hacia el hígado",
+      "HDL transporta triglicéridos al músculo; LDL los elimina por la orina",
+      "Ambas almacenan colesterol en el intestino delgado",
+      "LDL y HDL solo transportan proteínas plasmáticas"
+    ],
+    "answer": 0,
+    "explanation": "Las LDL transportan colesterol hacia las células del cuerpo (su exceso se asocia a riesgo aterogénico), mientras que las HDL realizan el transporte inverso del colesterol hacia el hígado para su excreción."
+  },
+  {
+    "q": "¿Qué es la lipólisis y qué enzimas/hormonas la activan?",
+    "options": [
+      "La síntesis de triglicéridos; activada por la insulina",
+      "La degradación de triglicéridos en glicerol y ácidos grasos; activada por adrenalina, noradrenalina, cortisol y glucagón (inhibida por insulina)",
+      "La conversión de colesterol en hormonas esteroideas; activada por calcitonina",
+      "La oxidación de glucosa en el citosol"
+    ],
+    "answer": 1,
+    "explanation": "La lipólisis escinde los triglicéridos en glicerol y ácidos grasos para obtener energía; es estimulada por catecolaminas, cortisol, glucagón y GH, e inhibida por la insulina."
+  },
+  {
+    "q": "¿En qué orgánulo ocurre la beta-oxidación de los ácidos grasos y qué producto principal genera para el ciclo de Krebs?",
+    "options": [
+      "En el citosol; ácido láctico",
+      "En la matriz mitocondrial; acetil-CoA (además de NADH y FADH2)",
+      "En el aparato de Golgi; colesterol",
+      "En el núcleo; glucógeno"
+    ],
+    "answer": 1,
+    "explanation": "La beta-oxidación ocurre en la matriz mitocondrial y escinde los ácidos grasos en unidades de dos carbonos formando acetil-CoA, que entra en el ciclo de Krebs."
+  },
+  {
+    "q": "¿Qué son los cuerpos cetónicos y en qué órgano se sintetizan principalmente a partir del exceso de acetil-CoA?",
+    "options": [
+      "Ácido acetoacético, ácido beta-hidroxibutírico y acetona; sintetizados en el hígado",
+      "Glucosa, fructosa y galactosa; sintetizados en el músculo",
+      "Urea, amoniaco y creatinina; sintetizados en el riñón",
+      "LDL, HDL y VLDL; sintetizados en el bazo"
+    ],
+    "answer": 0,
+    "explanation": "La cetogénesis ocurre en los hepatocitos a partir del exceso de acetil-CoA, generando cuerpos cetónicos (acetoacetato, beta-hidroxibutirato y acetona) como fuente energética alternativa."
+  },
+  {
+    "q": "¿Qué consecuencia ácido-base puede producir una producción excesiva y descontrolada de cuerpos cetónicos (cetosis severa)?",
+    "options": [
+      "Alcalosis metabólica",
+      "Cetoacidosis (disminución del pH sanguíneo)",
+      "Alcalosis respiratoria",
+      "Hipernatremia leve sin cambio de pH"
+    ],
+    "answer": 1,
+    "explanation": "Los cuerpos cetónicos son ácidos orgánicos; su acumulación excesiva en sangre disminuye el pH sanguíneo provocando cetoacidosis."
+  },
+  {
+    "q": "¿Qué es la lipogénesis y a partir de qué molécula puede ocurrir cuando hay exceso de carbohidratos o proteínas en la dieta?",
+    "options": [
+      "La síntesis de lípidos (triglicéridos) a partir de exceso de acetil-CoA proveniente de glucosa o aminoácidos",
+      "La degradación de ácidos grasos en el hígado",
+      "La excreción de colesterol por la bilis",
+      "La síntesis de proteínas musculares en el ribosoma"
+    ],
+    "answer": 0,
+    "explanation": "La lipogénesis convierte el exceso de carbohidratos o aminoácidos (a través de acetil-CoA y glicerol) en triglicéridos para almacenamiento en el tejido adiposo, estimulada por la insulina."
+  },
+  {
+    "q": "¿En qué consiste la desaminación de los aminoácidos y dónde se transforma el amoniaco tóxico resultante en urea?",
+    "options": [
+      "Eliminación del grupo amino (-NH2) en el hígado; el amoniaco se convierte en urea (ciclo de la urea) para excretarse por los riñones",
+      "Adición de un grupo fosfato en el músculo esquelético",
+      "Conversión de aminoácidos en vitaminas en el intestino grueso",
+      "Oxidación directa en los pulmones"
+    ],
+    "answer": 0,
+    "explanation": "Antes de oxidar aminoácidos para ATP, se elimina su grupo amino (desaminación) en el hígado, formando amoniaco que se convierte en urea (menos tóxica) para su excreción renal."
+  },
+  {
+    "q": "¿Cuál es la diferencia entre aminoácidos esenciales y no esenciales?",
+    "options": [
+      "Los esenciales deben obtenerse en la dieta porque el organismo no puede sintetizarlos; los no esenciales pueden sintetizarse por transaminación",
+      "Los no esenciales solo se encuentran en alimentos de origen animal",
+      "Los esenciales no forman parte de las proteínas corporales",
+      "Los no esenciales producen el doble de ATP"
+    ],
+    "answer": 0,
+    "explanation": "Los aminoácidos esenciales no pueden ser sintetizados por el cuerpo humano (deben ingerirse), mientras que los no esenciales pueden formarse mediante transaminación."
+  },
+  {
+    "q": "¿Qué es la transaminación en el metabolismo de los aminoácidos?",
+    "options": [
+      "La transferencia de un grupo amino de un aminoácido a un ácido ceto para formar un nuevo aminoácido",
+      "La degradación completa de una proteína a CO2 y H2O",
+      "La unión de dos glucosa para formar maltosa",
+      "La excreción de urea por el glomérulo renal"
+    ],
+    "answer": 0,
+    "explanation": "La transaminación transfiere un grupo amino desde un aminoácido a un ácido pirúvico o cetoácido, permitiendo sintetizar aminoácidos no esenciales."
+  },
+  {
+    "q": "¿Cuál de los siguientes procesos ocurre en el estado de absorción (posprandial inmediato, ~4 horas tras comer)?",
+    "options": [
+      "Predominio de anabolismo y almacenamiento energético mediado por insulina",
+      "Degradación masiva de proteínas musculares para gluconeogénesis",
+      "Cetogénesis hepática acelerada para nutrir el cerebro",
+      "Inhibición total de la glucogenogénesis"
+    ],
+    "answer": 0,
+    "explanation": "Durante el estado de absorción (con nutrientes entrando desde el tubo digestivo), predomina la insulina, que promueve la captación de glucosa, glucogenogénesis, lipogénesis y síntesis proteica."
+  },
+  {
+    "q": "¿Qué vía metabólica mantiene la glucemia normal durante las primeras horas del estado de posabsorción (entre comidas o ayuno nocturno)?",
+    "options": [
+      "La glucogenólisis hepática estimulada por el glucagón",
+      "La absorción intestinal de quilomicrones",
+      "La síntesis de glucógeno en el músculo esquelético",
+      "La lipogénesis mediada por insulina"
+    ],
+    "answer": 0,
+    "explanation": "En el estado de posabsorción, el descenso de insulina y el aumento de glucagón estimulan la glucogenólisis hepática (que aporta glucosa a la sangre durante las primeras horas)."
+  },
+  {
+    "q": "¿Qué ocurre con la glucosa sanguínea cuando se agota el glucógeno hepático durante el ayuno prolongado?",
+    "options": [
+      "Desciende a cero inmediatamente",
+      "Se mantiene mediante la gluconeogénesis hepática (a partir de aminoácidos, glicerol y lactato) mientras los tejidos periféricos usan ácidos grasos y cuerpos cetónicos",
+      "El músculo esquelético libera toda su reserva de glucógeno a la sangre",
+      "La insulina aumenta para estimular la glucogenogénesis"
+    ],
+    "answer": 1,
+    "explanation": "Agotado el glucógeno hepático, la gluconeogénesis mantiene la glucemia para el cerebro y los eritrocitos, mientras que la mayoría de tejidos ahorran glucosa usando ácidos grasos y cuerpos cetónicos."
+  },
+  {
+    "q": "¿Qué órgano depende estrictamente de la glucosa (y en ayuno prolongado puede adaptarse a usar parcialmente cuerpos cetónicos) como fuente energética?",
+    "options": [
+      "El cerebro (sistema nervioso central)",
+      "El tejido adiposo blanco exclusivamente",
+      "El cartílago articular",
+      "La matriz ósea mineralizada"
+    ],
+    "answer": 0,
+    "explanation": "El cerebro depende en gran medida de un suministro constante de glucosa (y en ayuno prolongado se adapta parcialmente al uso de cuerpos cetónicos para ahorrar proteínas musculares)."
+  }
+];
+const letters = ['A', 'B', 'C', 'D'];
+let userAnswers = new Array(questions.length).fill(null);
+
+function renderQuiz() {
+  const container = document.getElementById('quiz');
+  questions.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    let optsHtml = '';
+    item.options.forEach((opt, oIdx) => {
+      optsHtml += `<label id="lbl-${idx}-${oIdx}" onclick="selectOption(${idx}, ${oIdx})"><strong>${letters[oIdx]})</strong> ${opt}</label>`;
+    });
+    card.innerHTML = `<div class="question-title">${idx + 1}. ${item.q}</div><div class="options">${optsHtml}</div><div class="explanation" id="exp-${idx}"></div>`;
+    container.appendChild(card);
+  });
+}
+
+function selectOption(qIdx, oIdx) {
+  if (userAnswers[qIdx] !== null) return;
+  userAnswers[qIdx] = oIdx;
+  const correctIdx = questions[qIdx].answer;
+  const expEl = document.getElementById(`exp-${qIdx}`);
+  if (oIdx === correctIdx) {
+    document.getElementById(`lbl-${qIdx}-${oIdx}`).classList.add('correct');
+    expEl.innerHTML = `<strong style="color:#2e7d32;">¡Correcto!</strong> ${questions[qIdx].explanation}`;
+  } else {
+    document.getElementById(`lbl-${qIdx}-${oIdx}`).classList.add('wrong');
+    document.getElementById(`lbl-${qIdx}-${correctIdx}`).classList.add('actual-correct');
+    expEl.innerHTML = `<strong style="color:#e65100;">Incorrecto.</strong> La respuesta correcta es <strong style="color:#1565c0;">${letters[correctIdx]}) ${questions[qIdx].options[correctIdx]}</strong>.<br>${questions[qIdx].explanation}`;
+  }
+  expEl.classList.add('show');
+}
+
+function finishQuiz() {
+  let aciertos = 0, fallos = 0, blanco = 0;
+  for (let i = 0; i < questions.length; i++) {
+    if (userAnswers[i] === null) blanco++;
+    else if (userAnswers[i] === questions[i].answer) aciertos++;
+    else fallos++;
+  }
+  const total = questions.length;
+  const penalizacion = fallos / 3;
+  const rawPuntos = aciertos - penalizacion;
+  const puntos = Math.max(0, rawPuntos);
+  const nota10 = (puntos / total) * 10;
+  let tramo = '', color = '';
+  if (nota10 < 5) { tramo = 'Suspenso (repasar apuntes)'; color = '#c62828'; }
+  else if (nota10 < 6) { tramo = 'Aprobado / Suficiente'; color = '#ef6c00'; }
+  else if (nota10 < 7) { tramo = 'Bien'; color = '#f9a825'; }
+  else if (nota10 < 9) { tramo = 'Notable'; color = '#2e7d32'; }
+  else { tramo = 'Sobresaliente'; color = '#1565c0'; }
+
+  const res = document.getElementById('results');
+  res.style.display = 'block';
+  res.innerHTML = `
+    <h2>Resultados Finales</h2>
+    <div class="stat"><strong>Total de preguntas:</strong> ${total}</div>
+    <div class="stat" style="color:#2e7d32;"><strong>Aciertos:</strong> ${aciertos}</div>
+    <div class="stat" style="color:#e65100;"><strong>Fallos:</strong> ${fallos}</div>
+    <div class="stat"><strong>En blanco:</strong> ${blanco}</div>
+    <div class="stat"><strong>Penalización aplicada:</strong> -${penalizacion.toFixed(2)} puntos (${fallos} / 3 = ${penalizacion.toFixed(2)} puntos restados)</div>
+    <div class="stat"><strong>Puntuación total:</strong> ${aciertos} - ${penalizacion.toFixed(2)} = ${puntos.toFixed(2)} / ${total}</div>
+    <div class="stat"><strong>Nota equivalente sobre 10:</strong> ${nota10.toFixed(2)} / 10</div>
+    <div class="badge" style="background:${color};">${tramo}</div>
+  `;
+  res.scrollIntoView({ behavior: 'smooth' });
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
