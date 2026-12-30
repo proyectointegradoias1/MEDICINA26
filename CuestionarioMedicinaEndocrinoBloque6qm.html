@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuestionario Medicina - Endocrino Bloque 6 (Temas 10 y 11)</title>
+<style>
+  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f6f9; color: #1a202c; margin: 0; padding: 20px; }
+  .container { max-width: 900px; margin: auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+  h1 { color: #1565c0; text-align: center; margin-bottom: 5px; }
+  .subtitle { text-align: center; color: #555; margin-bottom: 25px; font-size: 0.95em; }
+  .question-card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; margin-bottom: 20px; background: #fafbfc; }
+  .question-title { font-weight: 600; margin-bottom: 12px; font-size: 1.05em; }
+  .options label { display: block; padding: 10px 14px; margin: 6px 0; border: 1px solid #cbd5e0; border-radius: 6px; cursor: pointer; background: #fff; transition: background 0.2s; }
+  .options label:hover { background: #edf2f7; }
+  .options label.correct { background: #e8f5e9; border-color: #2e7d32; color: #2e7d32; font-weight: bold; }
+  .options label.wrong { background: #fff3e0; border-color: #e65100; color: #e65100; font-weight: bold; }
+  .options label.actual-correct { background: #e3f2fd; border-color: #1565c0; color: #1565c0; font-weight: bold; }
+  .explanation { display: none; margin-top: 12px; padding: 12px; border-left: 4px solid #1565c0; background: #e3f2fd; border-radius: 4px; font-size: 0.95em; }
+  .explanation.show { display: block; }
+  .btn-finish { display: block; width: 100%; padding: 15px; background: #1565c0; color: #fff; font-size: 1.1em; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; margin-top: 25px; }
+  .btn-finish:hover { background: #0d47a1; }
+  #results { display: none; margin-top: 30px; padding: 25px; background: #f8fafc; border: 2px solid #1565c0; border-radius: 10px; }
+  #results h2 { color: #1565c0; margin-top: 0; }
+  .stat { font-size: 1.08em; margin: 8px 0; }
+  .badge { display: inline-block; padding: 6px 12px; border-radius: 6px; font-weight: bold; color: #fff; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Endocrino — Bloque 6 (50 preguntas)</h1>
+  <p class="subtitle">Temas 10 y 11: Metabolismo mineral, remodelado óseo, ritmos biológicos y glándula pineal | Nivel: 2.º–3.º Medicina<br>Penalización: +1 acierto | −1/3 fallo (cada 3 mal restan 1 bien) | 0 en blanco</p>
+  <div id="quiz"></div>
+  <button class="btn-finish" onclick="finishQuiz()">Finalizar y Calcular Nota</button>
+  <div id="results"></div>
+</div>
+<script>
+const questions = [
+  {
+    "q": "¿Cuáles son las funciones intracelulares y extracelulares principales del calcio (Ca2+) destacadas en el Tema 10?",
+    "options": [
+      "Segundo mensajero intracelular; extracelularmente en coagulación sanguínea, contracción muscular y transmisión nerviosa",
+      "Exclusivamente formación de ATP mitocondrial",
+      "Síntesis de hemoglobina y transporte de oxígeno",
+      "Únicamente amortiguador ácido-base urinario"
+    ],
+    "answer": 0,
+    "explanation": "El calcio actúa como segundo mensajero intracelular en múltiples procesos de señalización y extracelularmente participa en la coagulación sanguínea, la contracción muscular y la transmisión nerviosa."
+  },
+  {
+    "q": "¿Qué tres funciones fundamentales desempeña el fósforo (P) en el organismo según los apuntes?",
+    "options": [
+      "Coagulación, contracción muscular y neurotransmisión",
+      "Formación de ATP, amortiguador biológico y modificación postraduccional de proteínas",
+      "Transporte de lípidos en sangre, síntesis de colesterol y cetogénesis",
+      "Síntesis de tiroglobulina, melatonina y adrenalina"
+    ],
+    "answer": 1,
+    "explanation": "La homeostasis del fósforo es imprescindible porque participa en la formación del ATP, actúa como amortiguador biológico y contribuye a la modificación postraduccional de proteínas."
+  },
+  {
+    "q": "¿Qué órganos y glándulas participan en el equilibrio complejo que mantiene normales los niveles de calcio y fósforo?",
+    "options": [
+      "Hígado, bazo y páncreas",
+      "Función paratiroidea, renal y gastrointestinal, además del tejido óseo como reservorio",
+      "Glándula pineal, timo y médula suprarrenal",
+      "Pulmones, corazón y piel exclusivamente"
+    ],
+    "answer": 1,
+    "explanation": "El control de los niveles normales de calcio y fósforo depende del equilibrio entre la función paratiroidea, renal y gastrointestinal, además del tejido óseo."
+  },
+  {
+    "q": "¿Qué es el calcitriol (1,25-dihidroxicolecalciferol) y en qué dos órganos sufre hidroxilaciones sucesivas para activarse?",
+    "options": [
+      "Una hormona peptídica activada en páncreas y bazo",
+      "Una hormona esteroidea derivada de la vitamina D, activada mediante hidroxilaciones en el hígado y los riñones",
+      "Un aminoácido esencial activado en el estómago y el intestino",
+      "Una glucoproteína activada en la tiroides y las paratiroides"
+    ],
+    "answer": 1,
+    "explanation": "El 1,25-dihidroxicolecalciferol (calcitriol) es una hormona esteroidea derivada de la vitamina D que se forma mediante hidroxilaciones sucesivas en el hígado y los riñones."
+  },
+  {
+    "q": "¿Cuál es la función principal del calcitriol en el metabolismo mineral?",
+    "options": [
+      "Inhibir la absorción intestinal de calcio",
+      "Aumentar la absorción intestinal de calcio y, en menor medida, la de fósforo, favoreciendo la mineralización ósea",
+      "Estimular la excreción renal de calcio",
+      "Bloquear la síntesis de PTH en el hígado"
+    ],
+    "answer": 1,
+    "explanation": "Su principal función es aumentar la absorción intestinal de calcio y, en menor medida, la de fósforo, favoreciendo la mineralización ósea."
+  },
+  {
+    "q": "¿Cómo se regula directamente la secreción de hormona paratiroidea (PTH) en las células paratiroideas?",
+    "options": [
+      "Por la TSH secretada por la adenohipófisis",
+      "Por la concentración de calcio extracelular mediante receptores sensibles al calcio (CaSR)",
+      "Por la melatonina secretada durante la noche",
+      "Por la concentración de glucosa en sangre"
+    ],
+    "answer": 1,
+    "explanation": "La secreción de PTH está regulada por la concentración de calcio extracelular a través de receptores sensibles al calcio (CaSR) situados en las células paratiroideas."
+  },
+  {
+    "q": "¿Cuáles son las acciones principales de la PTH sobre el hueso y el riñón respecto al calcio y el fósforo?",
+    "options": [
+      "Deposita calcio en el hueso y retiene fósforo en el riñón",
+      "Moviliza calcio desde el hueso y aumenta la excreción renal de fósforo",
+      "Inhibe la resorción ósea y aumenta la excreción renal de calcio",
+      "No tiene efecto sobre el fósforo"
+    ],
+    "answer": 1,
+    "explanation": "La acción principal de la PTH consiste en movilizar calcio desde el hueso y aumentar la excreción renal de fósforo."
+  },
+  {
+    "q": "¿Qué células producen la calcitonina y cuál es su efecto sobre la calcemia y la resorción ósea?",
+    "options": [
+      "Células foliculares tiroideas; hipercalcemiante",
+      "Células parafoliculares (células C) de la tiroides; hipocalcemiante, inhibiendo la resorción ósea",
+      "Osteocitos; estimula la resorción ósea",
+      "Células principales paratiroideas; hipercalcemiante"
+    ],
+    "answer": 1,
+    "explanation": "La calcitonina es producida por las células C de la tiroides, actúa como hormona hipocalcemiante inhibiendo la resorción ósea y contrarresta aumentos agudos de calcio."
+  },
+  {
+    "q": "¿Qué es la hormona relacionada con la paratiroidea (PTHrP) y en qué procesos participa según el Tema 10?",
+    "options": [
+      "Una enzima hepática que degrada la vitamina D",
+      "Una hormona con similitudes estructurales y funcionales con la PTH que participa en el desarrollo y regulación local del metabolismo mineral",
+      "Una hormona pineal que inhibe el sueño",
+      "Un antagonista exclusivo de la calcitonina"
+    ],
+    "answer": 1,
+    "explanation": "La PTHrP comparte similitudes estructurales y funcionales con la PTH y participa en procesos de desarrollo y regulación local del metabolismo mineral en diversos tejidos."
+  },
+  {
+    "q": "¿Qué tipo celular óseo produce el factor de crecimiento fibroblástico 23 (FGF-23)?",
+    "options": [
+      "Los osteoclastos",
+      "Los osteocitos",
+      "Los condrocitos articulares",
+      "Las células C tiroideas"
+    ],
+    "answer": 1,
+    "explanation": "El FGF-23 es una hormona producida por los osteocitos."
+  },
+  {
+    "q": "¿Cuáles son las dos acciones renales principales del FGF-23 en la homeostasis fosfocálcica?",
+    "options": [
+      "Aumenta la reabsorción de fósforo y estimula la síntesis de calcitriol",
+      "Disminuye la reabsorción renal de fósforo y reduce la síntesis de calcitriol",
+      "Inhibe la secreción de calcitonina y retiene sodio",
+      "Estimula la excreción de calcio y bloquea la PTH"
+    ],
+    "answer": 1,
+    "explanation": "El FGF-23 disminuye la reabsorción renal de fósforo y reduce la síntesis de calcitriol, actuando como regulador clave de la homeostasis fosfocálcica."
+  },
+  {
+    "q": "¿Qué tipo de hormona es la calcitonina desde el punto de vista funcional frente a la PTH?",
+    "options": [
+      "Sinérgica (ambas suben el calcio)",
+      "Antagonista funcional (la calcitonina es hipocalcemiante y de papel secundario, contrarrestando aumentos agudos)",
+      "Idéntica en su receptor y mecanismo",
+      "Ambas inhiben la absorción intestinal de calcio"
+    ],
+    "answer": 1,
+    "explanation": "La calcitonina es una hormona hipocalcemiante que inhibe la resorción ósea; aunque su papel es secundario, contrarresta aumentos agudos de calcio."
+  },
+  {
+    "q": "¿Qué efecto tendría un aumento sostenido de FGF-23 sobre los niveles de fósforo en sangre y de calcitriol?",
+    "options": [
+      "Aumentaría ambos",
+      "Disminuiría el fósforo sérico (por mayor excreción renal) y reduciría el calcitriol",
+      "Aumentaría el fósforo sérico sin afectar al calcitriol",
+      "No tendría efecto sobre el riñón"
+    ],
+    "answer": 1,
+    "explanation": "Al disminuir la reabsorción renal de fósforo y reducir la síntesis de calcitriol, el FGF-23 promueve la eliminación renal de fosfato y frena la activación de la vitamina D."
+  },
+  {
+    "q": "¿Cuál es la ubicación anatómica exacta de la glándula pineal en el encéfalo?",
+    "options": [
+      "En el suelo del cuarto ventrículo, junto al bulbo raquídeo",
+      "En el techo del tercer ventrículo del cerebro, en la línea media, formando parte del epitálamo entre los dos colículos superiores",
+      "En la silla turca del hueso esfenoides",
+      "En la cara anterior del cuello, sobre el segundo anillo traqueal"
+    ],
+    "answer": 1,
+    "explanation": "La glándula pineal está situada en el techo del tercer ventrículo, en la línea media, forma parte del epitálamo y se localiza entre los dos colículos superiores."
+  },
+  {
+    "q": "¿Cuál es la masa aproximada de la glándula pineal humana y qué meninge forma su cápsula?",
+    "options": [
+      "10 a 20 g; duramadre",
+      "0,1 a 0,2 g; piamadre",
+      "5 a 10 g; aracnoides",
+      "1 a 2 g; cápsula fibrosa hepática"
+    ],
+    "answer": 1,
+    "explanation": "La glándula pineal posee una masa de 0,1 a 0,2 g y está cubierta por una cápsula formada por la piamadre."
+  },
+  {
+    "q": "¿Qué dos tipos celulares principales componen la glándula pineal según el Tema 11?",
+    "options": [
+      "Células foliculares y células parafoliculares",
+      "Neuroglía y células secretoras denominadas pinealocitos",
+      "Células principales y células oxífilas",
+      "Células alfa y células beta"
+    ],
+    "answer": 1,
+    "explanation": "La glándula pineal contiene neuroglía y células secretoras denominadas pinealocitos."
+  },
+  {
+    "q": "¿Qué hormona secreta la glándula pineal y de qué neurotransmisor aminoacídico deriva?",
+    "options": [
+      "Serotonina, derivada de la melatonina",
+      "Melatonina, hormona aminoacídica derivada de la serotonina",
+      "Adrenalina, derivada de la tirosina",
+      "Cortisol, derivado del colesterol"
+    ],
+    "answer": 1,
+    "explanation": "La glándula pineal secreta melatonina, una hormona aminoacídica derivada de la serotonina."
+  },
+  {
+    "q": "¿Qué estructura hipotalámica controla el reloj biológico del cuerpo regulado por la melatonina?",
+    "options": [
+      "El núcleo paraventricular",
+      "El núcleo supraquiasmático del hipotálamo",
+      "El cuerpo mamilar",
+      "El área preóptica medial"
+    ],
+    "answer": 1,
+    "explanation": "La melatonina contribuye a regular el reloj biológico del cuerpo, controlado por el núcleo supraquiasmático del hipotálamo."
+  },
+  {
+    "q": "¿Cuál es la vía neural exacta por la cual la luz percibida en la retina regula la secreción de melatonina en los pinealocitos?",
+    "options": [
+      "Retina → núcleo supraquiasmático → neuronas simpáticas posganglionares del ganglio cervical superior → pinealocitos",
+      "Retina → nervio vago → médula suprarrenal → pinealocitos",
+      "Retina → hipófisis anterior → TSH → pinealocitos",
+      "Retina → ganglio estrellado → células C → pinealocitos"
+    ],
+    "answer": 0,
+    "explanation": "La luz percibida por la retina estimula el núcleo supraquiasmático, que activa neuronas simpáticas posganglionares del ganglio cervical superior, las cuales regulan a los pinealocitos."
+  },
+  {
+    "q": "¿Cómo varían los niveles plasmáticos de melatonina entre el día y la noche (durante el sueño)?",
+    "options": [
+      "Son 10 veces mayores durante el día y bajan por la noche",
+      "Disminuyen durante el día y aumentan hasta 10 veces durante el sueño (oscuridad), declinando antes de despertar",
+      "Se mantienen completamente constantes las 24 horas",
+      "Solo se secretan al mediodía"
+    ],
+    "answer": 1,
+    "explanation": "La secreción de melatonina es mayor durante la oscuridad y menor con luz diurna; durante el sueño sus niveles plasmáticos aumentan hasta 10 veces y declinan antes de despertar."
+  },
+  {
+    "q": "¿Qué beneficio clínico tiene la administración oral de pequeñas dosis de melatonina en trabajadores con turnos rotativos?",
+    "options": [
+      "Aumenta la presión arterial diastólica",
+      "Puede inducir el sueño y reajustar los ritmos circadianos",
+      "Sustituye completamente a la insulina",
+      "Aumenta la masa muscular"
+    ],
+    "answer": 1,
+    "explanation": "La administración oral de pequeñas dosis de melatonina puede inducir el sueño y reajustar los ritmos circadianos, beneficiando a trabajadores con turnos rotativos."
+  },
+  {
+    "q": "Además de regular el sueño y los ritmos circadianos, ¿qué propiedad bioquímica protectora posee la melatonina?",
+    "options": [
+      "Es un potente prooxidante celular",
+      "Actúa como un antioxidante potente frente a los radicales libres del oxígeno",
+      "Activa la lipólisis en los adipocitos",
+      "Inhibe la glucólisis cerebral"
+    ],
+    "answer": 1,
+    "explanation": "La melatonina también actúa como un antioxidante potente, ofreciendo cierta protección frente a los radicales libres del oxígeno."
+  },
+  {
+    "q": "¿Cómo evolucionan los niveles fisiológicos de melatonina a lo largo de la vida humana?",
+    "options": [
+      "Son más bajos en niños y aumentan progresivamente en la ancianidad",
+      "Son más altos en los niños y disminuyen con la edad",
+      "Aparecen únicamente tras la pubertad",
+      "Desaparecen por completo a los 30 años"
+    ],
+    "answer": 1,
+    "explanation": "Los niveles de melatonina son más altos en los niños y disminuyen con la edad."
+  },
+  {
+    "q": "¿Qué efecto reproductivo se ha observado de la melatonina en animales estacionales y qué precaución se señala en humanos?",
+    "options": [
+      "Estimula la fertilidad en animales; en humanos no tiene ningún efecto potencial",
+      "Inhibe la función reproductiva y provoca atrofia gonadal en varias especies animales; por ello debe estudiarse su efecto sobre la fertilidad humana antes de usarla para reajustar ritmos circadianos",
+      "Induce el parto prematuro en humanos",
+      "Aumenta directamente la testosterona en niños"
+    ],
+    "answer": 1,
+    "explanation": "En animales estacionales inhibe la función reproductiva y provoca atrofia gonadal en varias especies, por lo que debe estudiarse cuidadosamente su efecto sobre la fertilidad humana."
+  },
+  {
+    "q": "¿Cuál de las siguientes aplicaciones clínicas de la melatonina se enumera expresamente en el Tema 11?",
+    "options": [
+      "Tratamiento de trastornos del sueño, depresión estacional, insomnio en ancianos y trastornos del ritmo circadiano",
+      "Tratamiento de la hipertensión arterial y la diabetes tipo 1",
+      "Tratamiento de la osteoporosis grave",
+      "Tratamiento del hipertiroidismo"
+    ],
+    "answer": 0,
+    "explanation": "La aplicabilidad clínica de la melatonina consiste en el tratamiento de trastornos del sueño, depresión estacional, insomnio en ancianos y trastornos del ritmo circadiano."
+  },
+  {
+    "q": "¿Qué factor ambiental físico se menciona en los apuntes como capaz de afectar la secreción de melatonina?",
+    "options": [
+      "La presión barométrica",
+      "Los campos electromagnéticos",
+      "La humedad relativa del aire",
+      "El ruido de baja frecuencia"
+    ],
+    "answer": 1,
+    "explanation": "Los apuntes indican expresamente que la secreción de melatonina disminuye con la edad y puede verse afectada por campos electromagnéticos."
+  },
+  {
+    "q": "¿Cómo contribuye la melatonina materna al establecimiento de los ritmos biológicos del feto y del recién nacido?",
+    "options": [
+      "No atraviesa la placenta ni pasa a la leche materna",
+      "Atraviesa la placenta y se transfiere a través de la leche materna",
+      "Solo se transmite por contacto cutáneo",
+      "Es sintetizada por el timo fetal a partir de calcio"
+    ],
+    "answer": 1,
+    "explanation": "La melatonina materna atraviesa la placenta y se transfiere a través de la leche materna, contribuyendo a establecer los ritmos circadianos."
+  },
+  {
+    "q": "¿Qué receptor celular de las paratiroides detecta las variaciones de calcio extracelular para regular la PTH?",
+    "options": [
+      "KISS1R",
+      "CaSR (receptor sensible al calcio)",
+      "OATP",
+      "TRHR"
+    ],
+    "answer": 1,
+    "explanation": "Las células paratiroideas poseen receptores sensibles al calcio (CaSR) que detectan la concentración de calcio extracelular y regulan la secreción de PTH."
+  },
+  {
+    "q": "¿Qué papel tiene el tejido óseo en la homeostasis de calcio y fósforo según el Tema 10?",
+    "options": [
+      "Es un tejido inerte sin participación hormonal",
+      "Actúa como reservorio y regulador de ambos minerales",
+      "Solo almacena fósforo y excreta calcio",
+      "Solo responde a la insulina"
+    ],
+    "answer": 1,
+    "explanation": "El tejido óseo actúa como reservorio y regulador tanto del calcio como del fósforo."
+  },
+  {
+    "q": "¿Cuál es el efecto neto de la calcitonina ante un aumento agudo de calcio en sangre?",
+    "options": [
+      "Estimula la resorción ósea para elevar aún más el calcio",
+      "Inhibe la resorción ósea ayudando a contrarrestar el aumento agudo de calcio",
+      "Aumenta la síntesis de calcitriol",
+      "Estimula la secreción de PTH"
+    ],
+    "answer": 1,
+    "explanation": "La calcitonina actúa como hormona hipocalcemiante inhibiendo la resorción ósea para contrarrestar los aumentos agudos de calcio."
+  },
+  {
+    "q": "Respecto a la vitamina D activa (calcitriol), ¿qué órgano realiza la activación final junto con el hígado?",
+    "options": [
+      "El bazo",
+      "El riñón (los riñones)",
+      "La glándula pineal",
+      "El páncreas"
+    ],
+    "answer": 1,
+    "explanation": "El calcitriol se forma mediante hidroxilaciones sucesivas de la vitamina D en el hígado y los riñones."
+  },
+  {
+    "q": "¿Qué hormona del eje mineral reduce simultáneamente la reabsorción renal de fósforo y la síntesis de calcitriol?",
+    "options": [
+      "PTH",
+      "FGF-23",
+      "Calcitonina",
+      "Insulina"
+    ],
+    "answer": 1,
+    "explanation": "El FGF-23 (producido por los osteocitos) disminuye la reabsorción renal de fósforo y reduce la síntesis de calcitriol."
+  },
+  {
+    "q": "¿Con qué forma geométrica clásica se compara la glándula pineal?",
+    "options": [
+      "Forma de mariposa",
+      "Forma de piña",
+      "Forma de semiluna",
+      "Forma de guisante"
+    ],
+    "answer": 1,
+    "explanation": "La glándula pineal tiene forma de piña (de ahí su nombre), con una masa de 0,1 a 0,2 g."
+  },
+  {
+    "q": "¿De qué división del diencéfalo forma parte la glándula pineal?",
+    "options": [
+      "Del hipotálamo anterior",
+      "Del epitálamo",
+      "Del subtálamo",
+      "Del tálamo ventral"
+    ],
+    "answer": 1,
+    "explanation": "La glándula pineal forma parte del epitálamo y se localiza entre los dos colículos superiores."
+  },
+  {
+    "q": "¿Qué ganglio del sistema nervioso simpático envía las fibras posganglionares que inervan a los pinealocitos?",
+    "options": [
+      "Ganglio celíaco",
+      "Ganglio cervical superior",
+      "Ganglio mesentérico inferior",
+      "Ganglio ótico"
+    ],
+    "answer": 1,
+    "explanation": "El núcleo supraquiasmático activa neuronas simpáticas posganglionares del ganglio cervical superior, que estimulan a los pinealocitos."
+  },
+  {
+    "q": "¿Qué factor lumínico inhibe la secreción de melatonina en la glándula pineal?",
+    "options": [
+      "La oscuridad nocturna",
+      "La luz percibida por la retina durante el día",
+      "La temperatura corporal baja",
+      "La ausencia de sonido"
+    ],
+    "answer": 1,
+    "explanation": "La luz percibida por la retina reduce la secreción de melatonina durante el día; en la oscuridad la secreción aumenta hasta 10 veces."
+  },
+  {
+    "q": "¿En qué trastorno afectivo vinculado al cambio de estaciones se utiliza clínicamente la melatonina?",
+    "options": [
+      "Trastorno bipolar tipo I",
+      "Depresión estacional",
+      "Esquizofrenia paranoide",
+      "Fobia social"
+    ],
+    "answer": 1,
+    "explanation": "Entre sus aplicaciones clínicas se encuentra el tratamiento de trastornos del sueño, depresión estacional, insomnio en ancianos y trastornos del ritmo circadiano."
+  },
+  {
+    "q": "¿Qué relación existe entre la secreción de melatonina y el inicio de la pubertad según los apuntes del Tema 11?",
+    "options": [
+      "No existe evidencia concluyente de que cambios en su secreción se correlacionen con el inicio de la pubertad o maduración sexual (aunque otras fuentes mencionan influencia en hormonas hipofisarias)",
+      "Es el único factor que desencadena la menarquia",
+      "Su ausencia total impide el crecimiento óseo",
+      "Aumenta 100 veces el día previo a la pubertad"
+    ],
+    "answer": 0,
+    "explanation": "Los apuntes señalan que no existe evidencia de que cambios en su secreción se correlacionen con el inicio de la pubertad, aunque también citan que otras fuentes proponen influencia sobre hormonas hipofisarias."
+  },
+  {
+    "q": "¿Qué proceso fisiológico se ve favorecido por la acción del calcitriol al incrementar la absorción intestinal de calcio y fósforo?",
+    "options": [
+      "La mineralización ósea",
+      "La lipólisis hepática",
+      "La cetogénesis",
+      "La desaminación de aminoácidos"
+    ],
+    "answer": 0,
+    "explanation": "El calcitriol aumenta la absorción intestinal de calcio y fósforo favoreciendo la mineralización ósea."
+  },
+  {
+    "q": "¿Qué hormona comparte similitudes estructurales y funcionales con la PTH?",
+    "options": [
+      "PTHrP (hormona relacionada con la paratiroidea)",
+      "FGF-23",
+      "Melatonina",
+      "Relaxina"
+    ],
+    "answer": 0,
+    "explanation": "La PTHrP comparte similitudes estructurales y funcionales con la PTH."
+  },
+  {
+    "q": "¿Qué tres procesos extracelulares críticos requieren concentraciones normales de calcio (Ca2+)?",
+    "options": [
+      "Coagulación sanguínea, contracción muscular y transmisión nerviosa",
+      "Glucólisis, ciclo de Krebs y cadena respiratoria",
+      "Filtración glomerular, espiración pasiva y digestión lipídica",
+      "Hematopoyesis, eritropoyesis y fagocitosis"
+    ],
+    "answer": 0,
+    "explanation": "Extracelularmente el calcio es esencial para la coagulación sanguínea, la contracción muscular y la transmisión nerviosa."
+  },
+  {
+    "q": "¿Qué función bioquímica intracelular clave cumple el calcio (Ca2+)?",
+    "options": [
+      "Segundo mensajero intracelular en múltiples procesos de señalización",
+      "Enzima principal de la β-oxidación",
+      "Transportador de oxígeno en el citoplasma",
+      "Precursor directo de los esteroides suprarrenales"
+    ],
+    "answer": 0,
+    "explanation": "El calcio es esencial por su papel como segundo mensajero intracelular en múltiples procesos de señalización."
+  },
+  {
+    "q": "¿Qué función desempeña el fósforo (P) en la regulación del pH del organismo?",
+    "options": [
+      "Actúa como amortiguador biológico",
+      "Solo alcaliniza la sangre permanentemente",
+      "No participa en el equilibrio ácido-base",
+      "Inhibe el bicarbonato renal"
+    ],
+    "answer": 0,
+    "explanation": "El fósforo participa en la formación de ATP, actúa como amortiguador biológico y contribuye a la modificación postraduccional de proteínas."
+  },
+  {
+    "q": "¿Cuál es la principal diferencia entre el papel del calcio y el del fósforo en el equilibrio mineral regulado por la PTH?",
+    "options": [
+      "La PTH moviliza calcio desde el hueso y aumenta la excreción renal de fósforo",
+      "La PTH retiene fósforo y excreta calcio",
+      "La PTH solo actúa en el intestino sin tocar el hueso",
+      "La PTH es producida por los osteocitos"
+    ],
+    "answer": 0,
+    "explanation": "La PTH moviliza calcio desde el hueso y aumenta la excreción renal de fósforo."
+  },
+  {
+    "q": "¿Qué hormona esteroidea del Tema 10 deriva de la vitamina D?",
+    "options": [
+      "1,25-dihidroxicolecalciferol (calcitriol)",
+      "Calcitonina",
+      "PTH",
+      "FGF-23"
+    ],
+    "answer": 0,
+    "explanation": "El 1,25-dihidroxicolecalciferol (calcitriol) es una hormona esteroidea derivada de la vitamina D."
+  },
+  {
+    "q": "¿Dónde se ubican los dos colículos superiores en relación con la glándula pineal?",
+    "options": [
+      "La glándula pineal se localiza entre los dos colículos superiores",
+      "Están en el lóbulo frontal, lejos de la pineal",
+      "Rodean la ampolla de Vater",
+      "Se encuentran en el cuello, junto a la tiroides"
+    ],
+    "answer": 0,
+    "explanation": "La glándula pineal forma parte del epitálamo y se localiza entre los dos colículos superiores."
+  },
+  {
+    "q": "¿Qué ocurre con los niveles de melatonina plasmática justo antes de despertar por la mañana?",
+    "options": [
+      "Aumentan 20 veces",
+      "Declinan nuevamente",
+      "Se mantienen en su pico máximo todo el día",
+      "Se convierten en serotonina en el plasma"
+    ],
+    "answer": 1,
+    "explanation": "Durante el sueño, los niveles plasmáticos de melatonina aumentan hasta 10 veces y declinan nuevamente antes de despertar."
+  },
+  {
+    "q": "¿Qué población de edad avanzada suele beneficiarse clínicamente de la administración de melatonina según el Tema 11?",
+    "options": [
+      "Ancianos con insomnio",
+      "Ancianos con hipercalcemia aguda",
+      "Recién nacidos con ictericia",
+      "Adolescentes con pubertad precoz"
+    ],
+    "answer": 0,
+    "explanation": "La aplicabilidad clínica de la melatonina incluye el insomnio en ancianos, trastornos del sueño, depresión estacional y trastornos del ritmo circadiano."
+  },
+  {
+    "q": "¿Cuál es la principal diferencia entre la función reguladora de la melatonina en animales estacionales frente a los humanos?",
+    "options": [
+      "En animales estacionales inhibe la función reproductiva; en humanos su influencia reproductiva aún no está clara",
+      "En humanos produce hibernación estacional",
+      "En animales estacionales es hipercalcemiante",
+      "En humanos no regula el sueño"
+    ],
+    "answer": 0,
+    "explanation": "En animales estacionales inhibe la función reproductiva, mientras que su influencia sobre la reproducción humana aún no está clara."
+  },
+  {
+    "q": "¿Qué dos mecanismos de regulación actúan en conjunto para evitar tanto la hipercalcemia aguda como la hipocalcemia crónica?",
+    "options": [
+      "Calcitonina (contrarresta aumentos agudos) y PTH + calcitriol (movilizan y absorben calcio ante descensos)",
+      "Insulina y glucagón exclusivamente",
+      "Melatonina y adrenalina",
+      "Leptina y kisspeptina"
+    ],
+    "answer": 0,
+    "explanation": "La calcitonina contrarresta los aumentos agudos de calcio inhibiendo la resorción ósea, mientras que la PTH (regulada por CaSR) y el calcitriol elevan y mantienen el calcio en rango normal."
+  }
+];
+const letters = ['A', 'B', 'C', 'D'];
+let userAnswers = new Array(questions.length).fill(null);
+
+function renderQuiz() {
+  const container = document.getElementById('quiz');
+  questions.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    let optsHtml = '';
+    item.options.forEach((opt, oIdx) => {
+      optsHtml += `<label id="lbl-${idx}-${oIdx}" onclick="selectOption(${idx}, ${oIdx})"><strong>${letters[oIdx]})</strong> ${opt}</label>`;
+    });
+    card.innerHTML = `<div class="question-title">${idx + 1}. ${item.q}</div><div class="options">${optsHtml}</div><div class="explanation" id="exp-${idx}"></div>`;
+    container.appendChild(card);
+  });
+}
+
+function selectOption(qIdx, oIdx) {
+  if (userAnswers[qIdx] !== null) return;
+  userAnswers[qIdx] = oIdx;
+  const correctIdx = questions[qIdx].answer;
+  const expEl = document.getElementById(`exp-${qIdx}`);
+  if (oIdx === correctIdx) {
+    document.getElementById(`lbl-${qIdx}-${oIdx}`).classList.add('correct');
+    expEl.innerHTML = `<strong style="color:#2e7d32;">¡Correcto!</strong> ${questions[qIdx].explanation}`;
+  } else {
+    document.getElementById(`lbl-${qIdx}-${oIdx}`).classList.add('wrong');
+    document.getElementById(`lbl-${qIdx}-${correctIdx}`).classList.add('actual-correct');
+    expEl.innerHTML = `<strong style="color:#e65100;">Incorrecto.</strong> La respuesta correcta es <strong style="color:#1565c0;">${letters[correctIdx]}) ${questions[qIdx].options[correctIdx]}</strong>.<br>${questions[qIdx].explanation}`;
+  }
+  expEl.classList.add('show');
+}
+
+function finishQuiz() {
+  let aciertos = 0, fallos = 0, blanco = 0;
+  for (let i = 0; i < questions.length; i++) {
+    if (userAnswers[i] === null) blanco++;
+    else if (userAnswers[i] === questions[i].answer) aciertos++;
+    else fallos++;
+  }
+  const total = questions.length;
+  const penalizacion = fallos / 3;
+  const rawPuntos = aciertos - penalizacion;
+  const puntos = Math.max(0, rawPuntos);
+  const nota10 = (puntos / total) * 10;
+  let tramo = '', color = '';
+  if (nota10 < 5) { tramo = 'Suspenso (repasar apuntes)'; color = '#c62828'; }
+  else if (nota10 < 6) { tramo = 'Aprobado / Suficiente'; color = '#ef6c00'; }
+  else if (nota10 < 7) { tramo = 'Bien'; color = '#f9a825'; }
+  else if (nota10 < 9) { tramo = 'Notable'; color = '#2e7d32'; }
+  else { tramo = 'Sobresaliente'; color = '#1565c0'; }
+
+  const res = document.getElementById('results');
+  res.style.display = 'block';
+  res.innerHTML = `
+    <h2>Resultados Finales</h2>
+    <div class="stat"><strong>Total de preguntas:</strong> ${total}</div>
+    <div class="stat" style="color:#2e7d32;"><strong>Aciertos:</strong> ${aciertos}</div>
+    <div class="stat" style="color:#e65100;"><strong>Fallos:</strong> ${fallos}</div>
+    <div class="stat"><strong>En blanco:</strong> ${blanco}</div>
+    <div class="stat"><strong>Penalización aplicada:</strong> -${penalizacion.toFixed(2)} puntos (${fallos} / 3 = ${penalizacion.toFixed(2)} puntos restados)</div>
+    <div class="stat"><strong>Puntuación total:</strong> ${aciertos} - ${penalizacion.toFixed(2)} = ${puntos.toFixed(2)} / ${total}</div>
+    <div class="stat"><strong>Nota equivalente sobre 10:</strong> ${nota10.toFixed(2)} / 10</div>
+    <div class="badge" style="background:${color};">${tramo}</div>
+  `;
+  res.scrollIntoView({ behavior: 'smooth' });
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
