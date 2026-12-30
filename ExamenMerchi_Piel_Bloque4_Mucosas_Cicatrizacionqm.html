@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen Merchi · Piel Bloque 4 (Mucosas, Cicatrización y Cambios Evolutivos)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --primary: #1a365d;
+    --accent: #2b6cb0;
+    --text: #1a202c;
+    --muted: #4a5568;
+    --border: #cbd5e0;
+    --ok: #22543d;
+    --ok-bg: #c6f6d5;
+    --err: #742a2a;
+    --err-bg: #fed7d7;
+    --warn: #744210;
+    --warn-bg: #fefcbf;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 0;
+    line-height: 1.5;
+  }
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 1.25rem 1rem;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  header h1 { margin: 0; font-size: 1.25rem; }
+  header p { margin: 0.35rem 0 0; font-size: 0.9rem; opacity: 0.9; }
+  .container {
+    max-width: 900px;
+    margin: 1.5rem auto;
+    padding: 0 1rem 4rem;
+  }
+  .info-box {
+    background: #ebf8ff;
+    border-left: 4px solid var(--accent);
+    padding: 0.9rem 1rem;
+    border-radius: 6px;
+    margin-bottom: 1.25rem;
+    font-size: 0.92rem;
+  }
+  .progress-bar {
+    font-size: 0.85rem;
+    margin-top: 0.4rem;
+    color: #e2e8f0;
+  }
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.2rem;
+    margin-bottom: 1.1rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .q-meta {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+  }
+  .q-title {
+    font-weight: 600;
+    margin-bottom: 0.85rem;
+    font-size: 1rem;
+  }
+  .option-label {
+    display: block;
+    padding: 0.65rem 0.8rem;
+    margin-bottom: 0.45rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    font-size: 0.95rem;
+  }
+  .option-label:hover { background: #f7fafc; border-color: var(--accent); }
+  .option-label input { margin-right: 0.55rem; }
+  .option-label.selected {
+    background: #ebf8ff;
+    border-color: var(--accent);
+  }
+  .btn-clear {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 0.8rem;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 0.2rem 0;
+    margin-top: 0.2rem;
+  }
+  .submit-wrap {
+    text-align: center;
+    margin: 2rem 0;
+  }
+  .btn-submit {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 0.9rem 2rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .btn-submit:hover { background: #2c5282; }
+  .btn-reset {
+    background: #e2e8f0;
+    color: var(--text);
+    border: none;
+    padding: 0.65rem 1.2rem;
+    font-size: 0.95rem;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-left: 0.5rem;
+  }
+  #results {
+    display: none;
+    background: var(--card);
+    border: 2px solid var(--primary);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.75rem;
+    margin: 1rem 0 1.5rem;
+  }
+  .score-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.85rem;
+    text-align: center;
+  }
+  .score-card .val { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+  .score-card .lbl { font-size: 0.8rem; color: var(--muted); }
+  .review-item {
+    border-radius: 6px;
+    padding: 1rem;
+    margin-bottom: 0.9rem;
+    font-size: 0.93rem;
+  }
+  .review-err { background: var(--err-bg); border-left: 4px solid var(--err); }
+  .review-blank { background: var(--warn-bg); border-left: 4px solid var(--warn); }
+  .disabled-exam .option-label { pointer-events: none; opacity: 0.85; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Examen Merchi · Piel Bloque 4: Mucosas, Cicatrización y Cambios Evolutivos</h1>
+  <p>60 preguntas · Modalidad examen real · 3 fallos restan 1 acierto</p>
+  <div class="progress-bar" id="progressText">Respondidas: 0 / 60</div>
+</header>
+
+<div class="container">
+  <div class="info-box">
+    <strong>Instrucciones:</strong> Selecciona una única opción por pregunta (puedes cambiarla o dejarla en blanco). No se muestran resultados hasta que pulses <em>«Entregar examen y corregir»</em>. Fórmula de nota: <strong>(Aciertos − Fallos/3) / 60 × 10</strong> (mínimo 0,00).
+  </div>
+
+  <div id="results"></div>
+  <form id="quizForm"></form>
+
+  <div class="submit-wrap" id="submitWrap">
+    <button type="button" class="btn-submit" onclick="submitExam()">Entregar examen y corregir</button>
+    <button type="button" class="btn-reset" onclick="resetExam()">Reiniciar respuestas</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [{"tema": "1. Mucosas: estructura y diferencias con la piel", "enunciado": "En la estructura general de una mucosa, ¿qué capa es el equivalente funcional a la dermis de la piel y qué elementos contiene?", "opciones": ["La lámina propia (tejido conjuntivo laxo con vasos, nervios y tejido linfoide MALT).", "La muscularis mucosae (fina capa de músculo liso que siempre se une al periostio).", "La submucosa (tejido conjuntivo denso que carece de vasos y plexos nerviosos).", "El epitelio superficial (siempre plano estratificado queratinizado)."], "correcta": 0, "explicacion": "La lámina propia es tejido conjuntivo laxo que sostiene al epitelio, contiene vasos, nervios y tejido linfoide (MALT), y es el equivalente funcional a la dermis de la piel."}, {"tema": "1. Mucosas: estructura y diferencias con la piel", "enunciado": "¿En qué regiones anatómicas está ausente la muscularis mucosae de la mucosa?", "opciones": ["En el estómago y en el intestino delgado.", "En algunas regiones como la mucosa oral o nasal, donde se une al periostio directamente.", "En la vesícula biliar y en el colon.", "En el esófago distal únicamente."], "correcta": 1, "explicacion": "La muscularis mucosae (fina capa de músculo liso que delimita la mucosa) está ausente en algunas regiones como la mucosa oral o nasal, donde se une directamente al periostio."}, {"tema": "1. Mucosas: estructura y diferencias con la piel", "enunciado": "¿Qué estructura nerviosa y qué elementos glandulares pueden alojarse en la capa submucosa (por debajo de la mucosa)?", "opciones": ["El plexo de Auerbach y glándulas sudoríparas ecrinas.", "Los corpúsculos de Pacini y folículos pilosos.", "Glándulas (como en el esófago o duodeno), grandes vasos y el plexo nervioso de Meissner en el tubo digestivo.", "Tejido adiposo marrón y glándulas sebáceas holocrinas."], "correcta": 2, "explicacion": "La submucosa es tejido conjuntivo denso situado bajo la mucosa; puede contener glándulas (esófago o duodeno), grandes vasos y el plexo nervioso de Meissner en el tubo digestivo."}, {"tema": "1. Mucosas: estructura y diferencias con la piel", "enunciado": "Según la tabla de diferencias entre piel y mucosas, ¿qué afirmación es estrictamente correcta?", "opciones": ["En las mucosas el epitelio está vascularizado y la lámina propia es avascular.", "El estrato córneo está siempre presente en las mucosas y ausente en la piel fina.", "Las mucosas poseen un manto ácido muy desarrollado que inhibe la microbiota.", "En las mucosas el epitelio es avascular, la lámina propia está vascularizada y el manto ácido está ausente o muy reducido."], "correcta": 3, "explicacion": "En la mucosa el epitelio es avascular, la lámina propia es vascularizada, el estrato córneo está ausente en la gran mayoría y el manto ácido está ausente o muy reducido."}, {"tema": "1. Mucosas: estructura y diferencias con la piel", "enunciado": "¿Qué tipo de epitelio caracteriza a la mucosa gástrica, intestinal y de la vesícula biliar?", "opciones": ["Epitelio cilíndrico simple (absorción y secreción, origen endodérmico).", "Epitelio plano estratificado no queratinizado.", "Epitelio pseudoestratificado cilíndrico ciliado.", "Epitelio plano estratificado paraqueratinizado."], "correcta": 0, "explicacion": "Las mucosas gástrica, intestinal y de la vesícula biliar tienen epitelio cilíndrico simple (una sola capa de células altas, endodermo) con función de absorción y secreción."}, {"tema": "1. Mucosas: estructura y diferencias con la piel", "enunciado": "Respecto a los cilios del epitelio respiratorio y las vellosidades intestinales, ¿qué precisión recogen los apuntes?", "opciones": ["Son anexos cutáneos modificados derivados del ectodermo.", "No son anexos, sino prolongaciones del epitelio.", "Son glándulas mucosas unicelulares situadas en la submucosa.", "Son repliegues exclusivos de la muscularis mucosae."], "correcta": 1, "explicacion": "Los apuntes aclaran explícitamente en la nota al pie que ni los cilios ni las vellosidades intestinales son anexos, sino prolongaciones del epitelio."}, {"tema": "1. Mucosas: estructura y diferencias con la piel", "enunciado": "¿Por qué las mucosas son más delgadas, delicadas, permeables y sensibles que la piel?", "opciones": ["Porque carecen de estrato basal germinativo.", "Porque no presentan terminaciones nerviosas sensitivas.", "Al no tener una capa córnea gruesa.", "Porque su lámina propia carece de colágeno y vasos sanguíneos."], "correcta": 2, "explicacion": "Al no tener una capa córnea gruesa, las mucosas presentan mayor permeabilidad y sensibilidad, y son más delgadas y delicadas que la piel."}, {"tema": "2. Mucosa bucal y uniones mucocutáneas", "enunciado": "¿Qué dos inmunoglobulinas/enzimas salivales se citan asociadas a la mucosa bucal?", "opciones": ["IgE y pepsina.", "IgG y tirosinasa.", "IgM y colagenasa.", "Lisozima e IgA."], "correcta": 3, "explicacion": "La mucosa bucal está asociada a glándulas salivales que secretan lisozima e IgA."}, {"tema": "2. Mucosa bucal y uniones mucocutáneas", "enunciado": "¿Qué localizaciones anatómicas pertenecen a la mucosa de revestimiento de la cavidad bucal?", "opciones": ["Mucosa labial y yugal, mucosa alveolar, piso de la boca, cara ventral de la lengua y paladar blando.", "Encía libre, encía adherida y paladar duro.", "Únicamente el dorso de la lengua y la V lingual.", "Paladar duro, rafe palatino y papilas filiformes."], "correcta": 0, "explicacion": "La mucosa de revestimiento (no queratinizada, elástica, con submucosa) tapiza la mucosa labial y yugal, alveolar, piso de la boca, cara ventral de la lengua y paladar blando."}, {"tema": "2. Mucosa bucal y uniones mucocutáneas", "enunciado": "¿Qué rasgo histológico define a la mucosa masticatoria (encía y paladar duro) respecto a la submucosa y al epitelio?", "opciones": ["Presenta submucosa abundante con glándulas salivales y epitelio no queratinizado.", "Carece de submucosa, se une al hueso subyacente y tiene epitelio queratinizado o paraqueratinizado.", "Tiene epitelio cilíndrico simple ciliado y lámina propia muy laxa.", "Solo posee botones gustativos en la encía adherida."], "correcta": 1, "explicacion": "La mucosa masticatoria (encía libre/adherida y paladar duro) es queratinizada o paraqueratinizada, con lámina gruesa, se une al hueso y carece de submucosa."}, {"tema": "2. Mucosa bucal y uniones mucocutáneas", "enunciado": "En la mucosa especializada del dorso de la lengua, ¿qué papilas tienen función mecánica, están queratinizadas y CARECEN de botones gustativos?", "opciones": ["Papilas fungiformes.", "Papilas caliciformes o circunvaladas.", "Papilas filiformes.", "Papilas foliadas."], "correcta": 2, "explicacion": "Las papilas filiformes son pequeñas proyecciones queratinizadas con función puramente mecánica (mover el alimento) y sin botones gustativos."}, {"tema": "2. Mucosa bucal y uniones mucocutáneas", "enunciado": "¿Cómo se denomina la queratinización anómala o adaptación protectora en mucosas habitualmente no queratinizadas (como la yugal o la vaginal) por un estímulo irritativo crónico?", "opciones": ["Paraqueratinización fisiológica.", "Ortoqueratinización normal.", "Elastosis solar.", "Leucoplasia o hiperqueratosis."], "correcta": 3, "explicacion": "La queratinización en mucosas como la yugal interna o vaginal suele ser una respuesta patológica o adaptación protectora anómala llamada leucoplasia o hiperqueratosis."}, {"tema": "2. Mucosa bucal y uniones mucocutáneas", "enunciado": "¿En qué porcentaje aproximado de la encía adherida se encuentra ortoqueratinización frente a paraqueratinización?", "opciones": ["Ortoqueratinización en ~15% y paraqueratinización en ~75%.", "Ortoqueratinización en ~75% y paraqueratinización en ~15%.", "Ortoqueratinización en ~50% y paraqueratinización en ~50%.", "Ortoqueratinización en ~95% y paraqueratinización en ~5%."], "correcta": 0, "explicacion": "Según los apuntes: la ortoqueratinización se encuentra en la mayor parte del paladar duro, rafe palatino y partes de la encía adherida (15%); la paraqueratinización es la más común y tapiza la mayor parte de la encía adherida (75%)."}, {"tema": "2. Mucosa bucal y uniones mucocutáneas", "enunciado": "¿Qué caracteriza microscópicamente a la paraqueratinización de la mucosa bucal?", "opciones": ["Corneocitos completamente anucleados idénticos a la epidermis de la piel.", "Células superficiales queratinizadas que conservan núcleos condensados y picnóticos (es exclusiva de las mucosas).", "Ausencia total de queratina en el citoplasma superficial.", "Sustitución de los queratinocitos por células caliciformes secretoras de moco."], "correcta": 1, "explicacion": "La paraqueratinización es exclusiva de las mucosas (no ocurre en piel sana); por su rapidez de recambio, las células superficiales queratinizadas conservan núcleos condensados y picnóticos."}, {"tema": "2. Mucosa bucal y uniones mucocutáneas", "enunciado": "¿Cuál es la diferencia conceptual entre unión mucocutánea y mucosa de transición?", "opciones": ["La unión mucocutánea es exclusivamente genital; la mucosa de transición es exclusivamente bucal.", "La unión mucocutánea posee capa córnea gruesa; la mucosa de transición posee folículos pilosos.", "La unión mucocutánea es el límite anatómico donde termina la piel y comienza la mucosa; la mucosa de transición es el término histológico del tejido fronterizo (estratificado, sin capa córnea, muy irrigado e inervado).", "No existe ninguna diferencia: ambos términos definen la mucosa vaginal interna."], "correcta": 2, "explicacion": "La unión mucocutánea es la línea/límite anatómico (prepucio, labios menores, bermellón, narinas, región anal); la mucosa de transición describe la naturaleza histológica del tejido fronterizo (estratificado, con papilas, sin capa córnea, muy irrigado y sensible)."}, {"tema": "3. Cicatrización fisiológica y patológica", "enunciado": "¿En qué consiste exactamente la cicatrización por tercera intención (cierre primario diferido)?", "opciones": ["Aproximar de inmediato los bordes de una herida limpia quirúrgica.", "Dejar que una herida limpia cicatrice solo por contracción sin suturar nunca.", "Reemplazar el colágeno tipo I por elastina durante la fase de hemostasia.", "Dejar abierta deliberadamente una herida muy contaminada/infectada para limpiarla y tratarla (segunda intención) y, una vez limpia, aproximar los bordes quirúrgicamente (primera intención)."], "correcta": 3, "explicacion": "En la tercera intención (cierre primario diferido) la herida muy contaminada o infectada se deja abierta para limpiarla y tratarla, y una vez limpia se aproximan los bordes quirúrgicamente."}, {"tema": "3. Cicatrización fisiológica y patológica", "enunciado": "¿Qué secuencia celular temporal ocurre en la fase de inflamación (1–5 días) de la cicatrización fisiológica?", "opciones": ["Neutrófilos (24 h) → macrófagos (3.er día).", "Macrófagos (24 h) → plaquetas (3.er día).", "Miofibroblastos (24 h) → neutrófilos (3.er día).", "Queratinocitos (24 h) → eosinófilos (3.er día)."], "correcta": 0, "explicacion": "En la fase de inflamación (1–5 días) actúan primero los neutrófilos (24 h) y después los macrófagos (3.er día), realizando fagocitosis y liberando ROS y citoquinas."}, {"tema": "3. Cicatrización fisiológica y patológica", "enunciado": "¿Qué tres procesos clave definen la fase de proliferación (3–10 días) y qué tres células la protagonizan?", "opciones": ["Vasoconstricción, coágulo de fibrina y fagocitosis; plaquetas y neutrófilos.", "Angiogénesis, epitelización y granulación; fibroblastos, queratinocitos y endotelio.", "Sustitución de colágeno III por I, contracción y cicatriz; miofibroblastos.", "Apoptosis epidérmica, queratinización y melanogénesis; melanocitos y células de Langerhans."], "correcta": 1, "explicacion": "La fase de proliferación (3–10 días) implica fibroblastos, queratinocitos y endotelio, con angiogénesis, epitelización y formación de tejido de granulación."}, {"tema": "3. Cicatrización fisiológica y patológica", "enunciado": "En la fase de remodelación (≥21 días–1 año), ¿qué cambio molecular ocurre en el colágeno y qué célula dirige la contracción de la herida?", "opciones": ["Colágeno I → III; macrófagos.", "Colágeno IV → II; plaquetas.", "Colágeno III → I; fibroblastos → miofibroblastos.", "Elastina → queratina; células de Merkel."], "correcta": 2, "explicacion": "En la remodelación (≥21 días–1 año) los fibroblastos se diferencian a miofibroblastos y se produce el paso de colágeno III a colágeno I, la contracción y la maduración de la cicatriz."}, {"tema": "3. Cicatrización fisiológica y patológica", "enunciado": "¿Qué inicio aproximado y qué células principales corresponden a la fase de hemostasia?", "opciones": ["1–5 días; neutrófilos.", "3–10 días; fibroblastos.", "≥21 días; miofibroblastos.", "Inmediata (minutos); plaquetas (vasoconstricción y coágulo de fibrina)."], "correcta": 3, "explicacion": "La hemostasia es inmediata (minutos), mediada por plaquetas, con vasoconstricción y formación del coágulo de fibrina en los vasos de la dermis."}, {"tema": "3. Cicatrización fisiológica y patológica", "enunciado": "¿Qué tipo de colágeno y qué magnitud de exceso se describen respectivamente en la cicatriz hipertrófica frente al queloide?", "opciones": ["Hipertrófica: exceso de colágeno III (3 veces); queloide: exceso masivo de colágeno I (hasta 20 veces).", "Hipertrófica: exceso de colágeno I (20 veces); queloide: exceso de colágeno III (3 veces).", "Ambas presentan únicamente déficit de colágeno IV.", "Hipertrófica: exceso de elastina; queloide: exceso de fibrilina-1."], "correcta": 0, "explicacion": "La cicatriz hipertrófica tiene un exceso de colágeno III (~3 veces); el queloide presenta hiperactividad fibroblástica (defecto de apoptosis) con exceso masivo de colágeno I (hasta 20 veces)."}, {"tema": "3. Cicatrización fisiológica y patológica", "enunciado": "¿Cómo se disponen histológicamente los haces de colágeno en una cicatriz hipertrófica frente a un queloide?", "opciones": ["Hipertrófica: desorganizados y al azar; queloide: paralelos a la epidermis.", "Hipertrófica: paralelos a la superficie epidérmica; queloide: gruesos, desorganizados, compactos y dispuestos al azar.", "En ambas son perpendiculares a la lámina basal.", "En el queloide forman anillos concéntricos alrededor de los vasos papilares."], "correcta": 1, "explicacion": "En la cicatriz hipertrófica los haces de colágeno son paralelos a la superficie epidérmica; en el queloide son gruesos, desorganizados, compactos y dispuestos al azar."}, {"tema": "3. Cicatrización fisiológica y patológica", "enunciado": "¿Cuál de las siguientes afirmaciones sobre la evolución temporal y los límites anatómicos distingue al queloide de la cicatriz hipertrófica?", "opciones": ["El queloide respeta los bordes de la herida y regresa espontáneamente en meses.", "La cicatriz hipertrófica supera los bordes de la herida en «garras de cangrejo».", "El queloide aparece de forma tardía (meses/años), supera los límites de la herida invadiendo tejido sano y rara vez regresa.", "La cicatriz hipertrófica tiene altísima tasa de recidiva si se extirpa con bisturí, aunque se elimine la tensión."], "correcta": 2, "explicacion": "El queloide aparece de forma tardía (meses o años), sobrepasa los bordes invadiendo tejido sano («garras de cangrejo») y rara vez regresa espontáneamente."}, {"tema": "3. Cicatrización fisiológica y patológica", "enunciado": "¿Qué localizaciones anatómicas y qué predisposición genética son típicas del queloide?", "opciones": ["Rodillas, codos y abdomen; sin relación genética.", "Palmas y plantas; exclusivo de fototipo I.", "Cuero cabelludo y cara dorsal de los dedos; ligado a mutación en fibrilina-1.", "Lóbulo de la oreja, hombros, región deltoidea y tórax anterior (esternal); fuerte componente genético (muy frecuente en raza negra o asiática)."], "correcta": 3, "explicacion": "El queloide tiene predilección por lóbulo de la oreja, hombros, región deltoidea y tórax anterior (esternal), con fuerte componente genético (muy frecuente en personas de raza negra o asiática)."}, {"tema": "3. Cicatrización fisiológica y patológica", "enunciado": "¿Cuál es el principal mecanismo de la herida crónica según los apuntes?", "opciones": ["La inflamación prolongada.", "El exceso de colágeno tipo I.", "La vasodilatación transitoria de la hemostasia.", "La hiperactividad de los queratinocitos basales."], "correcta": 0, "explicacion": "Cita literal de los apuntes: «La inflamación prolongada es el principal mecanismo de la herida crónica.»"}, {"tema": "3. Cicatrización fisiológica y patológica", "enunciado": "¿Por qué mecanismo específico retrasan los corticoides la cicatrización?", "opciones": ["Aumentan la producción de colágeno III y la proliferación endotelial.", "Inhiben macrófagos y colágeno.", "Inducen una hiperactividad fibroblástica con defecto de apoptosis.", "Destruyen las plaquetas e impiden la coagulación inmediata."], "correcta": 1, "explicacion": "Los corticoides retrasan la cicatrización al inhibir macrófagos y colágeno."}, {"tema": "3. Cicatrización fisiológica y patológica", "enunciado": "¿Qué fórmula resume el efecto de la diabetes y del envejecimiento sobre la cicatrización?", "opciones": ["Diabetes → exceso de colágeno; edad → cicatrización hipertrófica.", "Diabetes → hipertermia cutánea; edad → exceso de macrófagos.", "Diabetes → inflamación prolongada + hipoxia → herida crónica; edad → inmunosenescencia + ↓ colágeno → reparación lenta.", "Ambas inhiben exclusivamente la fase de hemostasia."], "correcta": 2, "explicacion": "La diabetes produce una inmunodeficiencia cutánea funcional (inflamación prolongada + hipoxia → herida crónica); la edad produce inmunosenescencia + ↓ colágeno → reparación lenta."}, {"tema": "4. Cambios evolutivos del sistema tegumentario", "enunciado": "Comparando la infancia, la edad adulta y el envejecimiento, ¿cómo es la cicatrización en cada etapa?", "opciones": ["Infancia: lenta; edad adulta: rápida; envejecimiento: óptima.", "Infancia: deficiente; edad adulta: lenta; envejecimiento: rápida.", "Es idéntica en las tres etapas de la vida.", "Infancia: rápida; edad adulta: eficiente; envejecimiento: lenta."], "correcta": 3, "explicacion": "Según la tabla de cambios asociados a la edad: cicatrización rápida en la infancia, eficiente en la edad adulta y lenta en el envejecimiento."}, {"tema": "4. Cambios evolutivos del sistema tegumentario", "enunciado": "¿Cómo evoluciona la unión dermoepidérmica desde la infancia hasta el envejecimiento?", "opciones": ["Infancia: débil; edad adulta: firme; envejecimiento: aplanada y frágil.", "Infancia: firme; edad adulta: muy delgada; envejecimiento: hiperplásica.", "Infancia: ausente; edad adulta: aplanada; envejecimiento: firme.", "Permanece constante y solo cambia el espesor del estrato córneo."], "correcta": 0, "explicacion": "En la infancia la unión dermoepidérmica es débil (facilita separación ante fricción), en la edad adulta es firme y en el envejecimiento se vuelve aplanada y frágil."}, {"tema": "4. Cambios evolutivos del sistema tegumentario", "enunciado": "¿Qué combinación de rasgos explica la mayor susceptibilidad al daño solar en la piel infantil?", "opciones": ["Ausencia total de melanocitos y dermis muy gruesa.", "Melanocitos funcionales pero respuesta pigmentaria reducida, epidermis fina y estrato córneo delgado.", "Hiperproducción de feomelanina inducida por andrógenos maternos.", "Exceso de glándulas sebáceas que actúan como lente UV."], "correcta": 1, "explicacion": "En la infancia la piel tiene epidermis fina, estrato córneo delgado y melanocitos funcionales con respuesta pigmentaria reducida, lo que aumenta la susceptibilidad al daño solar."}, {"tema": "4. Cambios evolutivos del sistema tegumentario", "enunciado": "¿Qué alteraciones estructurales y funcionales caracterizan a la piel durante el envejecimiento?", "opciones": ["Aumento del colágeno III, hiperactividad sebácea y mayor respuesta inmune local.", "Aumento del ácido hialurónico y grosor epidérmico máximo.", "Adelgazamiento epidérmico y dérmico (↓ colágeno I y III, elastina y ácido hialurónico), unión dermoepidérmica aplanada, inmunosenescencia y termorregulación reducida.", "Engrosamiento de la unión dermoepidérmica y aceleración del ciclo de renovación celular."], "correcta": 2, "explicacion": "El envejecimiento conlleva adelgazamiento epidérmico y dérmico (↓ colágeno I y III, elastina, ácido hialurónico), unión dermoepidérmica aplanada, ↓ melanocitos/fibroblastos/glándulas, inmunosenescencia y termorregulación reducida."}, {"tema": "4. Cambios evolutivos del sistema tegumentario", "enunciado": "¿En qué etapa de la vida es máxima la actividad glandular (sebo y sudor) y cuál es su consecuencia clínica típica?", "opciones": ["En la infancia; miliaria.", "En el envejecimiento; xerosis senil.", "En el periodo fetal; ictiosis.", "En la edad adulta; tendencia a acné, dermatitis seborreica u otras condiciones hormonodependientes."], "correcta": 3, "explicacion": "En la edad adulta la actividad glandular es alta (sebo y sudor), lo que puede predisponer a acné, dermatitis seborreica u otras condiciones dependientes de hormonas."}, {"tema": "4. Cambios evolutivos del sistema tegumentario", "enunciado": "¿Cuál es la fisiopatología de la dermatitis seborreica infantil (costra láctea)?", "opciones": ["Activación transitoria de glándulas sebáceas por hormonas maternas → hiperproducción de sebo + colonización por Malassezia.", "↓ filagrina y ceramidas → inflamación Th2.", "Obstrucción de conductos sudoríparos inmaduros → sudor atrapado.", "Proliferación de Candida por maceración y oclusión."], "correcta": 0, "explicacion": "La costra láctea (dermatitis seborreica infantil) se debe a la activación transitoria de glándulas sebáceas por hormonas maternas, produciendo hiperproducción de sebo y colonización por Malassezia."}, {"tema": "4. Cambios evolutivos del sistema tegumentario", "enunciado": "¿Qué enfermedad infantil se produce por obstrucción de conductos sudoríparos inmaduros con sudor atrapado?", "opciones": ["Impétigo.", "Miliaria (sudamina).", "Molusco contagioso.", "Eccema numular infantil."], "correcta": 1, "explicacion": "La miliaria (sudamina) cursa con pápulas pequeñas pruriginosas en clima cálido debidas a la obstrucción de conductos sudoríparos inmaduros."}, {"tema": "4. Cambios evolutivos del sistema tegumentario", "enunciado": "¿Qué mecanismo fisiopatológico origina los hemangiomas infantiles y qué tratamiento específico se indica en la tabla?", "opciones": ["Mutación en proteínas de adhesión; curas de heridas.", "Degranulación mastocitaria; antihistamínicos.", "Hiperproliferación endotelial por VEGF aumentado en bebés; observación o propranolol.", "Infección viral en queratinocitos; curetaje."], "correcta": 2, "explicacion": "Los hemangiomas infantiles (nódulos rojos proliferantes) se deben a hiperproliferación endotelial por VEGF aumentado; se tratan con observación o propranolol."}, {"tema": "5. Alteraciones cutáneas en la infancia y la vejez", "enunciado": "¿Qué hallazgo clínico típico caracteriza al impétigo en la infancia y a qué microorganismos/toxinas se asocia?", "opciones": ["Pápulas umbilicadas perladas; virus.", "Vesículas en distintos estadios; virus varicela-zóster.", "Alopecia en parches; dermatofitos.", "Costras mielicéricas amarillas; bacterias que penetran fácilmente y liberan toxinas exfoliativas."], "correcta": 3, "explicacion": "El impétigo produce costras mielicéricas amarillas por penetración bacteriana en la piel delgada/frágil infantil y acción de toxinas exfoliativas."}, {"tema": "5. Alteraciones cutáneas en la infancia y la vejez", "enunciado": "¿Qué déficit molecular está directamente implicado en la fisiopatología de la dermatitis atópica infantil?", "opciones": ["↓ Filagrina y ceramidas → pérdida de agua + mayor penetración de irritantes y alérgenos → inflamación Th2.", "↓ Elastina y ácido hialurónico → microfisuras.", "↓ Tirosinasa → ausencia de melanina.", "Exceso de VEGF → proliferación vascular."], "correcta": 0, "explicacion": "La dermatitis atópica infantil se relaciona con barrera inmadura y ↓ filagrina y ceramidas, lo que provoca pérdida de agua, entrada de irritantes/alérgenos e inflamación Th2."}, {"tema": "5. Alteraciones cutáneas en la infancia y la vejez", "enunciado": "¿Qué lesión clínica define al molusco contagioso y cuál es su causa?", "opciones": ["Placas rojas en pliegues; Candida.", "Pápulas umbilicadas perladas; virus que infecta queratinocitos y prolifera por menor inmunidad celular.", "Costras mielicéricas; bacterias.", "Habones pruriginosos; mastocitos."], "correcta": 1, "explicacion": "El molusco contagioso presenta pápulas umbilicadas perladas causadas por un virus que infecta queratinocitos y prolifera por la menor inmunidad celular infantil."}, {"tema": "5. Alteraciones cutáneas en la infancia y la vejez", "enunciado": "En la tabla de alteraciones cutáneas de la vejez, ¿qué es la púrpura senil y a qué se debe?", "opciones": ["Placas ásperas en zonas fotoexpuestas por mutación de queratinocitos.", "Picor sin causa aparente por desregulación nerviosa.", "Moretones espontáneos por rotura fácil de vasos debida a colágeno reducido, fragilidad vascular y dermis adelgazada.", "Placas secas en «mapa» por microfisuras de deshidratación."], "correcta": 2, "explicacion": "La púrpura senil consiste en moretones espontáneos por rotura fácil de los vasos sanguíneos debido a la reducción de colágeno, fragilidad vascular y dermis adelgazada."}, {"tema": "5. Alteraciones cutáneas en la infancia y la vejez", "enunciado": "¿Cómo se describe clínicamente el eccema craquelé de la vejez?", "opciones": ["Nódulos y úlceras por daño UV acumulado.", "Manchas marrón oscuro de bordes definidos.", "Piel gruesa y amarillenta por degradación elástica.", "Placas secas en «mapa» con inflamación por deshidratación y microfisuras."], "correcta": 3, "explicacion": "El eccema craquelé se caracteriza por placas secas en «mapa», secundarias a xerosis, barrera debilitada, deshidratación y microfisuras."}, {"tema": "5. Alteraciones cutáneas en la infancia y la vejez", "enunciado": "¿Qué lesión de la vejez se considera premaligna para carcinoma de células escamosas y se manifiesta como placas ásperas en zonas fotoexpuestas?", "opciones": ["Queratosis actínica.", "Léntigo solar.", "Hipomelanosis guttata idiopática.", "Elastosis solar."], "correcta": 0, "explicacion": "La queratosis actínica es una lesión premaligna (placas ásperas en zonas fotoexpuestas) debida a mutación de queratinocitos por UV, reparación deficiente del ADN e inmunosenescencia."}, {"tema": "5. Alteraciones cutáneas en la infancia y la vejez", "enunciado": "¿Qué son los puntos blancos pequeños (2–5 mm), múltiples y asintomáticos en piernas y brazos asociados al envejecimiento y fotoexposición?", "opciones": ["Melanosis difusa.", "Hipomelanosis guttata idiopática.", "Vitíligo.", "Léntigos seniles."], "correcta": 1, "explicacion": "La hipomelanosis guttata idiopática consiste en puntos blancos de 2–5 mm, múltiples y asintomáticos en piernas/brazos por envejecimiento y fotoexposición; los despigmentantes no son útiles."}, {"tema": "5. Alteraciones cutáneas en la infancia y la vejez", "enunciado": "¿Qué factor vascular subyace a la dermatosis por estasis en la vejez?", "opciones": ["Isquemia aguda arterial.", "Hiperproliferación endotelial por VEGF.", "Inflamación crónica por hipertensión venosa (vasculatura frágil e insuficiencia venosa).", "Degranulación mastocitaria."], "correcta": 2, "explicacion": "La dermatosis por estasis cursa con placas eritematosas en piernas causadas por inflamación crónica debida a hipertensión venosa e insuficiencia venosa."}, {"tema": "5. Alteraciones cutáneas en la infancia y la vejez", "enunciado": "¿A qué se deben los léntigos solares o seniles y qué opciones de tratamiento se recogen?", "opciones": ["Pérdida global de melanocitos; fotoprotección.", "Mutaciones en queratinocitos; propranolol.", "Hiperactividad fibroblástica; corticoides.", "Acumulación irregular de melanina por fotoexposición crónica y daño UV; láser, IPL, crioterapia, hidroquinona y retinoides."], "correcta": 3, "explicacion": "Los léntigos solares son manchas marrón oscuro de bordes definidos por daño UV acumulado y ↓ melanocitos efectivos; se tratan con láser, IPL, crioterapia, hidroquinona o retinoides."}, {"tema": "5. Alteraciones cutáneas en la infancia y la vejez", "enunciado": "¿Por qué en la vejez son más frecuentes las úlceras por presión?", "opciones": ["Por isquemia prolongada por presión asociada a hipodermis delgada e irrigación reducida.", "Por hiperproducción de sebo que obstruye los poros.", "Por exceso de colágeno tipo III en la dermis papilar.", "Por aumento del número de melanocitos funcionales."], "correcta": 0, "explicacion": "Las úlceras por presión son lesiones profundas por apoyo debidas a isquemia prolongada, favorecida por hipodermis delgada e irrigación reducida."}, {"tema": "5. Alteraciones cutáneas en la infancia y la vejez", "enunciado": "¿Por qué la melanina se hace más visible y las manchas aparecen con mayor facilidad en la piel envejecida?", "opciones": ["Porque aumenta el grosor de la epidermis y el número de melanocitos funcionales.", "Porque hay ↓ melanocitos funcionales, ↑ melanina irregular, ↓ reparación del ADN y ↓ grosor epidérmico (la melanina queda más visible).", "Porque desaparece la capa reticular de la dermis.", "Porque los fibroblastos producen feomelanina en exceso."], "correcta": 1, "explicacion": "En la vejez disminuyen los melanocitos funcionales y la reparación del ADN, aumenta la melanina irregular y se adelgaza la epidermis, haciendo más visible la melanina."}, {"tema": "6. Cáncer de piel y alteraciones del desarrollo", "enunciado": "En la distribución del cáncer de piel recogida en los apuntes, ¿qué porcentaje corresponde a carcinomas y cuál a melanoma?", "opciones": ["Carcinomas 50%, melanoma 50%.", "Carcinomas 80%, melanoma 20%.", "Carcinomas 95%, melanoma 5%.", "Carcinomas 70%, melanoma 30%."], "correcta": 2, "explicacion": "Los apuntes indican literalmente: «Carcinomas 95%, melanoma 5%»."}, {"tema": "6. Cáncer de piel y alteraciones del desarrollo", "enunciado": "Según los datos epidemiológicos de España citados en los apuntes, ¿cuánto ha aumentado la incidencia del cáncer de piel en los últimos cuatro años y qué se espera para el 2040?", "opciones": ["Aumento del 10%; en 2040 el melanoma será el 5.º tumor global.", "Aumento del 25%; en 2040 el carcinoma basocelular será el 1.º en mujeres.", "Estabilidad en los últimos cuatro años; descenso del melanoma en 2040.", "Aumento del 40% en los cuatro últimos años; se espera que en 2040 el melanoma sea el 2.º tumor en incidencia global y el 1.º en varones."], "correcta": 3, "explicacion": "En España la incidencia del cáncer de piel ha aumentado un 40% en los últimos cuatro años y se espera que en 2040 el melanoma sea el 2.º tumor en incidencia global y el 1.º en varones."}, {"tema": "6. Cáncer de piel y alteraciones del desarrollo", "enunciado": "En la regla ABCDE del melanoma, ¿qué significa la letra «D» y cuál es su umbral numérico exacto?", "opciones": ["Diámetro lunar > 6 mm.", "Densidad celular > 10 mm.", "Dermatoglifos borrados > 3 mm.", "Descamación > 5 mm."], "correcta": 0, "explicacion": "Regla ABCDE: Asimetría, Bordes irregulares, Colores diversos, Diámetro lunar > 6 mm y Evolución."}, {"tema": "6. Cáncer de piel y alteraciones del desarrollo", "enunciado": "¿Cuál de las siguientes opciones enumera correctamente los cinco criterios de la regla ABCDE del melanoma?", "opciones": ["Atrofia, Bordes definidos, Color uniforme, Diámetro < 6 mm, Estabilidad.", "Asimetría, Bordes irregulares, Colores diversos, Diámetro > 6 mm, Evolución.", "Ampollas, Brillo nacarado, Costra, Dolor, Eritema.", "Aplanamiento, Basal, Córneo, Dermis, Epidermis."], "correcta": 1, "explicacion": "La regla ABCDE del melanoma es: Asimetría, Bordes irregulares, Colores diversos, Diámetro lunar > 6 mm y Evolución."}, {"tema": "6. Cáncer de piel y alteraciones del desarrollo", "enunciado": "¿Qué tres alteraciones del desarrollo de la piel se describen en el último apartado del tema?", "opciones": ["Psoriasis, vitíligo y melasma.", "Queloide, cicatriz hipertrófica y úlcera por presión.", "Ictiosis congénita, albinismo y aplasia cutis.", "Dermatitis atópica, miliaria y costra láctea."], "correcta": 2, "explicacion": "Las tres alteraciones del desarrollo descritas son: ictiosis congénita (queratinización anómala), albinismo (defecto en melanogénesis) y aplasia cutis."}, {"tema": "6. Cáncer de piel y alteraciones del desarrollo", "enunciado": "¿Qué defecto biológico define a la ictiosis congénita y cuáles son sus tres manifestaciones principales?", "opciones": ["Ausencia congénita de piel en el cuero cabelludo.", "Déficit en la enzima tirosinasa y fotofobia.", "Hiperproliferación endotelial por VEGF.", "Queratinización defectuosa (anómala) que produce hiperqueratosis, escamas gruesas y secas y barrera cutánea deficiente."], "correcta": 3, "explicacion": "La ictiosis congénita es un grupo de trastornos genéticos con queratinización defectuosa: engrosamiento excesivo (hiperqueratosis), escamas gruesas y secas y barrera cutánea deficiente."}, {"tema": "6. Cáncer de piel y alteraciones del desarrollo", "enunciado": "¿Qué tres ejemplos concretos de ictiosis congénita se nombran en los apuntes?", "opciones": ["Ictiosis laminar, arlequín y eritrodermia ictiosiforme congénita.", "Ictiosis vulgar, melasma e hipomelanosis guttata.", "Ictiosis papilar, reticular y subcutánea.", "Ictiosis atópica, seborreica y numular."], "correcta": 0, "explicacion": "Los tres ejemplos citados en los apuntes son: ictiosis laminar, arlequín y eritrodermia ictiosiforme congénita."}, {"tema": "6. Cáncer de piel y alteraciones del desarrollo", "enunciado": "En el albinismo, ¿qué tres alteraciones de la melanogénesis pueden estar implicadas?", "opciones": ["Mutación en fibrilina-1, exceso de colágeno III y déficit de elastina.", "Alteraciones en la enzima tirosinasa, en el transporte de melanina o en la maduración de los melanosomas.", "Destrucción autoinmune de queratinocitos, déficit de filagrina y exceso de sebo.", "Inhibición de macrófagos, hipoxia y diabetes."], "correcta": 1, "explicacion": "El albinismo se debe a alteraciones en la enzima tirosinasa, el transporte de melanina o la maduración de los melanosomas."}, {"tema": "6. Cáncer de piel y alteraciones del desarrollo", "enunciado": "¿Qué dos problemas visuales específicos se enumeran como consecuencia del albinismo en los apuntes?", "opciones": ["Miopía y glaucoma.", "Cataratas y desprendimiento de retina.", "Fotofobia y nistagmo.", "Estrabismo y presbicia."], "correcta": 2, "explicacion": "Las consecuencias del albinismo incluyen piel, cabello y ojos muy claros, alta sensibilidad al sol y problemas visuales (fotofobia y nistagmo)."}, {"tema": "6. Cáncer de piel y alteraciones del desarrollo", "enunciado": "¿Cómo se define la aplasia cutis y cuál es su localización más frecuente?", "opciones": ["Engrosamiento excesivo de la piel en palmas y plantas.", "Déficit de melanina en iris y cuerpo ciliar.", "Cicatriz elevada que sobrepasa los bordes en el esternón.", "Ausencia congénita de un área de piel, más frecuentemente en el cuero cabelludo."], "correcta": 3, "explicacion": "La aplasia cutis es la ausencia congénita de un área de piel, más frecuentemente en el cuero cabelludo."}, {"tema": "6. Cáncer de piel y alteraciones del desarrollo", "enunciado": "En los casos graves de aplasia cutis, ¿qué estructuras profundas pueden faltar además de la epidermis?", "opciones": ["Dermis, hipodermis e incluso hueso o duramadre.", "Únicamente el estrato lúcido.", "Solo las glándulas sudoríparas ecrinas.", "Exclusivamente la vaina radicular interna."], "correcta": 0, "explicacion": "Puede variar desde una pequeña lesión superficial hasta una falta profunda que afecta dermis, hipodermis y, en casos graves, hueso o duramadre."}, {"tema": "6. Cáncer de piel y alteraciones del desarrollo", "enunciado": "¿Qué dos tipos de carcinoma se ilustran junto al melanoma en el esquema de cáncer de piel?", "opciones": ["Carcinoma papilar y carcinoma folicular.", "Carcinoma basocelular y carcinoma de células escamosas (espinocelular).", "Carcinoma sebáceo y carcinoma ecrino.", "Carcinoma de Merkel y carcinoma de Langerhans."], "correcta": 1, "explicacion": "El esquema muestra la piel sana y la localización del carcinoma basocelular, el carcinoma de células escamosas (espinocelular) y el melanoma."}, {"tema": "6. Cáncer de piel y alteraciones del desarrollo", "enunciado": "¿A qué se debe el melanoma lentiginoso descrito en la tabla de alteraciones de la vejez?", "opciones": ["Mutación en el gen de la filagrina.", "Hiperproliferación endotelial por VEGF.", "Daño UV crónico en melanocitos con mutaciones acumuladas.", "Infección viral de la capa basal."], "correcta": 2, "explicacion": "El melanoma lentiginoso se presenta como manchas irregulares en cara o mucosas por daño UV crónico en melanocitos y mutaciones acumuladas."}, {"tema": "6. Cáncer de piel y alteraciones del desarrollo", "enunciado": "¿Por qué las uniones mucocutáneas (bermellón, narinas, región anal, genitales) son especialmente vulnerables a inflamación, infecciones y neoplasias?", "opciones": ["Porque carecen por completo de vasos sanguíneos.", "Porque poseen una capa córnea excesivamente gruesa.", "Porque no tienen contacto con la microbiota.", "Porque están sometidas a fricción, humedad y microbiota combinadas."], "correcta": 3, "explicacion": "Las uniones mucocutáneas son zonas sometidas a fricción, humedad y microbiota combinadas, lo que las hace más vulnerables a inflamación, infecciones y neoplasias."}];
+const LETTERS = ["A", "B", "C", "D"];
+const STORAGE_KEY = "examen_merchi_piel_bloque4_60";
+let answers = {};
+let submitted = false;
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) answers = JSON.parse(saved);
+  } catch (e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(answers));
+  } catch (e) {}
+}
+
+function updateProgress() {
+  const count = Object.keys(answers).length;
+  document.getElementById("progressText").textContent = `Respondidas: ${count} / ${QUESTIONS.length}`;
+}
+
+function renderQuiz() {
+  const form = document.getElementById("quizForm");
+  form.innerHTML = "";
+  QUESTIONS.forEach((q, idx) => {
+    const card = document.createElement("div");
+    card.className = "question-card";
+    card.id = `q-card-${idx}`;
+
+    const meta = document.createElement("div");
+    meta.className = "q-meta";
+    meta.textContent = q.tema;
+    card.appendChild(meta);
+
+    const title = document.createElement("div");
+    title.className = "q-title";
+    title.textContent = `Pregunta ${idx + 1}. ${q.enunciado}`;
+    card.appendChild(title);
+
+    q.opciones.forEach((opt, optIdx) => {
+      const lbl = document.createElement("label");
+      lbl.className = "option-label" + (answers[idx] === optIdx ? " selected" : "");
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = `q_${idx}`;
+      radio.value = optIdx;
+      radio.checked = (answers[idx] === optIdx);
+      radio.onchange = () => {
+        if (submitted) return;
+        answers[idx] = optIdx;
+        saveState();
+        card.querySelectorAll(".option-label").forEach(el => el.classList.remove("selected"));
+        lbl.classList.add("selected");
+        updateProgress();
+      };
+      lbl.appendChild(radio);
+      const span = document.createElement("span");
+      span.textContent = `${LETTERS[optIdx]}) ${opt}`;
+      lbl.appendChild(span);
+      card.appendChild(lbl);
+    });
+
+    const btnClear = document.createElement("button");
+    btnClear.type = "button";
+    btnClear.className = "btn-clear";
+    btnClear.textContent = "Dejar en blanco";
+    btnClear.onclick = () => {
+      if (submitted) return;
+      delete answers[idx];
+      saveState();
+      card.querySelectorAll("input[type=radio]").forEach(r => r.checked = false);
+      card.querySelectorAll(".option-label").forEach(el => el.classList.remove("selected"));
+      updateProgress();
+    };
+    card.appendChild(btnClear);
+    form.appendChild(card);
+  });
+  updateProgress();
+}
+
+function submitExam() {
+  if (submitted) return;
+  const total = QUESTIONS.length;
+  const blankCount = total - Object.keys(answers).length;
+  if (blankCount > 0) {
+    const ok = confirm(`Te quedan ${blankCount} preguntas en blanco. ¿Quieres entregar igualmente el examen y corregirlo?`);
+    if (!ok) return;
+  }
+
+  submitted = true;
+  document.getElementById("quizForm").classList.add("disabled-exam");
+  document.getElementById("submitWrap").style.display = "none";
+
+  let correct = 0;
+  let wrong = 0;
+  let blanks = 0;
+  const wrongList = [];
+  const blankList = [];
+
+  QUESTIONS.forEach((q, idx) => {
+    const userAns = answers[idx];
+    if (userAns === undefined) {
+      blanks++;
+      blankList.push({ idx, q });
+    } else if (userAns === q.correcta) {
+      correct++;
+    } else {
+      wrong++;
+      wrongList.push({ idx, q, userAns });
+    }
+  });
+
+  const rawScore = correct;
+  const netScore = correct - (wrong / 3);
+  const clampedNet = netScore < 0 ? 0 : netScore;
+  const grade10 = (clampedNet / total) * 10;
+  const pct = (correct / total) * 100;
+
+  let html = `
+    <h2>Resultados del examen</h2>
+    <div class="score-grid">
+      <div class="score-card"><div class="val">${grade10.toFixed(2).replace(".", ",")}</div><div class="lbl">Nota sobre 10</div></div>
+      <div class="score-card"><div class="val">${correct}</div><div class="lbl">Aciertos</div></div>
+      <div class="score-card"><div class="val">${wrong}</div><div class="lbl">Errores</div></div>
+      <div class="score-card"><div class="val">${blanks}</div><div class="lbl">En blanco</div></div>
+      <div class="score-card"><div class="val">${rawScore}</div><div class="lbl">Puntuación bruta</div></div>
+      <div class="score-card"><div class="val">${netScore.toFixed(2).replace(".", ",")}</div><div class="lbl">Puntuación neta</div></div>
+      <div class="score-card"><div class="val">${pct.toFixed(1).replace(".", ",")}%</div><div class="lbl">% de aciertos</div></div>
+    </div>
+  `;
+
+  if (wrongList.length > 0) {
+    html += `<h3>Preguntas falladas (${wrongList.length})</h3>`;
+    wrongList.forEach(item => {
+      html += `<div class="review-item review-err">
+        <strong>Pregunta ${item.idx + 1}</strong> (${item.q.tema})<br>
+        ${item.q.enunciado}<br><br>
+        <strong>Tu respuesta:</strong> ${LETTERS[item.userAns]}) ${item.q.opciones[item.userAns]}<br>
+        <strong>Respuesta correcta:</strong> ${LETTERS[item.q.correcta]}) ${item.q.opciones[item.q.correcta]}<br>
+        <strong>Explicación:</strong> ${item.q.explicacion}
+      </div>`;
+    });
+  }
+
+  if (blankList.length > 0) {
+    html += `<h3>Preguntas en blanco (${blankList.length})</h3>`;
+    blankList.forEach(item => {
+      html += `<div class="review-item review-blank">
+        <strong>Pregunta ${item.idx + 1}</strong> (${item.q.tema})<br>
+        ${item.q.enunciado}<br><br>
+        <strong>Tu respuesta:</strong> En blanco<br>
+        <strong>Respuesta correcta:</strong> ${LETTERS[item.q.correcta]}) ${item.q.opciones[item.q.correcta]}<br>
+        <strong>Explicación:</strong> ${item.q.explicacion}
+      </div>`;
+    });
+  }
+
+  const resDiv = document.getElementById("results");
+  resDiv.innerHTML = html;
+  resDiv.style.display = "block";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function resetExam() {
+  if (submitted) return;
+  if (!confirm("¿Seguro que quieres borrar todas tus respuestas seleccionadas?")) return;
+  answers = {};
+  saveState();
+  renderQuiz();
+}
+
+loadState();
+renderQuiz();
+</script>
+</body>
+</html>
