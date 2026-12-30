@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen Merchi · Piel Bloque 1 (Epidermis, Queratinización y Melanogénesis)</title>
+<style>
+ :root {
+ --bg: #f4f6f9;
+ --card: #ffffff;
+ --primary: #1a365d;
+ --accent: #2b6cb0;
+ --text: #1a202c;
+ --muted: #4a5568;
+ --border: #cbd5e0;
+ --ok: #22543d;
+ --ok-bg: #c6f6d5;
+ --err: #742a2a;
+ --err-bg: #fed7d7;
+ --warn: #744210;
+ --warn-bg: #fefcbf;
+ }
+ * { box-sizing: border-box; }
+ body {
+ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+ background: var(--bg);
+ color: var(--text);
+ margin: 0;
+ padding: 0;
+ line-height: 1.5;
+ }
+ header {
+ background: var(--primary);
+ color: #fff;
+ padding: 1.25rem 1rem;
+ text-align: center;
+ position: sticky;
+ top: 0;
+ z-index: 100;
+ box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+ }
+ header h1 { margin: 0; font-size: 1.25rem; }
+ header p { margin: 0.35rem 0 0; font-size: 0.9rem; opacity: 0.9; }
+ .container {
+ max-width: 900px;
+ margin: 1.5rem auto;
+ padding: 0 1rem 4rem;
+ }
+ .info-box {
+ background: #ebf8ff;
+ border-left: 4px solid var(--accent);
+ padding: 0.9rem 1rem;
+ border-radius: 6px;
+ margin-bottom: 1.25rem;
+ font-size: 0.92rem;
+ }
+ .progress-bar {
+ font-size: 0.85rem;
+ margin-top: 0.4rem;
+ color: #e2e8f0;
+ }
+ .question-card {
+ background: var(--card);
+ border: 1px solid var(--border);
+ border-radius: 8px;
+ padding: 1.2rem;
+ margin-bottom: 1.1rem;
+ box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+ }
+ .q-meta {
+ font-size: 0.78rem;
+ text-transform: uppercase;
+ letter-spacing: 0.04em;
+ color: var(--accent);
+ font-weight: 700;
+ margin-bottom: 0.35rem;
+ }
+ .q-title {
+ font-weight: 600;
+ margin-bottom: 0.85rem;
+ font-size: 1rem;
+ }
+ .option-label {
+ display: block;
+ padding: 0.65rem 0.8rem;
+ margin-bottom: 0.45rem;
+ border: 1px solid var(--border);
+ border-radius: 6px;
+ cursor: pointer;
+ transition: background 0.15s, border-color 0.15s;
+ font-size: 0.95rem;
+ }
+ .option-label:hover { background: #f7fafc; border-color: var(--accent); }
+ .option-label input { margin-right: 0.55rem; }
+ .option-label.selected {
+ background: #ebf8ff;
+ border-color: var(--accent);
+ }
+ .btn-clear {
+ background: none;
+ border: none;
+ color: var(--muted);
+ font-size: 0.8rem;
+ text-decoration: underline;
+ cursor: pointer;
+ padding: 0.2rem 0;
+ margin-top: 0.2rem;
+ }
+ .submit-wrap {
+ text-align: center;
+ margin: 2rem 0;
+ }
+ .btn-submit {
+ background: var(--primary);
+ color: #fff;
+ border: none;
+ padding: 0.9rem 2rem;
+ font-size: 1.05rem;
+ font-weight: 700;
+ border-radius: 8px;
+ cursor: pointer;
+ }
+ .btn-submit:hover { background: #2c5282; }
+ .btn-reset {
+ background: #e2e8f0;
+ color: var(--text);
+ border: none;
+ padding: 0.65rem 1.2rem;
+ font-size: 0.95rem;
+ border-radius: 6px;
+ cursor: pointer;
+ margin-left: 0.5rem;
+ }
+ #results {
+ display: none;
+ background: var(--card);
+ border: 2px solid var(--primary);
+ border-radius: 10px;
+ padding: 1.5rem;
+ margin-bottom: 2rem;
+ }
+ .score-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+ gap: 0.75rem;
+ margin: 1rem 0 1.5rem;
+ }
+ .score-card {
+ background: var(--bg);
+ border: 1px solid var(--border);
+ border-radius: 8px;
+ padding: 0.85rem;
+ text-align: center;
+ }
+ .score-card .val { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+ .score-card .lbl { font-size: 0.8rem; color: var(--muted); }
+ .review-item {
+ border-radius: 6px;
+ padding: 1rem;
+ margin-bottom: 0.9rem;
+ font-size: 0.93rem;
+ }
+ .review-err { background: var(--err-bg); border-left: 4px solid var(--err); }
+ .review-blank { background: var(--warn-bg); border-left: 4px solid var(--warn); }
+ .disabled-exam .option-label { pointer-events: none; opacity: 0.85; }
+</style>
+</head>
+<body>
+<header>
+ <h1>Examen Merchi · Piel Bloque 1: Epidermis, Queratinización y Melanogénesis</h1>
+ <p>60 preguntas · Modalidad examen real · 3 fallos restan 1 acierto</p>
+ <div class="progress-bar" id="progressText">Respondidas: 0 / 60</div>
+</header>
+
+<div class="container">
+ <div class="info-box">
+ <strong>Instrucciones:</strong> Selecciona una única opción por pregunta (puedes cambiarla o dejarla en blanco). No se muestran resultados hasta que pulses <em>«Entregar examen y corregir»</em>. Fórmula de nota: <strong>(Aciertos − Fallos/3) / 60 × 10</strong> (mínimo 0,00).
+ </div>
+
+ <div id="results"></div>
+ <form id="quizForm"></form>
+
+ <div class="submit-wrap" id="submitWrap">
+ <button type="button" class="btn-submit" onclick="submitExam()">Entregar examen y corregir</button>
+ <button type="button" class="btn-reset" onclick="resetExam()">Reiniciar respuestas</button>
+ </div>
+</div>
+
+<script>
+const QUESTIONS = [{"tema": "1. Características generales de la piel", "enunciado": "Un estudiante analiza la composición química y la masa de la piel de un adulto sano en comparación con otros órganos del sistema tegumentario. Teniendo en cuenta los valores de referencia de los apuntes, ¿qué relación cuantitativa describe correctamente el resto de componentes no acuosos ni lipídicos, la equivalencia ponderal y la acidez superficial?", "opciones": ["Aproximadamente un 22% corresponde a proteínas y minerales, el peso máximo puede alcanzar entre un sexto y un séptimo del peso corporal y el pH superficial es ligeramente ácido de 5,5.", "Aproximadamente un 22% corresponde a proteínas y minerales, el peso máximo ronda la décima parte del peso corporal y el pH superficial se mantiene neutro en torno a 7,0.", "Aproximadamente un 32% corresponde a proteínas y minerales, el peso máximo puede alcanzar entre un sexto y un séptimo del peso corporal y el pH superficial es ligeramente alcalino de 7,5.", "Aproximadamente un 13% corresponde a proteínas y minerales, el peso máximo puede alcanzar entre un sexto y un séptimo del peso corporal y el pH superficial es fuertemente ácido de 4,0."], "correcta": 0, "explicacion": "Los apuntes indican que la piel tiene un 65% de agua y un 13% de grasa, correspondiendo el resto (22%) a proteínas y minerales; puede pesar hasta 10 kg (1/6 a 1/7 del peso corporal) y tiene un pH de 5,5 (ligeramente ácido)."}, {"tema": "1. Características generales de la piel", "enunciado": "En un centímetro cuadrado de piel humana coexisten receptores sensoriales y estructuras glandulares en proporciones muy distintas. Si se ordenan de mayor a menor densidad numérica por cm², ¿cuál es la secuencia correcta según el texto?", "opciones": ["Receptores del dolor (200), glándulas sudoríparas (100), receptores de la presión y glándulas sebáceas (40 cada uno), receptores del frío (12) y receptores del calor (2).", "Receptores del dolor (200), receptores de la presión y glándulas sudoríparas (100 cada uno), glándulas sebáceas (40), receptores del frío (12) y receptores del calor (2).", "Receptores de la presión (200), receptores del dolor y glándulas sudoríparas (100 cada uno), glándulas sebáceas (40), receptores del calor (12) y receptores del frío (2).", "Glándulas sudoríparas (200), receptores del dolor (100), receptores de la presión (40), glándulas sebáceas (12), receptores del frío (2) y receptores del calor (1)."], "correcta": 1, "explicacion": "En un solo cm² hay 200 receptores del dolor, 100 de la presión, 100 glándulas sudoríparas, 40 glándulas sebáceas, 12 receptores del frío y 2 receptores del calor."}, {"tema": "1. Características generales de la piel", "enunciado": "Sobre la actividad fisiológica diaria de la piel y sus mecanismos de defensa iniciales, ¿qué afirmación integra de forma fiel los datos recogidos en el primer apartado del documento?", "opciones": ["Los 5 millones de glándulas sudoríparas pueden generar hasta 2 litros de agua diarios, la descamación supone unos 1,5 g de escamas al día y las células de Langerhans producen el pigmento melanina frente a la radiación UV.", "Los 2 millones de glándulas sudoríparas pueden generar hasta 1,5 litros de agua diarios, la descamación supone unos 5 g de escamas al día y los melanocitos actúan como primera línea inmunitaria frente a gérmenes y alérgenos.", "Los 2 millones de glándulas sudoríparas pueden generar hasta 5 litros de agua diarios, la descamación supone unos 1,5 g de escamas al día y las células de Langerhans actúan como primera línea inmunitaria frente a gérmenes y alérgenos.", "Los 2 millones de glándulas sudoríparas pueden generar hasta 5 litros de agua diarios, la descamación supone unos 400 mg de escamas al día y los queratinocitos presentan antígenos directamente en los ganglios."], "correcta": 2, "explicacion": "El documento detalla unos 2 millones de glándulas sudoríparas (hasta 5 litros/día), 1,5 g de escamas diarias, melanocitos (melanina) y células de Langerhans como primera línea del sistema inmunitario frente a gérmenes y alérgenos."}, {"tema": "2. Sistema tegumentario: partes", "enunciado": "En la organización anatómica del sistema tegumentario se diferencian la piel como órgano principal y las faneras o anexos cutáneos. ¿Cuál de las siguientes comparaciones entre la epidermis, la dermis y la hipodermis resulta estrictamente correcta?", "opciones": ["La epidermis carece de queratinocitos pero posee vasos propios; la dermis forma un estrato fino de grasa que aísla térmicamente; la hipodermis alberga las raíces del pelo y los melanocitos de la capa basal.", "La epidermis es vascular y contiene las glándulas sebáceas; la dermis está formada exclusivamente por tejido adiposo dividido en lobulillos; la hipodermis carece de tejido conectivo y se encarga de la renovación superficial.", "La epidermis y la dermis comparten la ausencia de vasos sanguíneos; la hipodermis es la capa media rica en colágeno y elastina donde se alojan las terminaciones nerviosas y los receptores del dolor.", "La epidermis es avascular y se renueva continuamente; la dermis es la capa media gruesa rica en colágeno y elastina con vasos, nervios, raíces pilosas y glándulas; la hipodermis contiene grasa y tejido conectivo que amortigua y aísla eléctricamente."], "correcta": 3, "explicacion": "Según el apartado 2, la epidermis no tiene vasos sanguíneos y sus queratinocitos se renuevan constantemente; la dermis es media y gruesa con colágeno, elastina, vasos, nervios, raíces del pelo y glándulas; y la hipodermis (tejido subcutáneo) es grasa y tejido conectivo que amortigua y aísla eléctricamente."}, {"tema": "3. Descripción general de las capas de la piel", "enunciado": "Al examinar la superficie epidérmica, la arquitectura fibrilar de la dermis y la organización de la hipodermis en los apuntes, ¿qué conjunto de descripciones es completamente exacto?", "opciones": ["La epidermis tiene un grosor medio de 0,1 mm cubierta por el manto ácido; la dermis presenta haces horizontales de colágeno y elastina en su capa inferior gruesa; la hipodermis divide su grasa en lobulillos mediante cordones conjuntivos.", "La epidermis carece de película superficial de agua y grasa; la dermis dispone sus fibras en haces exclusivamente verticales; la hipodermis solo protege contra la radiación UV sin almacenar energía.", "La epidermis tiene un grosor medio de 1,0 mm cubierta por el estrato córneo vivo; la dermis carece de tejido conjuntivo laxo superior; la hipodermis dispone sus adipocitos sin tabiques ni cordones de tejido conjuntivo.", "La epidermis tiene un grosor medio de 0,1 mm sin células muertas; la dermis superior es más gruesa que la inferior; los hoyuelos celulíticos aparecen cuando se engrosa el manto ácido superficial."], "correcta": 0, "explicacion": "El apartado 3 describe un grosor medio epidérmico de 0,1 mm con el manto ácido (agua y grasa), una dermis con capa superior fina laxa e inferior gruesa con red en haces horizontales, e hipodermis con tejido adiposo en lobulillos separados por cordones de tejido conjuntivo."}, {"tema": "2 y 3. Faneras y capas", "enunciado": "Respecto a la función específica de las faneras o anexos cutáneos en relación con el mantenimiento de la piel y el organismo, señale la opción completamente correcta:", "opciones": ["Tanto el pelo como las uñas producen sebo para mantener el manto ácido; las glándulas sudoríparas ecrinas participan principalmente en la atracción y las sebáceas en la termorregulación.", "El pelo es un filamento de queratina para termorregulación y protección; las uñas son placas endurecidas de queratina que protegen los extremos digitales; las glándulas sebáceas impermeabilizan y lubrican y las sudoríparas apocrinas participan en la atracción.", "El pelo está formado por elastina y participa en la atracción sexual; las uñas son placas de colágeno que impermeabilizan la mano; las glándulas sebáceas regulan la temperatura mediante evaporación.", "Las uñas protegen zonas sensibles mediante células vivas no queratinizadas; el pelo carece de queratina en su estructura; las glándulas sebáceas eliminan urea y amonio al exterior."], "correcta": 1, "explicacion": "En el apartado 2 se asigna al pelo la termorregulación y protección de zonas sensibles (queratina), a las uñas la protección de los extremos de los dedos (placas endurecidas de queratina), a las sebáceas la impermeabilización/lubricación y a las sudoríparas la termorregulación (y atracción en las apocrinas)."}, {"tema": "4. Funciones del sistema tegumentario", "enunciado": "La piel funciona como barrera física, química y biológica frente a agresiones externas. ¿Cuál de los siguientes emparejamientos entre elemento protector y mecanismo de acción coincide exactamente con los apuntes?", "opciones": ["Lípidos de los gránulos lamelares: presentan antígenos en los ganglios; melanina: previene la sequedad epidérmica; sebo: impide la abrasión mecánica mediante puentes disulfuro.", "Queratina: fagocita bacterias en la dermis; células de Langerhans: retrasan la evaporación hídrica; macrófagos dérmicos: presentan antígenos directamente a los queratinocitos basales.", "Uniones estrechas entre queratinocitos: impiden el paso de microorganismos; lípidos de los gránulos lamelares: retrasan la evaporación y dificultan la entrada de agua; sebo: previene la sequedad y contiene sustancias bactericidas.", "Uniones estrechas entre queratinocitos: favorecen el paso de agua; lípidos de los gránulos lamelares: actúan como sustancias bactericidas; sebo: absorbe directamente la radiación ultravioleta."], "correcta": 2, "explicacion": "En el apartado 4 (Protección): las uniones estrechas impiden la entrada de microorganismos, los lípidos de los gránulos lamelares retrasan la evaporación y dificultan la entrada de agua, el sebo previene la sequedad y tiene sustancias bactericidas, la melanina protege frente a UV, las células de Langerhans presentan antígenos a linfocitos T en ganglios y los macrófagos dérmicos fagocitan bacterias y virus."}, {"tema": "4. Funciones del sistema tegumentario", "enunciado": "En la respuesta inmunitaria descrita en la función protectora de la piel, ¿qué división de tareas exacta existe entre las células de Langerhans y los macrófagos de la dermis?", "opciones": ["Las células de Langerhans fagocitan bacterias y virus directamente en la capa córnea, mientras que los macrófagos de la dermis presentan antígenos en la epidermis.", "Ambas células secretan sustancias bactericidas hacia el sebo y carecen de relación con los linfocitos T de los ganglios linfáticos.", "Las células de Langerhans destruyen la radiación UV mediante melanina, mientras que los macrófagos dérmicos activan a los queratinocitos para formar gránulos lamelares.", "Las células de Langerhans presentan los antígenos a los linfocitos T de los ganglios, mientras que los macrófagos de la dermis fagocitan bacterias y virus."], "correcta": 3, "explicacion": "El texto diferencia explícitamente que las células de Langerhans presentan los antígenos a los linfocitos T de los ganglios y los macrófagos de la dermis fagocitan bacterias y virus."}, {"tema": "4. Funciones del sistema tegumentario", "enunciado": "Al analizar la función de excreción y pérdida insensible de agua a través de la piel, ¿qué afirmación es completamente correcta según el documento?", "opciones": ["El sudor elimina agua, sales, CO₂, amonio y urea, y aunque el estrato córneo es impermeable, la piel evapora aproximadamente 400 ml de agua al día.", "El sudor elimina agua, sales, oxígeno, amonio y glucosa, y debido a la permeabilidad del estrato córneo, la piel evapora aproximadamente 1.500 ml de agua al día.", "El sudor elimina CO₂, melanina y queratina disuelta, y la piel evapora aproximadamente 40 ml de agua al día a través de las glándulas sebáceas.", "El sudor elimina exclusivamente agua y sales minerales, y la impermeabilidad del estrato córneo impide cualquier evaporación diaria de agua."], "correcta": 0, "explicacion": "Según el apartado 4 (Excreción y absorción), a través del sudor se eliminan agua, sales, CO₂, amonio y urea, y pese a la impermeabilidad del estrato córneo, la piel evapora unos 400 ml de agua al día."}, {"tema": "4. Funciones del sistema tegumentario", "enunciado": "En la síntesis cutánea de vitamina D, el organismo necesita la acción secuencial de tres compartimentos anatómicos. ¿Qué transformación química ocurre en cada uno según el esquema de los apuntes?", "opciones": ["En la piel los rayos UVA convierten el colesterol en calcifediol [25(OH)D]; en los riñones se forma la pre-D3; en el hígado se produce el calcitriol [1,25(OH)₂D].", "En la piel los rayos UVB convierten el 7-dehidrocolesterol en pre-D3 y vitamina D3 (colecalciferol); en el hígado se forma el calcifediol [25(OH)D]; en los riñones se produce el calcitriol [1,25(OH)₂D].", "En el hígado se forma la pre-D3 a partir de 7-dehidrocolesterol; en la piel los UVB la transforman en calcifediol [25(OH)D]; en los riñones se activa como vitamina D2.", "En la piel los rayos UVB convierten el 7-dehidrocolesterol en calcitriol [1,25(OH)₂D]; en el hígado se transforma en vitamina D2; en los riñones se almacena como colecalciferol."], "correcta": 1, "explicacion": "Piel: UVB → 7-dehidrocolesterol → pre-D3 → vitamina D3 (colecalciferol). Hígado: calcifediol [25(OH)D]. Riñones: calcitriol [1,25(OH)₂D] (forma activa)."}, {"tema": "4. Funciones del sistema tegumentario", "enunciado": "Además de su origen cutáneo mediado por radiación solar, ¿qué otras fuentes y dianas fisiológicas se atribuyen a la vitamina D en los apuntes?", "opciones": ["Solo la vitamina D2 puede proceder de la alimentación, y el calcitriol inhibe la absorción digestiva de calcio para proteger los huesos y el sistema inmune.", "Ni la vitamina D3 ni la D2 pueden obtenerse mediante la dieta, y el calcifediol actúa exclusivamente sobre los melanocitos de la capa basal.", "La vitamina D3 y la D2 pueden proceder también de la alimentación, y la forma activa (calcitriol) favorece la absorción intestinal de calcio y actúa sobre huesos y células inmunes.", "La vitamina D3 obtenida en la dieta sustituye al calcitriol renal y no requiere modificación en el hígado para actuar sobre huesos y células inmunes."], "correcta": 2, "explicacion": "El texto señala que el calcitriol participa en la absorción del calcio de los alimentos a través del tubo digestivo y actúa también sobre huesos y células inmunes, y que las vitaminas D3 y D2 pueden proceder asimismo de la alimentación."}, {"tema": "4. Funciones del sistema tegumentario", "enunciado": "Con respecto a la regulación de la temperatura corporal descrita en las funciones generales del sistema tegumentario, ¿qué mecanismos actúan de forma complementaria ante el calor y el frío?", "opciones": ["La sudoración conserva el calor corporal, la vasodilatación cutánea evita la pérdida térmica y la vasoconstricción cutánea acelera la evaporación.", "La piel regula la temperatura únicamente mediante el calibre de los vasos sanguíneos cutáneos, sin intervención de la sudoración en la disipación térmica.", "La vasoconstricción cutánea se activa ante el calor para enviar sangre a la epidermis, mientras la vasodilatación cutánea se produce ante el frío extremo.", "La sudoración libera calor por evaporación, la vasodilatación cutánea favorece la pérdida de calor y la vasoconstricción cutánea permite conservarlo."], "correcta": 3, "explicacion": "El apartado 4 indica que la sudoración libera calor, la vasodilatación cutánea favorece la pérdida de calor y la vasoconstricción cutánea lo conserva."}, {"tema": "4. Funciones del sistema tegumentario", "enunciado": "Si una persona sufre una alteración que elimina los lípidos liberados por los gránulos lamelares y las uniones estrechas entre queratinocitos, ¿qué consecuencias directas sobre la función barrera se deducen del apartado 4?", "opciones": ["Se incrementa la pérdida de agua por evaporación (riesgo de deshidratación) y se facilita tanto la entrada de agua externa como la penetración de microorganismos.", "Se reduce la evaporación de agua por completo y los macrófagos epidérmicos compensan produciendo sebo bactericida de forma inmediata.", "Se bloquea la síntesis de vitamina D3 en los riñones y aumenta la absorción digestiva de calcio por falta de melanina protectora.", "Se acelera la presentación de antígenos por los queratinocitos basales y disminuye la densidad de receptores sensoriales del dolor."], "correcta": 0, "explicacion": "Los lípidos de los gránulos lamelares retrasan la evaporación y dificultan la entrada de agua, y las uniones estrechas impiden la entrada de microorganismos; su pérdida compromete ambos mecanismos."}, {"tema": "5. Resumen de componentes y funciones", "enunciado": "Según la tabla resumen de componentes y funciones del sistema tegumentario, ¿qué capa aporta simultáneamente elasticidad, nutrición sanguínea y sensibilidad táctil?", "opciones": ["La epidermis, definida como la capa epitelial externa.", "La dermis, definida como la capa conectiva media.", "Las glándulas sebáceas y sudoríparas anexas a la dermis.", "La hipodermis, definida como la capa adiposa profunda."], "correcta": 1, "explicacion": "En la tabla del apartado 5, la dermis (capa conectiva media) tiene como función principal aportar elasticidad, nutrición sanguínea y sensibilidad táctil."}, {"tema": "6. Embriología de la piel", "enunciado": "Tras la fecundación, el cigoto atraviesa una secuencia de estadios embrionarios antes de originar las tres hojas germinativas de las que derivan las capas de la piel. ¿Cuál es el orden exacto de dichos estadios según el apartado 6?", "opciones": ["Mórula, estadios de 2, 4 y 8 células, gastrulación y blástula, originando el ectodermo del que deriva la dermis y el mesodermo de la epidermis.", "Estadios de 2, 4 y 8 células, gástrula, mórula y blástula, originando el endodermo del que proceden los melanocitos y la hipodermis.", "Estadios de 2, 4 y 8 células, mórula, blástula y gastrulación (gástrula temprana y gástrula), originando ectodermo, endodermo y mesodermo.", "Estadios de 2, 4 y 8 células, blástula, mórula y gastrulación (gástrula temprana y gástrula), originando únicamente ectodermo y mesodermo."], "correcta": 2, "explicacion": "El texto señala la secuencia: cigoto → 2, 4 y 8 células → mórula → blástula → gastrulación (gástrula temprana y gástrula) → ectodermo (epidermis), endodermo y mesodermo (dermis)."}, {"tema": "6. Embriología de la piel", "enunciado": "¿De qué origen embrionario específico proceden los melanocitos, las células de Merkel, la epidermis, la dermis y los anexos cutáneos?", "opciones": ["Epidermis del neuroectodermo; melanocitos del mesodermo; dermis e hipodermis del ectodermo; anexos de la interacción entre endodermo y mesodermo.", "Epidermis, dermis e hipodermis del mesodermo; melanocitos y células de Merkel del ectodermo; anexos derivados exclusivamente del peridermo.", "Epidermis y melanocitos del ectodermo; células de Merkel del mesodermo; dermis del endodermo; anexos exclusivamente del neuroectodermo.", "Epidermis del ectodermo; melanocitos y células de Merkel del neuroectodermo; dermis e hipodermis del mesodermo; anexos de la interacción entre ectodermo y mesodermo."], "correcta": 3, "explicacion": "Según el apartado 6: epidermis = ectodermo; melanocitos y células de Merkel = neuroectodermo (cresta neural); dermis e hipodermis (vasos, nervios, músculos) = mesodermo; anexos = interacción ectodermo-mesodermo."}, {"tema": "6. Embriología de la piel", "enunciado": "En la cronología embrionaria temprana (semanas 3 a 11), ¿en qué momento aparecen los vasos sanguíneos mesodérmicos, el peridermo superficial y los fibroblastos?", "opciones": ["En la semana 3 parten ectodermo y mesodermo; en la semana 5 aparecen los vasos; en la semana 7 se forma el peridermo; entre las semanas 8 y 11 se organiza la capa basal y en la 11 surgen los fibroblastos.", "En la semana 3 aparece el peridermo; en la semana 5 surgen los fibroblastos; en la semana 7 se organizan las papilas; en la semana 11 aparecen los primeros vasos sanguíneos.", "En la semana 3 se forman los nervios; en la semana 5 el peridermo; en la semana 7 el folículo piloso; en la semana 11 las células de Merkel.", "En la semana 5 aparecen los melanoblastos; en la semana 7 surge la capa basal; en la semana 8 desaparece el peridermo; en la semana 11 se forma la capa córnea."], "correcta": 0, "explicacion": "La cronología del documento establece: semana 3 (ectodermo y mesodermo), semana 5 (vasos), semana 7 (peridermo sobre la capa basal), semanas 8-11 (organización de la capa basal y papilas) y semana 11 (fibroblastos que producen colágeno y elastina)."}, {"tema": "6. Embriología de la piel", "enunciado": "Avanzando hacia el segundo y tercer trimestre de gestación (semanas 12 a 30), ¿qué hitos corresponden exactamente a las semanas 12, 17, 18, 19-21 y 30?", "opciones": ["Semana 12: células de Merkel y nervios; semana 17: folículo piloso; semana 18: melanoblastos; semanas 19-21: formación del peridermo; semana 30: desaparición del lanugo.", "Semana 12: folículo piloso y melanoblastos; semana 17: papilas dérmicas, crestas epidérmicas y nervios; semana 18: células de Merkel; semanas 19-21: queratinización y desaparición del peridermo; semana 30: capa córnea formada.", "Semana 12: fibroblastos y elastina; semana 17: capa córnea formada; semana 18: desaparición del peridermo; semanas 19-21: células de Merkel; semana 30: aparición de vasos.", "Semana 12: papilas dérmicas y crestas; semana 17: queratinización; semana 18: folículo piloso; semanas 19-21: llegada de melanoblastos; semana 30: desaparición de las células de Merkel."], "correcta": 1, "explicacion": "Exactamente como resume la cronología del apartado 6: S12 (folículo piloso y melanoblastos), S17 (papilas, crestas y nervios), S18 (células de Merkel), S19-21 (queratinización y desaparición del peridermo) y S30 (capa córnea formada)."}, {"tema": "6. Embriología de la piel", "enunciado": "¿Cuál es la relación temporal exacta entre la aparición de los fibroblastos con colágeno, los adipocitos de la hipodermis y las fibras elásticas durante el desarrollo embrionario mensual?", "opciones": ["Los fibroblastos y las fibras elásticas se forman simultáneamente en el 4.º mes, mientras que el colágeno aparece en el 5.º mes.", "Los adipocitos aparecen en el 2.º mes junto con el colágeno, y las fibras elásticas no surgen hasta después del nacimiento.", "Los fibroblastos y el colágeno aparecen en el 2.º y 3.er mes, los adipocitos de la hipodermis a partir del 4.º mes y las fibras elásticas en el 5.º mes.", "Las fibras elásticas aparecen en el 2.º mes, los adipocitos de la hipodermis en el 3.er mes y los fibroblastos con colágeno en el 5.º mes."], "correcta": 2, "explicacion": "En «Desarrollo de la dermis y la hipodermis»: fibroblastos y colágeno (2.º y 3.er mes), adipocitos de la hipodermis (a partir del 4.º mes) y fibras elásticas (5.º mes)."}, {"tema": "6. Embriología de la piel", "enunciado": "Respecto al papel de las dos hojas embrionarias en la formación de los anexos cutáneos (folículos pilosos y glándulas), ¿qué componente dirige el crecimiento y cuál fabrica el producto final?", "opciones": ["Tanto la orquestación del crecimiento como la elaboración del producto final dependen únicamente del neuroectodermo de la cresta neural.", "Los anexos derivan exclusivamente del mesodermo sin invaginación epitelial; la hipodermis orquesta su crecimiento y la epidermis los nutre.", "Los anexos surgen como evaginaciones de la dermis hacia la epidermis; la porción epidérmica orquesta el crecimiento y la dérmica elabora el producto final.", "Los anexos surgen como invaginaciones de la epidermis (ectodermo) hacia la dermis (mesodermo); la porción dérmica orquesta su crecimiento y la porción epidérmica elabora el producto final."], "correcta": 3, "explicacion": "Los anexos se forman por interacciones epitelio-mesenquimales (FGF, Wnt, BMP y Shh) como invaginaciones del ectodermo hacia el mesodermo: la porción dérmica orquesta su crecimiento y la epidérmica elabora el producto final."}, {"tema": "6. Embriología de la piel", "enunciado": "¿Qué cuatro factores de señalización molecular clave se citan en el apartado 6 como mediadores de las interacciones epitelio-mesenquimales en el desarrollo de los anexos?", "opciones": ["FGF, Wnt, BMP y Shh.", "K5, K12, K1 y K10.", "AP-3, Pmel-17, RMC1 y AhR.", "MSH, ACTH, TYR y MMP."], "correcta": 0, "explicacion": "El documento cita textualmente que en las interacciones epitelio-mesenquimales de los anexos intervienen factores clave como FGF, Wnt, BMP y Shh."}, {"tema": "6. Embriología de la piel", "enunciado": "¿Cuál es la composición y función exacta del vernix caseoso al final del desarrollo fetal según los apuntes?", "opciones": ["Un depósito de grasa parda y adipocitos mesenquimales que aísla eléctricamente al feto a partir del cuarto mes.", "Una sustancia protectora compuesta por queratinocitos descamados, lípidos y lanugo (vello fino) que protege la piel fetal del líquido amniótico.", "Una capa temporal de células cúbicas basales denominada peridermo que desaparece en la semana 12 antes de formarse el lanugo.", "Una película de sebo puro y melanina que sustituye a la capa córnea durante los primeros 28 días tras el nacimiento."], "correcta": 1, "explicacion": "Al final del desarrollo, el feto desarrolla el vernix caseoso (queratinocitos descamados, lípidos y lanugo) para proteger la piel fetal del líquido amniótico."}, {"tema": "6. Embriología de la piel", "enunciado": "¿Cómo se denomina en el documento el proceso por el cual un queratinocito originado en la capa basal muere y libera su queratina en la capa córnea, y cómo cambia su duración con la edad y en la psoriasis?", "opciones": ["Se denomina queratohialinización; dura de media 7-9 días en condiciones normales y se alarga a 28 días en la psoriasis.", "Se denomina «apoptosis por diferenciación»; dura de media 14 días, se mantiene constante con la edad y se frena a 8 semanas en la psoriasis.", "Se denomina «apoptosis por diferenciación»; dura de media 28 días, se enlentece hasta unas 8 semanas con la edad y se acelera a 7-9 días en la psoriasis.", "Se denomina secreción citocrina; dura de media 8 semanas, se acelera a 28 días con la edad y dura 7-9 días en el recién nacido sano."], "correcta": 2, "explicacion": "El proceso de queratinización o «apoptosis por diferenciación» dura 28 días de media, se enlentece con la edad (hasta unas 8 semanas) y está acelerado en la psoriasis (7-9 días)."}, {"tema": "6. Embriología de la piel", "enunciado": "Sobre el origen embrionario del estrato basal, los melanoblastos y las células de Merkel en la epidermis, señale el enunciado correcto:", "opciones": ["El peridermo da origen a las células de Merkel en la semana 7 y luego desaparece definitivamente en la semana 30.", "Tanto los queratinocitos como los melanoblastos y las células de Langerhans derivan del ectodermo sin intervención de la cresta neural.", "Los queratinocitos basales derivan del mesodermo, los melanoblastos migran en la semana 18 y las células de Merkel lo hacen en la semana 12.", "Los queratinocitos basales derivan del ectodermo, mientras que los melanoblastos (semana 12) y las células de Merkel (semana 18) migran desde la cresta neural (neuroectodermo)."], "correcta": 3, "explicacion": "Los melanoblastos llegan desde la cresta neural en la semana 12 y las células de Merkel en la semana 18; ambos son de origen neuroectodérmico."}, {"tema": "7. Histología de la piel", "enunciado": "En términos de clasificación epitelial básica, ¿cómo se define histológicamente la epidermis y qué diferencia en el número de estratos existe entre la piel fina y la piel gruesa?", "opciones": ["Es un epitelio plano estratificado queratinizado o cornificado, con 4 estratos en la piel fina y 5 estratos en la piel gruesa (palmas y plantas).", "Es un epitelio plano estratificado no queratinizado que solo añade estrato córneo en las zonas sometidas a fricción.", "Es un epitelio plano simple cornificado en la piel fina y pseudoestratificado en las palmas de las manos y plantas de los pies.", "Es un epitelio cilíndrico estratificado queratinizado, con 5 estratos en la piel fina y 4 estratos en la piel gruesa."], "correcta": 0, "explicacion": "La epidermis es un epitelio plano estratificado queratinizado o cornificado: 4 estratos en la piel fina y 5 en la piel gruesa (por la presencia del estrato lúcido)."}, {"tema": "7. Histología de la piel", "enunciado": "Al comparar la tabla de piel delgada frente a piel gruesa, ¿qué combinación de grosor epidérmico, rebordes epidérmicos y anexos corresponde exclusivamente a la piel delgada?", "opciones": ["Grosor epidérmico de 0,6 a 4,5 mm, presencia de rebordes epidérmicos, ausencia de folículos pilosos y glándulas sebáceas, y mayor número de glándulas sudoríparas.", "Grosor epidérmico de 0,10 a 0,15 mm, ausencia de rebordes epidérmicos, presencia de folículos pilosos, músculos erectores y glándulas sebáceas, y menor número de glándulas sudoríparas y receptores.", "Grosor epidérmico de 0,10 a 0,15 mm, presencia de estrato lúcido y rebordes epidérmicos, y ausencia de glándulas sebáceas.", "Grosor epidérmico de 0,10 a 0,15 mm, ausencia de estrato granuloso, presencia de folículos pilosos y mayor cantidad de receptores sensoriales que la piel gruesa."], "correcta": 1, "explicacion": "La piel delgada mide 0,10-0,15 mm, no tiene estrato lúcido ni rebordes epidérmicos (papilas escasas), sí posee folículos pilosos, músculos erectores y glándulas sebáceas, y tiene menos glándulas sudoríparas y receptores."}, {"tema": "7. Histología de la piel", "enunciado": "¿Cuál de las siguientes localizaciones anatómicas corresponde de forma exacta a la distribución de la piel gruesa según la tabla comparativa del apartado 7?", "opciones": ["Todo el cuerpo excepto los párpados, las mejillas y los labios.", "Únicamente los talones y la yema del pulgar, estando ausente en el resto de los dedos.", "Palmas de las manos, superficie palmar de los dedos y plantas de los pies.", "Palmas de las manos, dorso de las manos y plantas de los pies."], "correcta": 2, "explicacion": "La piel gruesa se distribuye en las palmas de las manos, la superficie palmar de los dedos y las plantas de los pies."}, {"tema": "7. Histología de la piel", "enunciado": "¿Por qué la piel gruesa presenta rebordes epidérmicos marcados a diferencia de la piel delgada?", "opciones": ["Porque sus glándulas sebáceas invaginan continuamente el estrato córneo.", "Porque alberga abundantes folículos pilosos y músculos erectores que traccionan hacia arriba.", "Porque carece de estrato lúcido y sus queratinocitos basales no realizan mitosis.", "Porque posee papilas dérmicas bien desarrolladas y más numerosas."], "correcta": 3, "explicacion": "La tabla del apartado 7 indica que en la piel gruesa sí hay rebordes epidérmicos debido a las papilas dérmicas bien desarrolladas y más numerosas."}, {"tema": "7. Histología de la piel", "enunciado": "En el estudio del estrato basal (germinativo) con tinción de hematoxilina-eosina, ¿qué morfología celular y qué causa química explican su aspecto de línea basófila?", "opciones": ["Es una sola capa de células cúbicas o cilíndricas en mitosis continua con núcleos grandes; los núcleos densos y los ribosomas captan la hematoxilina produciendo una línea morada.", "Es una sola capa de células planas anucleadas; la eleidina retráctil se tiñe de morado con la hematoxilina.", "Son 5-10 capas de células poliédricas con desmosomas; la queratina compacta capta la eosina produciendo una banda rosada intensa.", "Son 3-5 capas de células con gránulos lamelares de Odland; los lípidos extracelulares producen basofilia con la eosina."], "correcta": 0, "explicacion": "El estrato basal es una sola capa de células cúbicas o cilíndricas en mitosis continua; se ve como una línea basófila (morada) porque los núcleos densos y los ribosomas se tiñen con hematoxilina."}, {"tema": "7. Histología de la piel", "enunciado": "En una micrografía electrónica del estrato espinoso, ¿qué estructuras explican su nombre clásico y qué rasgo morfológico distingue a sus células respecto a las del estrato basal?", "opciones": ["Tiene 1-2 capas de células cúbicas más pequeñas que las basales, unidas a la lámina basal mediante hemidesmosomas sin desmosomas.", "Tiene 5-10 capas de células poliédricas de mayor tamaño que las basales, con evaginaciones citoplasmáticas («espinas») unidas entre sí por desmosomas.", "Tiene 3-5 capas de células planas con gránulos de queratohialina basófila unidas por uniones estrechas u ocluyentes.", "Tiene una sola capa de células cilíndricas llenas de eleidina que carecen de evaginaciones citoplasmáticas."], "correcta": 1, "explicacion": "El estrato espinoso consta de 5-10 capas de células poliédricas mayores que las basales; sus evaginaciones citoplasmáticas («espinas») se unen mediante desmosomas."}, {"tema": "7. Histología de la piel", "enunciado": "¿Cuál de las siguientes afirmaciones sobre el grosor y los orgánulos característicos del estrato granuloso es estrictamente verdadera?", "opciones": ["Tiene 5-10 células de espesor tanto en piel fina como gruesa; es la primera capa de células muertas anucleadas y carece de gránulos basófilos.", "Tiene 3-5 células en piel fina y 1-2 en piel gruesa; los cuerpos de Odland liberan melanina al medio extracelular por secreción citocrina.", "Tiene 1-2 células de espesor en piel fina y 3-5 en piel gruesa; es la última capa de queratinocitos vivos y contiene gránulos de queratohialina (profilagrina), cuerpos de Odland y uniones estrechas.", "Carece de uniones ocluyentes y sus gránulos de queratohialina contienen únicamente eleidina eosinófila."], "correcta": 2, "explicacion": "El estrato granuloso es la capa más superficial no queratinizada y la última con queratinocitos vivos (1-2 células en piel fina, 3-5 en gruesa); posee gránulos de queratohialina (basofilia intensa, profilagrina), gránulos lamelares/cuerpos de Odland y uniones estrechas u ocluyentes."}, {"tema": "7. Histología de la piel", "enunciado": "Sobre el estrato lúcido y el estrato córneo en cortes histológicos de piel gruesa, señale la opción exacta:", "opciones": ["Ambos estratos contienen queratinocitos vivos que se dividen por mitosis continua y se tiñen intensamente de morado con hematoxilina.", "El estrato lúcido es la capa más profunda de la epidermis y contiene gránulos de queratohialina; el estrato córneo conserva sus núcleos en la piel gruesa.", "El estrato córneo es igual de delgado en la piel fina y en la gruesa; el estrato lúcido se observa en toda la superficie corporal excepto en palmas y plantas.", "El estrato córneo está formado por células sin núcleo ni organelas llenas de queratina y cubiertas por lípidos; el estrato lúcido es una subdivisión suya de células retráctiles poco teñidas con eleidina."], "correcta": 3, "explicacion": "El estrato córneo contiene células anucleadas sin organelas llenas de queratina y recubiertas de lípidos (más grueso en piel gruesa); el estrato lúcido es una subdivisión suya, retráctil, poco teñida (eleidina) y exclusiva de la piel gruesa."}, {"tema": "7. Histología de la piel", "enunciado": "En relación con los cuatro tipos celulares de la epidermis, ¿qué población representa el 90%, cuál el 5% y cuál se considera de número constante entre todas las personas?", "opciones": ["Queratinocitos: 90%; melanocitos: 5% y de número igual en todas las personas (unidad melánica epidérmica).", "Queratinocitos: 90%; células de Merkel: 5% y responsables del color de la piel y los ojos.", "Queratinocitos: 80%; células de Langerhans: 5% y de número igual en todas las personas.", "Melanocitos: 90%; queratinocitos: 5% y variables según la exposición solar anual."], "correcta": 0, "explicacion": "Los queratinocitos son el 90% (ectodermo) y los melanocitos el 5% (neuroectodermo), cuyo número es igual en todas las personas (unidad melánica epidérmica)."}, {"tema": "7. Histología de la piel", "enunciado": "¿En qué estrato epidérmico se localizan principalmente las células de Langerhans y cómo se visualizan en cortes de rutina frente a técnicas especiales?", "opciones": ["En el estrato córneo; con tinción habitual carecen de núcleo y se confunden con los corneocitos eosinófilos.", "En el estrato espinoso; con tinción habitual muestran citoplasma muy claro («vacuolado») y sus dendritas requieren inmunohistoquímica específica para teñirse bien.", "En el estrato granuloso; con tinción habitual muestran intensa basofilia por sus gránulos de queratohialina.", "En la capa basal; con tinción habitual muestran gránulos marrones de melanina y no requieren inmunohistoquímica para ver sus prolongaciones."], "correcta": 1, "explicacion": "Las células de Langerhans (mesodermo) se localizan en el estrato espinoso; en tinción habitual se ven con citoplasma claro («vacuolado») y sus dendritas solo se tiñen bien con inmunohistoquímica específica."}, {"tema": "7. Histología de la piel", "enunciado": "¿Qué estructura anatómica se une a la base de la célula de Merkel para formar un conjunto mecanorreceptor funcional en la epidermis?", "opciones": ["Un corpúsculo encapsulado con aspecto de láminas de cebolla en la dermis papilar.", "Un desmosoma de cadherinas unido directamente a un queratinocito del estrato espinoso.", "Una terminación nerviosa ensanchada denominada disco de Merkel.", "Una prolongación dendrítica cargada de melanosomas del melanocito vecino."], "correcta": 2, "explicacion": "Las células de Merkel (capa basal, neuroectodermo) se conectan en su base con una terminación nerviosa ensanchada, el disco de Merkel, formando un conjunto mecanorreceptor."}, {"tema": "7. Histología de la piel", "enunciado": "¿Mediante qué mecanismo exacto desprenden los melanocitos la melanina hacia los queratinocitos vecinos según el apartado 7?", "opciones": ["Mediante secreción merocrina simple a través de poros independientes hacia el estrato córneo.", "Mediante secreción holocrina: el melanocito completo se destruye por apoptosis y libera su pigmento.", "Mediante difusión pasiva de tirosina libre desde la dermis papilar hacia la membrana vítrea.", "Mediante secreción citocrina: los queratinocitos vecinos fagocitan las prolongaciones digitadas del melanocito."], "correcta": 3, "explicacion": "Los melanocitos presentan digitaciones entre los queratinocitos basales y desprenden la melanina por secreción citocrina (los queratinocitos vecinos fagocitan las prolongaciones del melanocito)."}, {"tema": "7. Histología de la piel", "enunciado": "Si una biopsia de piel muestra un estrato granuloso de 1 sola célula de espesor, ausencia de estrato lúcido y presencia de un folículo piloso con glándula sebácea asociada, ¿de qué tipo de piel procede?", "opciones": ["De piel fina (delgada), típica de todo el cuerpo salvo palmas, cara palmar de dedos y plantas.", "De piel gruesa, típica de las palmas de las manos y las plantas de los pies.", "De una mucosa oral masticatoria sometida a ortoqueratinización pura.", "De un corte exclusivamente de dermis reticular sin representación epidérmica."], "correcta": 0, "explicacion": "Estrato granuloso de 1-2 células, ausencia de estrato lúcido y presencia de folículo piloso y glándula sebácea son rasgos propios de la piel fina (delgada)."}, {"tema": "7. Histología de la piel", "enunciado": "¿Qué origen embrionario comparten los melanocitos y las células de Merkel que los distingue de los queratinocitos y de las células de Langerhans?", "opciones": ["Melanocitos y células de Merkel derivan del mesodermo; queratinocitos del neuroectodermo; células de Langerhans del ectodermo.", "Melanocitos y células de Merkel derivan del neuroectodermo; queratinocitos del ectodermo; células de Langerhans del mesodermo.", "Todos derivan del ectodermo excepto los queratinocitos, que proceden del mesodermo.", "Melanocitos y células de Langerhans derivan del neuroectodermo; queratinocitos y células de Merkel del mesodermo."], "correcta": 1, "explicacion": "Epidermis/queratinocitos: ectodermo. Melanocitos y células de Merkel: neuroectodermo. Células de Langerhans: mesodermo."}, {"tema": "8. Queratinización y melanogénesis", "enunciado": "¿Qué aminoácido es el principal componente de la queratina y qué enlace químico derivado de su contenido en azufre confiere fuerza y resistencia a la piel, el cabello y las uñas?", "opciones": ["La tirosina, cuyo azufre forma puentes de hidrógeno.", "La loricrina, cuyo calcio forma enlaces iónicos.", "La cisteína, cuyo azufre forma puentes disulfuro.", "La filagrina, cuyo fósforo forma enlaces peptídicos."], "correcta": 2, "explicacion": "La cisteína es el principal componente de la queratina; su contenido en azufre permite formar puentes disulfuro que dan fuerza y resistencia."}, {"tema": "8. Queratinización y melanogénesis", "enunciado": "En la vista panorámica y el corte de piel fina que ilustran la queratinización en los apuntes, ¿cómo se tiñen las células del estrato córneo maduro y qué diferencia muestra la interfase dermoepidérmica?", "opciones": ["El estrato córneo aparece intensamente basófilo (morado) con núcleos picnóticos; la dermis inferior es puramente celular sin fibras de colágeno.", "Tanto la epidermis basal como el estrato córneo maduro mantienen la misma forma cúbica y el mismo núcleo basófilo.", "El estrato córneo carece de queratina compacta y se tiñe de blanco por disolución de grasa; la epidermis se presenta como una red laxa rosada.", "El estrato córneo aparece como láminas delgadas y eosinófilas (rosadas) sin núcleo; la interfase muestra el contraste entre la epidermis morada puramente celular y la red fibrilar de colágeno inferior."], "correcta": 3, "explicacion": "El documento describe: epidermis morada puramente celular frente a red fibrilar de colágeno inferior, y un estrato córneo maduro con láminas delgadas y eosinófilas (rosadas) anucleadas llenas de queratina compacta."}, {"tema": "8. Queratinización y melanogénesis", "enunciado": "En el esquema molecular de la queratinización, ¿qué proteínas de unión y qué pareja de queratinas caracterizan exactamente al estrato basal (según la presentación del PDF)?", "opciones": ["Queratinas K5 y K12 (en la bibliografía clásica K5/K14), hemidesmosomas con integrinas hacia la lámina basal y desmosomas con cadherinas entre células.", "Queratinas K1 y K10, hemidesmosomas con cadherinas hacia la lámina basal y cuerpos de Odland.", "Queratinas K5 y K14 exclusivamente, uniones estrechas u ocluyentes y matriz lipídica intercelular.", "Queratinas K2 y K11, filagrina en forma de profilagrina y envoltura cornificada de loricrina."], "correcta": 0, "explicacion": "En el estrato basal se expresan K5 y K12 (señalando K5/K14 en la bibliografía clásica), con anclaje a la lámina basal por hemidesmosomas (integrinas) y uniones intercelulares por desmosomas (cadherinas)."}, {"tema": "8. Queratinización y melanogénesis", "enunciado": "¿Qué parejas de queratinas y qué eventos moleculares secuenciales distinguen al estrato espinoso del estrato granuloso?", "opciones": ["Estrato espinoso: queratinas K2 y K11 con profilagrina y loricrina; estrato granuloso: queratinas K1 y K10 con hemidesmosomas.", "Estrato espinoso: queratinas K1 y K10 con aparición de cuerpos de Odland (lípidos); estrato granuloso: queratinas K2 y K11 con profilagrina, loricrina y liberación de gránulos lamelares.", "Estrato espinoso: queratinas K5 y K12 con liberación de lípidos; estrato granuloso: queratinas K1 y K10 con corneocitos muertos.", "Ambos estratos expresan K5 y K12 y carecen de gránulos de queratohialina o cuerpos de Odland."], "correcta": 1, "explicacion": "Estrato espinoso: K1 y K10 + aparición de cuerpos de Odland. Estrato granuloso: K2 y K11 + gránulos de queratohialina (profilagrina, loricrina) + liberación de lípidos de los gránulos lamelares."}, {"tema": "8. Queratinización y melanogénesis", "enunciado": "En el modelo de «ladrillos y cemento» del estrato córneo, ¿qué estructura corresponde a cada elemento y qué proteína forma la matriz macrofibrilar que aplana la célula?", "opciones": ["Los «ladrillos» son los lípidos intercelulares y el «cemento» son los corneocitos; la cisteína impide la agregación de queratina.", "Los «ladrillos» son los gránulos de queratohialina y el «cemento» son los desmosomas; la loricrina disuelve la queratina en la capa basal.", "Los «ladrillos» son los corneocitos y el «cemento» es la matriz lipídica intercelular; la filagrina agrega la queratina y aplana la célula formando la matriz macrofibrilar.", "Los «ladrillos» son los hemidesmosomas y el «cemento» es el manto ácido; la profilagrina mantiene el núcleo intacto en los corneocitos."], "correcta": 2, "explicacion": "Según el modelo de «ladrillos y cemento»: ladrillos = corneocitos; cemento = matriz lipídica intercelular. La filagrina provoca la agregación de la queratina y el aplanamiento celular."}, {"tema": "8. Queratinización y melanogénesis", "enunciado": "¿Qué proteína conforma específicamente la «envoltura cornificada» que rodea la matriz macrofibrilar de filagrina y queratina en el estrato córneo?", "opciones": ["La tirosinasa.", "La integrina.", "La cadherina.", "La loricrina."], "correcta": 3, "explicacion": "El texto señala textualmente que a la matriz macrofibrilar de filagrina más queratina se suma la «envoltura cornificada» formada por loricrina."}, {"tema": "8. Queratinización y melanogénesis", "enunciado": "Si una mutación impidiera la liberación por exocitosis de los cuerpos de Odland en el estrato granuloso pero mantuviera intacta la síntesis de queratina, ¿qué componente del modelo «ladrillos y cemento» fallaría directamente?", "opciones": ["El «cemento» (la matriz lipídica intercelular), comprometiendo la barrera frente al agua.", "La expresión de queratinas K5 y K12 en las células cúbicas del estrato germinativo.", "Los hemidesmosomas basales de integrinas, desprendiendo la epidermis de la dermis.", "Los «ladrillos» (los corneocitos anucleados), impidiendo que las células se carguen de queratina."], "correcta": 0, "explicacion": "Los cuerpos de Odland (gránulos lamelares) liberan lípidos al medio extracelular por exocitosis, formando la matriz lipídica intercelular («cemento») que actúa como barrera hídrica."}, {"tema": "8. Queratinización y melanogénesis", "enunciado": "¿En qué orgánulo especializado se sintetiza la melanina, de qué estructura celular deriva dicho orgánulo y cuáles son las tres fases generales de la melanogénesis?", "opciones": ["En los lisosomas (derivados de la membrana basal); sus tres fases son la fagocitosis, la oxidación lipídica y la secreción holocrina.", "En los melanosomas (derivados del aparato de Golgi); sus tres fases son la génesis del melanosoma, la síntesis de la melanina y el transporte del pigmento.", "En los cuerpos de Odland (derivados de las mitocondrias); sus tres fases son la mitosis basal, la agregación de filagrina y el anclaje en dendritas.", "En los gránulos de queratohialina (derivados del retículo liso); sus tres fases son la exocitosis, la queratinización y la descamación."], "correcta": 1, "explicacion": "La melanogénesis ocurre dentro de los melanosomas (derivados del aparato de Golgi) en los melanocitos y comprende tres fases: génesis del melanosoma, síntesis de la melanina y transporte del pigmento."}, {"tema": "8. Queratinización y melanogénesis", "enunciado": "Respecto a la biosíntesis enzimática de los dos tipos de melanina, ¿qué aminoácido precursor y qué enzima inician la ruta, y qué intermediarios llevan a eumelanina o feomelanina?", "opciones": ["La tirosina es transformada por la kinesina en melanosoma I y II; la eumelanina requiere azufre y la feomelanina carece de cisteína.", "El colesterol es oxidado por la tirosinasa en dopa y melanocortina; la dopa se transforma directamente en calcitriol.", "La tirosina es transformada por la tirosinasa en dopa y dopaquinona; la dopaquinona deriva en eumelanina (marrón-negra) o en feomelanina (amarillo-rojiza, con azufre/cisteína).", "La cisteína es transformada por la AP-3 en dopaquinona y Pmel-17; esta deriva únicamente en eumelanina amarilla."], "correcta": 2, "explicacion": "La tirosinasa oxida la tirosina a dopa y dopaquinona; a partir de la dopaquinona se forma eumelanina (negro/marrón) o feomelanina (amarillo/rojo, rica en azufre/cisteína)."}, {"tema": "8. Queratinización y melanogénesis", "enunciado": "¿Qué diferencia bioquímica y funcional existe entre los melanosomas de la piel más oscura y los de la piel más clara, teniendo en cuenta que el número de melanocitos es similar en ambos?", "opciones": ["En la piel más clara los melanosomas no se transfieren a los queratinocitos y carecen por completo de aparato de Golgi.", "En la piel más oscura la enzima tirosinasa está inactivada desde el estadio I, mientras en la clara permanece activa en los corneocitos.", "En la piel más oscura los melanosomas son menos numerosos pero más pequeños, se degradan más rápido y se agrupan sobre el núcleo.", "En la piel más oscura los melanosomas son más numerosos, más grandes, se degradan más lentamente y se reparten por el citoplasma; en la clara se agrupan."], "correcta": 3, "explicacion": "Según los apuntes, en la piel más oscura hay más melanosomas y de mayor tamaño, su degradación es más lenta y se reparten por el citoplasma (en la piel clara se agrupan)."}, {"tema": "8. Queratinización y melanogénesis", "enunciado": "En la respuesta hormonal a la radiación ultravioleta que induce el bronceado, ¿qué hormonas melanocortinas se liberan y con qué dos enfermedades endocrinas clásicas relaciona el documento esta vía?", "opciones": ["MSH y ACTH; las situaciones clínicas relacionadas citadas son la enfermedad de Addison y la enfermedad de Cushing.", "Insulina y glucagón; las situaciones clínicas relacionadas citadas son el melasma y la aplasia cutis.", "Estrógenos y testosterona; las situaciones clínicas relacionadas citadas son la psoriasis y la ictiosis.", "TSH y GH; las situaciones clínicas relacionadas citadas son el vitíligo y el albinismo."], "correcta": 0, "explicacion": "El texto señala que la radiación UV libera melanocortinas (MSH o ACTH) y menciona como situaciones clínicas relacionadas la enfermedad de Addison y la enfermedad de Cushing."}, {"tema": "8. Queratinización y melanogénesis", "enunciado": "Además de la capa basal epidérmica, ¿en qué otras localizaciones anatómicas residen los melanocitos y qué función se les atribuye en la úvea y las leptomeninges?", "opciones": ["Glándulas sudoríparas ecrinas, iris, vestíbulo nasal, piamadre y mucosa oral.", "Matriz del folículo piloso, úvea (iris y cuerpo ciliar, protección oxidativa), cóclea (audición), leptomeninges (protección oxidativa) y mesenterio intestinal.", "Cutícula del tallo piloso, córnea, tímpano, duramadre y mucosa gástrica.", "Glándulas sebáceas, cristalino, cóclea, pleura visceral y mesenterio intestinal."], "correcta": 1, "explicacion": "El documento enumera: capa basal de la epidermis, folículo piloso (matriz), úvea (iris y cuerpo ciliar: protección oxidativa), cóclea (audición), leptomeninges (protección oxidativa) y mesenterio intestinal."}, {"tema": "8. Queratinización y melanogénesis", "enunciado": "Ordene correctamente las seis etapas secuenciales de la melanogénesis descritas en los apuntes:", "opciones": ["1) Fagocitosis por el queratinocito, 2) formación del melanosoma, 3) melanización, 4) transporte, 5) degradación, 6) eliminación.", "1) Melanización, 2) formación del melanosoma, 3) degradación en fagolisosoma, 4) transporte por dendritas, 5) eliminación, 6) transferencia.", "1) Formación del melanosoma, 2) melanización, 3) transporte por dendritas, 4) transferencia por fagocitosis al queratinocito, 5) degradación en fagolisosoma (sobre el núcleo), 6) eliminación de la melanina.", "1) Formación del melanosoma, 2) transporte por dendritas, 3) melanización en el queratinocito, 4) fagocitosis, 5) eliminación, 6) degradación."], "correcta": 2, "explicacion": "Las 6 etapas son: 1. Formación del melanosoma (Golgi/RE), 2. Melanización (tirosinasa/melanocortina), 3. Transporte por dendritas (kinesina, dineína, miosina-Va), 4. Transferencia (fagocitosis), 5. Degradación (fagolisosoma; melanina sobre el núcleo), 6. Eliminación."}, {"tema": "8. Queratinización y melanogénesis", "enunciado": "En los cuatro estadios de maduración del melanosoma, ¿qué caracteriza exactamente al estadio I frente al estadio IV?", "opciones": ["En el estadio I se inactiva la tirosinasa; en el estadio IV se vacía el pigmento para volver a empezar el ciclo.", "En el estadio I llega la tirosinasa desde el Golgi y empieza la feomelanina; en el estadio IV se forma la matriz fibrilar con Pmel-17.", "En el estadio I se activa la síntesis de eumelanina mediante RMC1; en el estadio IV se fusiona directamente con el lisosoma del melanocito.", "En el estadio I es una vesícula vacía y esférica con la proteína estructural Pmel-17; en el estadio IV está maduro y lleno de melanina, listo para transporte, con la tirosinasa inactivada."], "correcta": 3, "explicacion": "Estadio I: vesícula vacía esférica sin melanina con Pmel-17. Estadio II: llega tirosinasa, matriz fibrilar, comienza feomelanina. Estadio III: síntesis de eumelanina. Estadio IV: lleno de melanina, listo para transporte, tirosinasa inactivada."}, {"tema": "8. Queratinización y melanogénesis", "enunciado": "¿Qué proteína interviene en la fusión de vesículas durante la génesis del melanosoma y qué receptor determina si se sintetiza eumelanina o feomelanina?", "opciones": ["La proteína AP-3 interviene en la fusión de vesículas, y el receptor de melanocortina 1 (RMC1) determina la producción de eumelanina (oscuro) o feomelanina (claro).", "La proteína miosina-Va fusiona las vesículas del Golgi, y la cadherina decide si el pigmento será marrón o rojizo.", "La proteína Pmel-17 interviene en la fusión de vesículas, y el receptor AhR determina la síntesis de eumelanina o feomelanina.", "La profilagrina fusiona las vesículas lipídicas, y la kinesina decide la activación de la tirosinasa."], "correcta": 0, "explicacion": "Según el apartado 8: para la fusión de vesículas interviene la proteína AP-3, y el receptor de melanocortina 1 (RMC1) determina si el melanosoma produce eumelanina o feomelanina."}, {"tema": "8. Queratinización y melanogénesis", "enunciado": "Sobre el transporte intracelular de los melanosomas a lo largo de las dendritas y su posterior degradación en el queratinocito, señale la opción completamente exacta:", "opciones": ["El ovillo melánico se sitúa en la base celular lejos del núcleo y se elimina únicamente por la orina sin descamación.", "Kinesina y dineína mueven los melanosomas hacia las dendritas, miosina-Va los fija cerca de la membrana y en el queratinocito el fagolisosoma libera el ovillo melánico sobre el núcleo para proteger el ADN.", "Kinesina y miosina-Va destruyen la membrana del melanosoma dentro del melanocito para que la melanina libre pase sin vesículas al queratinocito.", "Miosina-Va mueve los melanosomas desde el Golgi hacia las dendritas, kinesina los destruye en el fagolisosoma y dineína los elimina por vía linfática."], "correcta": 1, "explicacion": "Kinesina y dineína transportan hacia las dendritas, miosina-Va fija cerca de la membrana plasmática; en el queratinocito el melanosoma se fusiona con el lisosoma (fagolisosoma) y el ovillo melánico migra sobre el núcleo para proteger el ADN de los rayos UV."}, {"tema": "8. Queratinización y melanogénesis", "enunciado": "¿Cómo se elimina finalmente la melanina del organismo una vez transferida a los queratinocitos según el documento?", "opciones": ["Mediante degradación completa en los fibroblastos de la dermis papilar sin llegar nunca al estrato córneo.", "Exclusivamente mediante la excreción renal en forma de urea y amonio a través del sudor.", "Principalmente mediante la descamación de los corneocitos, y una parte es eliminada por vía linfática desde la dermis.", "A través de la secreción holocrina de las glándulas sebáceas hacia el infundíbulo piloso."], "correcta": 2, "explicacion": "El apartado 8 especifica que la eliminación de la melanina se produce a través de la descamación de los corneocitos y que parte es eliminada por vía linfática desde la dermis."}, {"tema": "8. Queratinización y melanogénesis", "enunciado": "Además de la radiación UV y las hormonas α-MSH y ACTH, ¿qué receptor media la influencia de la contaminación atmosférica y otros factores ambientales sobre la melanogénesis?", "opciones": ["La proteína Pmel-17.", "La integrina basal.", "El receptor RMC1.", "El receptor AhR."], "correcta": 3, "explicacion": "El texto señala que la contaminación atmosférica y otros factores ambientales también pueden influir en la producción de melanina a través del receptor AhR."}, {"tema": "8. Queratinización y melanogénesis", "enunciado": "Respecto a la medicación y tratamientos que alteran la melanogénesis, ¿cuál de los siguientes grupos contiene exclusivamente agentes que producen hiperpigmentación?", "opciones": ["Cloroquina, ciclofosfamida y melanotán (análogo de la melanocortina).", "Cloroquina, hidroquinona y láser.", "Ciclofosfamida, retinoides y melanotán.", "Hidroquinona, retinoides y ácido tranexámico."], "correcta": 0, "explicacion": "Producen hiperpigmentación: cloroquina, ciclofosfamida y melanotán. Producen hipopigmentación: hidroquinona, retinoides, láser y ácido tranexámico."}, {"tema": "8. Queratinización y melanogénesis", "enunciado": "En la clasificación de fototipos cutáneos, ¿qué respuesta al sol, rasgos físicos y protección (FPS) corresponden exactamente al fototipo III frente al fototipo I?", "opciones": ["Fototipo III: siempre se quema y nunca se broncea, FPS 50; fototipo I: tipo nórdico alpino, FPS 30.", "Fototipo III: tipo nórdico alpino, a veces se quema y generalmente se broncea, FPS 30 (máxima); fototipo I: ojos/pelo claros y piel muy blanca, siempre se quema y nunca se broncea, FPS 50 (ultra).", "Fototipo III: piel negra, casi nunca se quema, FPS 20; fototipo I: ojos y pelo oscuros, siempre se broncea, FPS 30.", "Fototipo III: ojos azules o pardos, casi siempre se quema, FPS 50 (ultra); fototipo I: piel marrón, rara vez se quema, FPS 20."], "correcta": 1, "explicacion": "Según la tabla: I (siempre se quema, nunca se broncea, ojos/pelo claros, piel muy blanca) → FPS 50 (ultra); III (a veces se quema, generalmente se broncea, tipo nórdico alpino) → FPS 30 (máxima)."}, {"tema": "8. Queratinización y melanogénesis", "enunciado": "De acuerdo con la tabla de fototipos cutáneos del documento, ¿qué FPS recomendado comparten los fototipos IV y V y qué indica la tabla para el fototipo VI?", "opciones": ["Fototipo IV: FPS 30; fototipo V: FPS 20; fototipo VI: FPS 50.", "Fototipos IV y V: FPS 30 (máxima); fototipo VI: FPS 15.", "Fototipos IV y V: FPS 20 (moderada); fototipo VI: ninguna (indicado: 20).", "Fototipos IV, V y VI no requieren ningún tipo de protección solar en ningún caso."], "correcta": 2, "explicacion": "En la tabla: IV y V → FPS 20 (moderada); VI → Ninguna (indicado: 20)."}, {"tema": "8. Queratinización y melanogénesis", "enunciado": "Si una mujer embarazada presenta hiperpigmentación facial agravada por el sol, mientras otro paciente presenta máculas despigmentadas por destrucción autoinmune de melanocitos y un tercero mutación en el gen TYR, ¿qué diagnóstico corresponde a cada uno?", "opciones": ["Vitíligo, albinismo y melasma, respectivamente.", "Melasma, albinismo y vitíligo, respectivamente.", "Albinismo, melasma y vitíligo, respectivamente.", "Melasma, vitíligo y albinismo, respectivamente."], "correcta": 3, "explicacion": "Melasma: aumento de melanina por estrógenos, progesterona y UV. Vitíligo: pérdida autoinmune de melanocitos. Albinismo: defecto en la producción de melanina por mutaciones en el gen TYR (tirosinasa)."}];
+const LETTERS = ["A", "B", "C", "D"];
+const STORAGE_KEY = "examen_merchi_piel_bloque1_60";
+let answers = {};
+let submitted = false;
+
+function loadState() {
+ try {
+ const saved = localStorage.getItem(STORAGE_KEY);
+ if (saved) answers = JSON.parse(saved);
+ } catch (e) {}
+}
+
+function saveState() {
+ try {
+ localStorage.setItem(STORAGE_KEY, JSON.stringify(answers));
+ } catch (e) {}
+}
+
+function updateProgress() {
+ const count = Object.keys(answers).length;
+ document.getElementById("progressText").textContent = `Respondidas: ${count} / ${QUESTIONS.length}`;
+}
+
+function renderQuiz() {
+ const form = document.getElementById("quizForm");
+ form.innerHTML = "";
+ QUESTIONS.forEach((q, idx) => {
+ const card = document.createElement("div");
+ card.className = "question-card";
+ card.id = `q-card-${idx}`;
+
+ const meta = document.createElement("div");
+ meta.className = "q-meta";
+ meta.textContent = q.tema;
+ card.appendChild(meta);
+
+ const title = document.createElement("div");
+ title.className = "q-title";
+ title.textContent = `Pregunta ${idx + 1}. ${q.enunciado}`;
+ card.appendChild(title);
+
+ q.opciones.forEach((opt, optIdx) => {
+ const lbl = document.createElement("label");
+ lbl.className = "option-label" + (answers[idx] === optIdx ? " selected" : "");
+ const radio = document.createElement("input");
+ radio.type = "radio";
+ radio.name = `q_${idx}`;
+ radio.value = optIdx;
+ radio.checked = (answers[idx] === optIdx);
+ radio.onchange = () => {
+ if (submitted) return;
+ answers[idx] = optIdx;
+ saveState();
+ card.querySelectorAll(".option-label").forEach(el => el.classList.remove("selected"));
+ lbl.classList.add("selected");
+ updateProgress();
+ };
+ lbl.appendChild(radio);
+ const span = document.createElement("span");
+ span.textContent = `${LETTERS[optIdx]}) ${opt}`;
+ lbl.appendChild(span);
+ card.appendChild(lbl);
+ });
+
+ const btnClear = document.createElement("button");
+ btnClear.type = "button";
+ btnClear.className = "btn-clear";
+ btnClear.textContent = "Dejar en blanco";
+ btnClear.onclick = () => {
+ if (submitted) return;
+ delete answers[idx];
+ saveState();
+ card.querySelectorAll("input[type=radio]").forEach(r => r.checked = false);
+ card.querySelectorAll(".option-label").forEach(el => el.classList.remove("selected"));
+ updateProgress();
+ };
+ card.appendChild(btnClear);
+ form.appendChild(card);
+ });
+ updateProgress();
+}
+
+function submitExam() {
+ if (submitted) return;
+ const total = QUESTIONS.length;
+ const blankCount = total - Object.keys(answers).length;
+ if (blankCount > 0) {
+ const ok = confirm(`Te quedan ${blankCount} preguntas en blanco. ¿Quieres entregar igualmente el examen y corregirlo?`);
+ if (!ok) return;
+ }
+
+ submitted = true;
+ document.getElementById("quizForm").classList.add("disabled-exam");
+ document.getElementById("submitWrap").style.display = "none";
+
+ let correct = 0;
+ let wrong = 0;
+ let blanks = 0;
+ const wrongList = [];
+ const blankList = [];
+
+ QUESTIONS.forEach((q, idx) => {
+ const userAns = answers[idx];
+ if (userAns === undefined) {
+ blanks++;
+ blankList.push({ idx, q });
+ } else if (userAns === q.correcta) {
+ correct++;
+ } else {
+ wrong++;
+ wrongList.push({ idx, q, userAns });
+ }
+ });
+
+ const rawScore = correct;
+ const netScore = correct - (wrong / 3);
+ const clampedNet = netScore < 0 ? 0 : netScore;
+ const grade10 = (clampedNet / total) * 10;
+ const pct = (correct / total) * 100;
+
+ let html = `
+ <h2>Resultados del examen</h2>
+ <div class="score-grid">
+ <div class="score-card"><div class="val">${grade10.toFixed(2).replace(".", ",")}</div><div class="lbl">Nota sobre 10</div></div>
+ <div class="score-card"><div class="val">${correct}</div><div class="lbl">Aciertos</div></div>
+ <div class="score-card"><div class="val">${wrong}</div><div class="lbl">Errores</div></div>
+ <div class="score-card"><div class="val">${blanks}</div><div class="lbl">En blanco</div></div>
+ <div class="score-card"><div class="val">${rawScore}</div><div class="lbl">Puntuación bruta</div></div>
+ <div class="score-card"><div class="val">${netScore.toFixed(2).replace(".", ",")}</div><div class="lbl">Puntuación neta</div></div>
+ <div class="score-card"><div class="val">${pct.toFixed(1).replace(".", ",")}%</div><div class="lbl">% de aciertos</div></div>
+ </div>
+ `;
+
+ if (wrongList.length > 0) {
+ html += `<h3>Preguntas falladas (${wrongList.length})</h3>`;
+ wrongList.forEach(item => {
+ html += `<div class="review-item review-err">
+ <strong>Pregunta ${item.idx + 1}</strong> (${item.q.tema})<br>
+ ${item.q.enunciado}<br><br>
+ <strong>Tu respuesta:</strong> ${LETTERS[item.userAns]}) ${item.q.opciones[item.userAns]}<br>
+ <strong>Respuesta correcta:</strong> ${LETTERS[item.q.correcta]}) ${item.q.opciones[item.q.correcta]}<br>
+ <strong>Explicación:</strong> ${item.q.explicacion}
+ </div>`;
+ });
+ }
+
+ if (blankList.length > 0) {
+ html += `<h3>Preguntas en blanco (${blankList.length})</h3>`;
+ blankList.forEach(item => {
+ html += `<div class="review-item review-blank">
+ <strong>Pregunta ${item.idx + 1}</strong> (${item.q.tema})<br>
+ ${item.q.enunciado}<br><br>
+ <strong>Tu respuesta:</strong> En blanco<br>
+ <strong>Respuesta correcta:</strong> ${LETTERS[item.q.correcta]}) ${item.q.opciones[item.q.correcta]}<br>
+ <strong>Explicación:</strong> ${item.q.explicacion}
+ </div>`;
+ });
+ }
+
+ const resDiv = document.getElementById("results");
+ resDiv.innerHTML = html;
+ resDiv.style.display = "block";
+ window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function resetExam() {
+ if (submitted) return;
+ if (!confirm("¿Seguro que quieres borrar todas tus respuestas seleccionadas?")) return;
+ answers = {};
+ saveState();
+ renderQuiz();
+}
+
+loadState();
+renderQuiz();
+</script>
+</body>
+</html>
