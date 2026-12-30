@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuestionario Medicina - Endocrino Bloque 5 (Resto Tema 8 y Tema 9 Pubertad)</title>
+<style>
+  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f6f9; color: #1a202c; margin: 0; padding: 20px; }
+  .container { max-width: 900px; margin: auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+  h1 { color: #1565c0; text-align: center; margin-bottom: 5px; }
+  .subtitle { text-align: center; color: #555; margin-bottom: 25px; font-size: 0.95em; }
+  .question-card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; margin-bottom: 20px; background: #fafbfc; }
+  .question-title { font-weight: 600; margin-bottom: 12px; font-size: 1.05em; }
+  .options label { display: block; padding: 10px 14px; margin: 6px 0; border: 1px solid #cbd5e0; border-radius: 6px; cursor: pointer; background: #fff; transition: background 0.2s; }
+  .options label:hover { background: #edf2f7; }
+  .options label.correct { background: #e8f5e9; border-color: #2e7d32; color: #2e7d32; font-weight: bold; }
+  .options label.wrong { background: #fff3e0; border-color: #e65100; color: #e65100; font-weight: bold; }
+  .options label.actual-correct { background: #e3f2fd; border-color: #1565c0; color: #1565c0; font-weight: bold; }
+  .explanation { display: none; margin-top: 12px; padding: 12px; border-left: 4px solid #1565c0; background: #e3f2fd; border-radius: 4px; font-size: 0.95em; }
+  .explanation.show { display: block; }
+  .btn-finish { display: block; width: 100%; padding: 15px; background: #1565c0; color: #fff; font-size: 1.1em; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; margin-top: 25px; }
+  .btn-finish:hover { background: #0d47a1; }
+  #results { display: none; margin-top: 30px; padding: 25px; background: #f8fafc; border: 2px solid #1565c0; border-radius: 10px; }
+  #results h2 { color: #1565c0; margin-top: 0; }
+  .stat { font-size: 1.08em; margin: 8px 0; }
+  .badge { display: inline-block; padding: 6px 12px; border-radius: 6px; font-weight: bold; color: #fff; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Endocrino — Bloque 5 (50 preguntas)</h1>
+  <p class="subtitle">Resto de Tema 8 (Lípidos, tejido adiposo, cetogénesis, lipogénesis y apoproteínas) y Tema 9 (Pubertad y gónadas) | Nivel: 2.º–3.º Medicina<br>Penalización: +1 acierto | −1/3 fallo (cada 3 mal restan 1 bien) | 0 en blanco</p>
+  <div id="quiz"></div>
+  <button class="btn-finish" onclick="finishQuiz()">Finalizar y Calcular Nota</button>
+  <div id="results"></div>
+</div>
+<script>
+const questions = [
+  {
+    "q": "¿Qué dos ácidos grasos son esenciales y deben obtenerse necesariamente mediante la dieta (aceites vegetales y verduras de hoja verde)?",
+    "options": [
+      "Ácido palmítico y ácido esteárico",
+      "Ácido linoleico y ácido linolénico",
+      "Ácido acetoacético y ácido beta-hidroxibutírico",
+      "Ácido oleico y ácido pirúvico"
+    ],
+    "answer": 1,
+    "explanation": "Según los apuntes, el ácido linoleico y el ácido linolénico son esenciales y deben obtenerse mediante la dieta, presentes principalmente en aceites vegetales y verduras de hoja verde."
+  },
+  {
+    "q": "¿Qué porcentaje de la reserva energética corporal total representan los triglicéridos almacenados en el organismo?",
+    "options": [
+      "50 %",
+      "75 %",
+      "98 %",
+      "30 %"
+    ],
+    "answer": 2,
+    "explanation": "Los triglicéridos almacenados representan alrededor del 98 % de la reserva energética corporal."
+  },
+  {
+    "q": "Aproximadamente ¿qué porcentaje del total de triglicéridos del organismo se concentra en los adipocitos del tejido subcutáneo?",
+    "options": [
+      "15 %",
+      "30 %",
+      "50 %",
+      "85 %"
+    ],
+    "answer": 2,
+    "explanation": "Los adipocitos del tejido subcutáneo albergan cerca del 50 % del total de triglicéridos del organismo."
+  },
+  {
+    "q": "En la distribución regional del resto del tejido adiposo según los apuntes, ¿qué porcentaje se localiza alrededor de los riñones y en las áreas genitales respectivamente?",
+    "options": [
+      "12 % alrededor de los riñones y 15 % en las áreas genitales",
+      "5 % alrededor de los riñones y 50 % en las áreas genitales",
+      "25 % alrededor de los riñones y 5 % en las áreas genitales",
+      "8 % alrededor de los riñones y 30 % en las áreas genitales"
+    ],
+    "answer": 0,
+    "explanation": "La distribución aproximada es: 12 % alrededor de los riñones, 10–15 % en los epiplones, 15 % en las áreas genitales, 5–8 % entre los músculos y 5 % detrás de los ojos, en surcos del corazón y superficie externa del intestino grueso."
+  },
+  {
+    "q": "¿Qué porcentaje del tejido adiposo restante se localiza detrás de los ojos, en los surcos del corazón y sobre la superficie externa del intestino grueso?",
+    "options": [
+      "15 %",
+      "12 %",
+      "5 %",
+      "25 %"
+    ],
+    "answer": 2,
+    "explanation": "Aproximadamente el 5 % del tejido adiposo se sitúa detrás de los ojos, en los surcos del corazón y sobre la superficie externa del intestino grueso."
+  },
+  {
+    "q": "¿Cuál de las siguientes hormonas INHIBE la lipólisis (descomposición de triglicéridos en glicerol y ácidos grasos)?",
+    "options": [
+      "Adrenalina",
+      "Cortisol",
+      "Insulina",
+      "Hormonas tiroideas"
+    ],
+    "answer": 2,
+    "explanation": "La lipólisis es estimulada por adrenalina, noradrenalina, cortisol, hormonas tiroideas e IGF, y es inhibida por la insulina."
+  },
+  {
+    "q": "Además de adrenalina, noradrenalina y cortisol, ¿qué otras dos hormonas o factores estimulan la lipólisis según los apuntes?",
+    "options": [
+      "Insulina y somatostatina",
+      "Hormonas tiroideas e IGF (factores de crecimiento similares a la insulina)",
+      "Calcitonina y relaxina",
+      "Inhibina y prolactina"
+    ],
+    "answer": 1,
+    "explanation": "La lipólisis está estimulada por adrenalina y noradrenalina (sobre todo durante el ejercicio), cortisol, hormonas tiroideas e IGF."
+  },
+  {
+    "q": "Durante la lipólisis, ¿en qué intermediario metabólico se convierte inicialmente el glicerol?",
+    "options": [
+      "Acetil-CoA",
+      "Gliceraldehído 3-fosfato",
+      "Citrato",
+      "Ácido acetoacético"
+    ],
+    "answer": 1,
+    "explanation": "El glicerol se convierte en gliceraldehído 3-fosfato. Si hay alta energía (ATP) disponible pasa a gluconeogénesis; si hay baja energía entra en la vía del piruvato para generar ATP."
+  },
+  {
+    "q": "¿Qué destino metabólico sigue el gliceraldehído 3-fosfato procedente del glicerol cuando la célula dispone de ALTA energía (ATP)?",
+    "options": [
+      "Se convierte en cuerpos cetónicos",
+      "Se transforma en glucosa mediante gluconeogénesis",
+      "Entra en la vía del piruvato para generar aún más ATP",
+      "Se excreta por la orina como urea"
+    ],
+    "answer": 1,
+    "explanation": "Si hay alta energía (ATP) disponible, el gliceraldehído 3-fosfato se transforma en glucosa mediante gluconeogénesis; si hay baja energía, entra en la vía del piruvato."
+  },
+  {
+    "q": "En la β-oxidación del ácido palmítico (16 carbonos), ¿cuántas moléculas de ATP puede llegar a generar aproximadamente?",
+    "options": [
+      "32 ATP",
+      "64 ATP",
+      "129 ATP",
+      "210 ATP"
+    ],
+    "answer": 2,
+    "explanation": "Según los apuntes, el catabolismo completo del ácido palmítico (16 carbonos) mediante β-oxidación y ciclo de Krebs puede generar hasta 129 ATP."
+  },
+  {
+    "q": "¿Dónde ocurre la cetogénesis y a partir de la condensación de qué moléculas se forma el ácido acetoacético?",
+    "options": [
+      "En el músculo esquelético; dos moléculas de piruvato",
+      "En el hígado; dos moléculas de acetil-CoA",
+      "En los adipocitos; dos moléculas de glicerol",
+      "En la corteza renal; dos moléculas de lactato"
+    ],
+    "answer": 1,
+    "explanation": "La cetogénesis ocurre exclusivamente en los hepatocitos (hígado), donde dos moléculas de acetil-CoA se condensan para formar ácido acetoacético, que luego da β-hidroxibutirato y acetona."
+  },
+  {
+    "q": "¿Por qué el hígado NO puede utilizar el ácido acetoacético como fuente de energía para sí mismo?",
+    "options": [
+      "Porque el ácido acetoacético no puede difundir por sus membranas",
+      "Porque carece de la enzima necesaria para convertirlo en acetil-CoA",
+      "Porque el hígado no tiene mitocondrias funcionales",
+      "Porque la insulina bloquea su captación en el hepatocito"
+    ],
+    "answer": 1,
+    "explanation": "El hígado produce cuerpos cetónicos pero no puede utilizar el ácido acetoacético, ya que carece de la enzima necesaria para convertirlo nuevamente en acetil-CoA."
+  },
+  {
+    "q": "¿Qué dos órganos o tejidos se mencionan expresamente en los apuntes como capaces de utilizar los cuerpos cetónicos como combustible?",
+    "options": [
+      "Hígado y eritrocitos",
+      "Músculo cardíaco y corteza renal",
+      "Médula ósea y cartílago hialino",
+      "Tiroides y paratiroides"
+    ],
+    "answer": 1,
+    "explanation": "Los cuerpos cetónicos pueden difundirse libremente a través de las membranas celulares y ser utilizados como combustible por el músculo cardíaco y la corteza renal (entre otros tejidos)."
+  },
+  {
+    "q": "¿Qué tipos celulares pueden llevar a cabo la lipogénesis, la β-oxidación y la lipólisis?",
+    "options": [
+      "Únicamente los miocitos esqueléticos",
+      "Los hepatocitos y las células adiposas (adipocitos)",
+      "Únicamente los enterocitos y las neuronas",
+      "Solo los hepatocitos"
+    ],
+    "answer": 1,
+    "explanation": "Los hepatocitos y las células adiposas pueden realizar lipogénesis, β-oxidación y lipólisis. En cambio, solo los hepatocitos pueden llevar a cabo la cetogénesis."
+  },
+  {
+    "q": "¿Qué tipo de célula es la única capaz de realizar la cetogénesis generando cuerpos cetónicos a partir de acetil-CoA?",
+    "options": [
+      "El adipocito blanco",
+      "El hepatocito",
+      "La célula beta pancreática",
+      "El cardiomiocito"
+    ],
+    "answer": 1,
+    "explanation": "Solo los hepatocitos pueden llevar a cabo la cetogénesis, generando cuerpos cetónicos a partir de acetil-CoA."
+  },
+  {
+    "q": "¿Cuál de las siguientes NO es una función de las apoproteínas presentes en la capa externa de las lipoproteínas?",
+    "options": [
+      "Permitir la solubilidad de los lípidos en la sangre",
+      "Servir como ligandos para los receptores celulares facilitando la captación",
+      "Actuar como cofactores de enzimas como la lipoproteinlipasa",
+      "Degradar directamente el colesterol a ácido acetoacético en la sangre"
+    ],
+    "answer": 3,
+    "explanation": "Las apoproteínas permiten la solubilidad lipídica en sangre, sirven de ligandos para receptores celulares, actúan como cofactores enzimáticos (ej. lipoproteinlipasa) y participan en la movilización de lípidos."
+  },
+  {
+    "q": "En la lipogénesis a partir de glucosa, ¿qué dos rutas principales se siguen desde el gliceraldehído 3-fosfato?",
+    "options": [
+      "Hacia glicerol y hacia acetil-CoA → ácidos grasos",
+      "Hacia urea y hacia cuerpos cetónicos",
+      "Hacia glucógeno y hacia colesterol libre exclusivamente",
+      "Hacia ácido láctico y hacia proteínas musculares"
+    ],
+    "answer": 0,
+    "explanation": "La glucosa participa en la síntesis de lípidos mediante: Glucosa → Gliceraldehído 3-fosfato → Glicerol, y Glucosa → Gliceraldehído 3-fosfato → Acetil-CoA → Ácidos grasos."
+  },
+  {
+    "q": "¿Cuál es la secuencia metabólica correcta mediante la cual algunos aminoácidos en exceso se convierten en lípidos de depósito?",
+    "options": [
+      "Aminoácidos → Glicerol → Glucógeno → Triglicéridos",
+      "Aminoácidos → Acetil-CoA → Ácidos grasos → Triglicéridos",
+      "Aminoácidos → Colesterol → Quilomicrones → Ácidos grasos",
+      "Aminoácidos → Ácido láctico → Urea → Triglicéridos"
+    ],
+    "answer": 1,
+    "explanation": "Según los apuntes, la secuencia es: Aminoácidos → Acetil-CoA → Ácidos grasos → Triglicéridos."
+  },
+  {
+    "q": "Además de formar triglicéridos de depósito, ¿qué otros lípidos importantes pueden producir el glicerol y los ácidos grasos mediante reacciones anabólicas?",
+    "options": [
+      "Únicamente hormonas peptídicas",
+      "Lipoproteínas, fosfolípidos y colesterol",
+      "Glucógeno y amoniaco",
+      "Solo vitaminas hidrosolubles"
+    ],
+    "answer": 1,
+    "explanation": "El glicerol y los ácidos grasos pueden unirse para formar triglicéridos de depósito o participar en reacciones anabólicas para producir lipoproteínas, fosfolípidos y colesterol."
+  },
+  {
+    "q": "¿Qué hormona estimula directamente la lipogénesis en los hepatocitos y adipocitos cuando se consumen más calorías de las necesarias?",
+    "options": [
+      "Glucagón",
+      "Insulina",
+      "Adrenalina",
+      "Cortisol"
+    ],
+    "answer": 1,
+    "explanation": "La lipogénesis está estimulada por la insulina y ocurre cuando se consumen más calorías de las necesarias para cubrir las necesidades energéticas de ATP."
+  },
+  {
+    "q": "¿Qué define el estado metabólico de la pubertad y cuál es el evento clave que la desencadena?",
+    "options": [
+      "El descenso abrupto de GH; desencadenado por la somatostatina",
+      "La transición de la infancia a la madurez sexual; desencadenada por el aumento de la secreción pulsátil de GnRH",
+      "El cese definitivo de la actividad gonadal; desencadenado por la inhibina",
+      "La activación exclusiva de la glándula pineal; desencadenada por la melatonina"
+    ],
+    "answer": 1,
+    "explanation": "La pubertad es la transición de la infancia a la madurez sexual y su evento desencadenante clave es el aumento de la secreción pulsátil de GnRH (hormona liberadora de gonadotropinas)."
+  },
+  {
+    "q": "¿Qué hormona producida por el tejido adiposo actúa como una señal de suficiencia energética necesaria para iniciar la pubertad?",
+    "options": [
+      "Insulina",
+      "Leptina",
+      "Grelina",
+      "Relaxina"
+    ],
+    "answer": 1,
+    "explanation": "La leptina, producida por el tejido adiposo, actúa como una señal de suficiencia energética, siendo necesaria para iniciar la pubertad."
+  },
+  {
+    "q": "¿Qué sistema péptido-receptor es esencial para la activación de las neuronas GnRH y la correcta progresión del desarrollo puberal?",
+    "options": [
+      "Somatostatina y su receptor SSTR",
+      "Kisspeptina y su receptor KISS1R",
+      "Oxitocina y su receptor OTR",
+      "VIP y su receptor VPAC1"
+    ],
+    "answer": 1,
+    "explanation": "La kisspeptina y su receptor KISS1R son esenciales para la activación de las neuronas GnRH, permitiendo la correcta progresión del desarrollo puberal."
+  },
+  {
+    "q": "¿En qué rango de edad suele iniciarse normalmente la pubertad en las niñas y cuál es su primer signo clínico?",
+    "options": [
+      "Entre los 6 y 9 años; la menarquia",
+      "Entre los 8 y 13 años; la telarquia (desarrollo de las mamas)",
+      "Entre los 10 y 15 años; el vello axilar",
+      "Entre los 12 y 16 años; la ovulación"
+    ],
+    "answer": 1,
+    "explanation": "En las niñas, la pubertad suele iniciarse entre los 8 y 13 años (desarrollo completo entre 12 y 16 años). El primer signo es la telarquia (desarrollo de las mamas)."
+  },
+  {
+    "q": "¿En qué rango de edad ocurre normalmente la menarquia (primera menstruación) en las niñas?",
+    "options": [
+      "Entre los 7 y 9 años",
+      "Entre los 10 y 14 años",
+      "Entre los 15 y 18 años",
+      "Entre los 8 y 10 años"
+    ],
+    "answer": 1,
+    "explanation": "La menarquia, o primera menstruación, ocurre normalmente entre los 10 y 14 años."
+  },
+  {
+    "q": "¿En qué rango de edad comienza habitualmente la pubertad en los niños y cuándo suele completarse?",
+    "options": [
+      "Comienza entre 7 y 10 años; se completa entre 11 y 13 años",
+      "Comienza entre 9 y 14 años; se completa habitualmente entre 14 y 17 años",
+      "Comienza entre 12 y 16 años; se completa a los 21 años",
+      "Comienza entre 8 y 13 años; se completa entre 12 y 16 años"
+    ],
+    "answer": 1,
+    "explanation": "En los niños, la pubertad comienza entre los 9 y 14 años, completándose habitualmente entre los 14 y 17 años."
+  },
+  {
+    "q": "¿Cuál es el primer signo clínico de pubertad en los varones y qué valores cuantitativos lo definen?",
+    "options": [
+      "El cambio de voz; frecuencia inferior a 150 Hz",
+      "El aumento del volumen testicular (> 4 ml o longitud > 2,5 cm)",
+      "La aparición de vello facial; más de 1 cm",
+      "La aceleración del crecimiento óseo; > 10 cm/año"
+    ],
+    "answer": 1,
+    "explanation": "El primer signo de pubertad en varones es el aumento del volumen testicular, definido como mayor a 4 ml o una longitud superior a 2,5 cm."
+  },
+  {
+    "q": "¿Cómo se define la pubertad precoz en niñas y en niños según la edad de aparición de los caracteres sexuales secundarios?",
+    "options": [
+      "Niñas antes de los 8 años; niños antes de los 9 años",
+      "Niñas antes de los 10 años; niños antes de los 11 años",
+      "Niñas antes de los 6 años; niños antes de los 7 años",
+      "Niñas antes de los 9 años; niños antes de los 10 años"
+    ],
+    "answer": 0,
+    "explanation": "La pubertad precoz se define por la aparición de caracteres sexuales secundarios antes de los 8 años en niñas y antes de los 9 años en niños."
+  },
+  {
+    "q": "¿Cuáles son los criterios diagnósticos de pubertad retrasada en los niños (varones)?",
+    "options": [
+      "Ausencia de aumento del volumen testicular a los 12 años",
+      "Ausencia de aumento del volumen testicular a los 14 años",
+      "Falta de cambio de voz a los 13 años",
+      "Ausencia de vello púbico a los 11 años"
+    ],
+    "answer": 1,
+    "explanation": "En los niños, la pubertad retrasada se define como la ausencia de aumento del volumen testicular a los 14 años."
+  },
+  {
+    "q": "¿Cuáles son los criterios diagnósticos de pubertad retrasada en las niñas?",
+    "options": [
+      "Falta de desarrollo mamario a los 10 años o ausencia de menarquia a los 12 años",
+      "Falta de desarrollo mamario a los 13 años o ausencia de menarquia a los 15 años",
+      "Falta de vello axilar a los 11 años",
+      "Ausencia de menarquia a los 13 años"
+    ],
+    "answer": 1,
+    "explanation": "En las niñas, la pubertad retrasada se caracteriza por falta de desarrollo mamario a los 13 años o ausencia de menarquia a los 15 años."
+  },
+  {
+    "q": "¿Qué hormona proteica secretan tanto los ovarios como los testículos para regular por retroalimentación negativa la secreción de FSH?",
+    "options": [
+      "Relaxina",
+      "Inhibina",
+      "Kisspeptina",
+      "Leptina"
+    ],
+    "answer": 1,
+    "explanation": "Tanto los ovarios como los testículos secretan inhibina, una hormona proteica que inhibe la secreción de la hormona foliculoestimulante (FSH)."
+  },
+  {
+    "q": "¿Qué hormona peptídica producen los ovarios y la placenta durante el embarazo para aumentar la flexibilidad de la sínfisis del pubis y facilitar la dilatación cervical?",
+    "options": [
+      "Inhibina",
+      "Relaxina (RLX)",
+      "Progesterona",
+      "Testosterona"
+    ],
+    "answer": 1,
+    "explanation": "Durante el embarazo, los ovarios y la placenta producen relaxina (RLX), que aumenta la flexibilidad de la sínfisis del pubis y facilita la dilatación del cuello uterino durante el trabajo de parto."
+  },
+  {
+    "q": "¿Cuál de las siguientes funciones NO corresponde a la testosterona producida por los testículos según los apuntes?",
+    "options": [
+      "Estimular el descenso testicular antes del nacimiento",
+      "Regular la producción de espermatozoides",
+      "Promover el desarrollo y mantenimiento de los caracteres sexuales masculinos",
+      "Aumentar la flexibilidad de la sínfisis del pubis durante el parto"
+    ],
+    "answer": 3,
+    "explanation": "La testosterona estimula el descenso testicular prenatal, regula la espermatogénesis y mantiene los caracteres sexuales masculinos. La flexibilidad de la sínfisis del pubis es función de la relaxina."
+  },
+  {
+    "q": "¿Qué trastornos se mencionan en los apuntes como posibles causas de alteraciones relacionadas con la pubertad (amenorrea, disfunciones ovulatorias)?",
+    "options": [
+      "Alteraciones del eje hormonal, enfermedades crónicas, estrés, ejercicio excesivo o trastornos alimentarios",
+      "Exclusivamente infecciones bacterianas agudas",
+      "Únicamente déficit de vitamina C",
+      "Hiperparatiroidismo primario en todos los casos"
+    ],
+    "answer": 0,
+    "explanation": "Las condiciones asociadas a la pubertad pueden originarse por alteraciones del eje hormonal, enfermedades crónicas, estrés, ejercicio excesivo o trastornos alimentarios."
+  },
+  {
+    "q": "¿Qué porcentaje de la reserva energética de triglicéridos se aloja aproximadamente en los epiplones?",
+    "options": [
+      "5–8 %",
+      "10–15 %",
+      "25–30 %",
+      "50 %"
+    ],
+    "answer": 1,
+    "explanation": "Aproximadamente el 10–15 % de los triglicéridos almacenados se localiza en los epiplones."
+  },
+  {
+    "q": "¿Qué porcentaje de los triglicéridos almacenados se encuentra entre los músculos?",
+    "options": [
+      "1–2 %",
+      "5–8 %",
+      "15 %",
+      "25 %"
+    ],
+    "answer": 1,
+    "explanation": "Entre el 5 y 8 % de la reserva de triglicéridos del tejido adiposo se distribuye entre los músculos."
+  },
+  {
+    "q": "¿Qué diferencia clave existe en el catabolismo del glicerol frente al de los ácidos grasos tras la lipólisis?",
+    "options": [
+      "El glicerol se convierte en gliceraldehído 3-fosfato; los ácidos grasos sufren β-oxidación mitocondrial formando acetil-CoA",
+      "Ambos sufren β-oxidación en el citosol",
+      "El glicerol genera 129 ATP directamente sin pasar por el ciclo de Krebs",
+      "Los ácidos grasos se convierten en glucosa por gluconeogénesis"
+    ],
+    "answer": 0,
+    "explanation": "El glicerol pasa a gliceraldehído 3-fosfato (gluconeogénesis o vía del piruvato), mientras que los ácidos grasos entran en la mitocondria para la β-oxidación, formando fragmentos de 2 carbonos (acetil-CoA)."
+  },
+  {
+    "q": "¿Qué tres compuestos forman los cuerpos cetónicos principales originados en la cetogénesis hepática?",
+    "options": [
+      "Ácido acetoacético, β-hidroxibutirato y acetona",
+      "Ácido láctico, piruvato y oxalacetato",
+      "Glicerol, ácido linoleico y ácido linolénico",
+      "Urea, creatinina y amoniaco"
+    ],
+    "answer": 0,
+    "explanation": "En el hígado, dos acetil-CoA se condensan en ácido acetoacético, que se transforma en β-hidroxibutirato y acetona, formando los tres cuerpos cetónicos principales."
+  },
+  {
+    "q": "¿Qué característica fisicoquímica permite a los cuerpos cetónicos entrar fácilmente en las células de tejidos como el músculo cardíaco y la corteza renal?",
+    "options": [
+      "Requieren transporte activo dependiente de insulina",
+      "Pueden difundirse libremente a través de las membranas celulares",
+      "Solo entran unidos a apoproteínas de LDL",
+      "Se transportan exclusivamente por los quilomicrones"
+    ],
+    "answer": 1,
+    "explanation": "Los cuerpos cetónicos pueden difundirse libremente a través de las membranas celulares."
+  },
+  {
+    "q": "¿Por qué se dice que existe un equilibrio dinámico en el tejido adiposo?",
+    "options": [
+      "Porque el tejido adiposo no almacena triglicéridos de forma permanente",
+      "Porque existe una constante degradación y resíntesis de triglicéridos",
+      "Porque los adipocitos se dividen cada 24 horas",
+      "Porque solo funciona durante la pubertad"
+    ],
+    "answer": 1,
+    "explanation": "En el tejido adiposo existe una constante degradación y resíntesis de triglicéridos, manteniendo un equilibrio dinámico entre almacenamiento y uso energético."
+  },
+  {
+    "q": "En el metabolismo lipídico, ¿qué enzima es activada por las apoproteínas actuando como cofactores?",
+    "options": [
+      "Glucosa-6-fosfatasa",
+      "Lipoproteinlipasa",
+      "ATP sintasa",
+      "Fosfofructocinasa"
+    ],
+    "answer": 1,
+    "explanation": "Las apoproteínas actúan como cofactores de enzimas involucradas en el metabolismo de los lípidos, como la lipoproteinlipasa."
+  },
+  {
+    "q": "¿Qué factor hormonal es indispensable para permitir la transición puberal al señalar al cerebro que existen reservas energéticas suficientes?",
+    "options": [
+      "Calcitonina",
+      "Leptina",
+      "Aldosterona",
+      "Tiroglobulina"
+    ],
+    "answer": 1,
+    "explanation": "La leptina, secretada por el tejido adiposo, actúa como señal de suficiencia energética necesaria para el inicio de la pubertad."
+  },
+  {
+    "q": "¿Qué efecto tiene la pubertad sobre el organismo más allá de la función reproductiva?",
+    "options": [
+      "Influye en el crecimiento óseo, la composición corporal, el metabolismo y la maduración psicosocial",
+      "Detiene completamente el crecimiento óseo desde el primer día",
+      "Reduce la masa muscular en varones y mujeres por igual",
+      "Inhibe el eje hipotálamo-hipofisario"
+    ],
+    "answer": 0,
+    "explanation": "La pubertad ejerce efectos sistémicos importantes, influyendo en el crecimiento óseo, la composición corporal, el metabolismo y la maduración psicosocial."
+  },
+  {
+    "q": "¿Qué diferencia cronológica existe entre el desarrollo puberal completo de las niñas y el de los niños según los apuntes?",
+    "options": [
+      "En niñas se alcanza entre los 12 y 16 años; en niños entre los 14 y 17 años",
+      "En niñas a los 18 años; en niños a los 14 años",
+      "Ambos se completan exactamente a los 15 años",
+      "En niñas entre los 10 y 12 años; en niños entre los 12 y 14 años"
+    ],
+    "answer": 0,
+    "explanation": "En las niñas el desarrollo completo se alcanza generalmente entre los 12 y 16 años, mientras que en los niños se completa habitualmente entre los 14 y 17 años."
+  },
+  {
+    "q": "¿Qué ocurre en la evaluación clínica de una pubertad precoz o retrasada según los apuntes?",
+    "options": [
+      "Solo se mide la estatura sin antecedentes familiares",
+      "Incluye valoración clínica completa, revisión de antecedentes familiares, seguimiento del crecimiento y estudios hormonales según corresponda",
+      "Se trata automáticamente con testosterona sin diagnóstico previo",
+      "No requiere seguimiento médico si no hay dolor"
+    ],
+    "answer": 1,
+    "explanation": "La evaluación debe incluir una valoración clínica completa, revisión de antecedentes familiares, seguimiento del crecimiento y realización de estudios hormonales según corresponda."
+  },
+  {
+    "q": "¿De qué molécula lipídica se extraen los triglicéridos que el tejido adiposo almacena?",
+    "options": [
+      "De los quilomicrones y de las VLDL",
+      "Únicamente de las HDL",
+      "De la albúmina plasmática",
+      "De la glucosa libre"
+    ],
+    "answer": 0,
+    "explanation": "El tejido adiposo extrae triglicéridos de los quilomicrones y de las VLDL, almacenándolos hasta que el organismo los necesita para producir ATP."
+  },
+  {
+    "q": "¿Qué ocurre durante el ejercicio físico respecto a la regulación hormonal de la lipólisis?",
+    "options": [
+      "Aumentan la adrenalina y la noradrenalina, que estimulan la lipólisis",
+      "Aumenta la insulina, que bloquea la lipólisis",
+      "Se detiene el catabolismo de ácidos grasos",
+      "El glicerol se convierte exclusivamente en glucógeno"
+    ],
+    "answer": 0,
+    "explanation": "La adrenalina y la noradrenalina estimulan la lipólisis principalmente durante el ejercicio físico."
+  },
+  {
+    "q": "¿Qué molécula actúa sobre el receptor KISS1R para activar las neuronas GnRH?",
+    "options": [
+      "La kisspeptina",
+      "La inhibina",
+      "La relaxina",
+      "La somatostatina"
+    ],
+    "answer": 0,
+    "explanation": "La kisspeptina y su receptor KISS1R son esenciales para la activación de las neuronas GnRH durante la pubertad."
+  },
+  {
+    "q": "¿Cuál es la principal diferencia entre la función de la inhibina en el eje reproductor y la de la relaxina en el embarazo?",
+    "options": [
+      "La inhibina suprime la secreción de FSH; la relaxina aumenta la flexibilidad de la sínfisis del pubis y facilita la dilatación cervical",
+      "La inhibina induce el parto; la relaxina inhibe la testosterona",
+      "Ambas son hormonas esteroideas secretadas por la corteza suprarrenal",
+      "La inhibina solo existe en varones y la relaxina solo en recién nacidos"
+    ],
+    "answer": 0,
+    "explanation": "La inhibina inhibe la secreción de FSH (en ambos sexos). La relaxina (RLX), producida por ovarios y placenta durante el embarazo, aumenta la flexibilidad de la sínfisis del pubis y facilita la dilatación del cuello uterino."
+  },
+  {
+    "q": "¿Qué variable clínica del desarrollo puberal puede variar ligeramente según las referencias y las diferencias étnicas?",
+    "options": [
+      "El número de cromosomas sexuales",
+      "La cronología de la pubertad",
+      "La estructura química de la insulina",
+      "La presencia de la enzima β-oxidación"
+    ],
+    "answer": 1,
+    "explanation": "La cronología de la pubertad puede variar ligeramente según las referencias y las diferencias étnicas, aunque los rangos mencionados son los criterios aceptados en la mayoría de las guías clínicas."
+  }
+];
+const letters = ['A', 'B', 'C', 'D'];
+let userAnswers = new Array(questions.length).fill(null);
+
+function renderQuiz() {
+  const container = document.getElementById('quiz');
+  questions.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    let optsHtml = '';
+    item.options.forEach((opt, oIdx) => {
+      optsHtml += `<label id="lbl-${idx}-${oIdx}" onclick="selectOption(${idx}, ${oIdx})"><strong>${letters[oIdx]})</strong> ${opt}</label>`;
+    });
+    card.innerHTML = `<div class="question-title">${idx + 1}. ${item.q}</div><div class="options">${optsHtml}</div><div class="explanation" id="exp-${idx}"></div>`;
+    container.appendChild(card);
+  });
+}
+
+function selectOption(qIdx, oIdx) {
+  if (userAnswers[qIdx] !== null) return;
+  userAnswers[qIdx] = oIdx;
+  const correctIdx = questions[qIdx].answer;
+  const expEl = document.getElementById(`exp-${qIdx}`);
+  if (oIdx === correctIdx) {
+    document.getElementById(`lbl-${qIdx}-${oIdx}`).classList.add('correct');
+    expEl.innerHTML = `<strong style="color:#2e7d32;">¡Correcto!</strong> ${questions[qIdx].explanation}`;
+  } else {
+    document.getElementById(`lbl-${qIdx}-${oIdx}`).classList.add('wrong');
+    document.getElementById(`lbl-${qIdx}-${correctIdx}`).classList.add('actual-correct');
+    expEl.innerHTML = `<strong style="color:#e65100;">Incorrecto.</strong> La respuesta correcta es <strong style="color:#1565c0;">${letters[correctIdx]}) ${questions[qIdx].options[correctIdx]}</strong>.<br>${questions[qIdx].explanation}`;
+  }
+  expEl.classList.add('show');
+}
+
+function finishQuiz() {
+  let aciertos = 0, fallos = 0, blanco = 0;
+  for (let i = 0; i < questions.length; i++) {
+    if (userAnswers[i] === null) blanco++;
+    else if (userAnswers[i] === questions[i].answer) aciertos++;
+    else fallos++;
+  }
+  const total = questions.length;
+  const penalizacion = fallos / 3;
+  const rawPuntos = aciertos - penalizacion;
+  const puntos = Math.max(0, rawPuntos);
+  const nota10 = (puntos / total) * 10;
+  let tramo = '', color = '';
+  if (nota10 < 5) { tramo = 'Suspenso (repasar apuntes)'; color = '#c62828'; }
+  else if (nota10 < 6) { tramo = 'Aprobado / Suficiente'; color = '#ef6c00'; }
+  else if (nota10 < 7) { tramo = 'Bien'; color = '#f9a825'; }
+  else if (nota10 < 9) { tramo = 'Notable'; color = '#2e7d32'; }
+  else { tramo = 'Sobresaliente'; color = '#1565c0'; }
+
+  const res = document.getElementById('results');
+  res.style.display = 'block';
+  res.innerHTML = `
+    <h2>Resultados Finales</h2>
+    <div class="stat"><strong>Total de preguntas:</strong> ${total}</div>
+    <div class="stat" style="color:#2e7d32;"><strong>Aciertos:</strong> ${aciertos}</div>
+    <div class="stat" style="color:#e65100;"><strong>Fallos:</strong> ${fallos}</div>
+    <div class="stat"><strong>En blanco:</strong> ${blanco}</div>
+    <div class="stat"><strong>Penalización aplicada:</strong> -${penalizacion.toFixed(2)} puntos (${fallos} / 3 = ${penalizacion.toFixed(2)} puntos restados)</div>
+    <div class="stat"><strong>Puntuación total:</strong> ${aciertos} - ${penalizacion.toFixed(2)} = ${puntos.toFixed(2)} / ${total}</div>
+    <div class="stat"><strong>Nota equivalente sobre 10:</strong> ${nota10.toFixed(2)} / 10</div>
+    <div class="badge" style="background:${color};">${tramo}</div>
+  `;
+  res.scrollIntoView({ behavior: 'smooth' });
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
