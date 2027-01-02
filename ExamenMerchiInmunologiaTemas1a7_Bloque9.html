@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen Merchi - Inmunología (Temas 1 a 7) · Bloque 9</title>
+<style>
+ :root {
+ --bg: #f4f6f9;
+ --card: #ffffff;
+ --primary: #1d4ed8;
+ --primary-dark: #1e40af;
+ --text: #1e293b;
+ --muted: #64748b;
+ --border: #cbd5e1;
+ --ok: #15803d;
+ --ok-bg: #dcfce7;
+ --err: #b91c1c;
+ --err-bg: #fee2e2;
+ --warn: #b45309;
+ --warn-bg: #fef3c7;
+ }
+ * { box-sizing: border-box; margin: 0; padding: 0; }
+ body {
+ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+ background: var(--bg);
+ color: var(--text);
+ line-height: 1.5;
+ padding: 16px;
+ }
+ .container {
+ max-width: 900px;
+ margin: 0 auto;
+ }
+ header {
+ background: var(--card);
+ border-radius: 12px;
+ padding: 20px 24px;
+ margin-bottom: 20px;
+ box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+ border-top: 5px solid var(--primary);
+ }
+ header h1 { font-size: 1.45rem; color: var(--primary-dark); margin-bottom: 6px; }
+ header p { color: var(--muted); font-size: 0.94rem; }
+ .status-bar {
+ position: sticky;
+ top: 8px;
+ z-index: 100;
+ background: #ffffff;
+ border: 1px solid var(--border);
+ border-radius: 10px;
+ padding: 10px 16px;
+ margin-bottom: 20px;
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 10px;
+ box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+ font-size: 0.92rem;
+ font-weight: 600;
+ }
+ .question-card {
+ background: var(--card);
+ border-radius: 12px;
+ padding: 18px 22px;
+ margin-bottom: 16px;
+ box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+ border: 1px solid #e2e8f0;
+ }
+ .q-topic {
+ display: inline-block;
+ font-size: 0.78rem;
+ font-weight: 600;
+ color: var(--primary-dark);
+ background: #dbeafe;
+ padding: 3px 10px;
+ border-radius: 999px;
+ margin-bottom: 10px;
+ }
+ .q-text {
+ font-size: 1rem;
+ font-weight: 600;
+ margin-bottom: 14px;
+ color: #0f172a;
+ }
+ .options {
+ display: flex;
+ flex-direction: column;
+ gap: 10px;
+ }
+ .option-label {
+ display: flex;
+ align-items: flex-start;
+ gap: 10px;
+ padding: 10px 12px;
+ border: 1px solid var(--border);
+ border-radius: 8px;
+ cursor: pointer;
+ transition: background 0.15s, border-color 0.15s;
+ font-size: 0.95rem;
+ }
+ .option-label:hover { background: #f8fafc; border-color: #94a3b8; }
+ .option-label input[type="radio"] { margin-top: 4px; accent-color: var(--primary); }
+ .option-label.selected { background: #eff6ff; border-color: var(--primary); }
+ .option-label.locked { cursor: default; }
+ .clear-btn {
+ margin-top: 10px;
+ background: transparent;
+ border: none;
+ color: var(--muted);
+ font-size: 0.82rem;
+ text-decoration: underline;
+ cursor: pointer;
+ }
+ .actions {
+ text-align: center;
+ margin: 28px 0;
+ }
+ .btn-submit {
+ background: var(--primary);
+ color: white;
+ border: none;
+ border-radius: 10px;
+ padding: 14px 28px;
+ font-size: 1.05rem;
+ font-weight: 700;
+ cursor: pointer;
+ box-shadow: 0 2px 6px rgba(29,78,216,0.3);
+ }
+ .btn-submit:hover { background: var(--primary-dark); }
+ .btn-submit:disabled { background: #94a3b8; cursor: not-allowed; box-shadow: none; }
+ #results-panel {
+ display: none;
+ background: var(--card);
+ border-radius: 12px;
+ padding: 24px;
+ margin-bottom: 24px;
+ box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+ border-top: 6px solid var(--primary);
+ }
+ .score-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+ gap: 12px;
+ margin: 18px 0;
+ }
+ .score-box {
+ background: #f8fafc;
+ border: 1px solid #e2e8f0;
+ border-radius: 10px;
+ padding: 14px;
+ text-align: center;
+ }
+ .score-box .val { font-size: 1.5rem; font-weight: 800; color: #0f172a; }
+ .score-box .lbl { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+ .score-box.final .val { color: var(--primary-dark); font-size: 2rem; }
+ .review-section { margin-top: 24px; }
+ .review-section h3 { font-size: 1.15rem; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 2px solid #e2e8f0; }
+ .review-item {
+ border-radius: 10px;
+ padding: 14px 18px;
+ margin-bottom: 14px;
+ font-size: 0.94rem;
+ }
+ .review-item.wrong { background: var(--err-bg); border-left: 5px solid var(--err); }
+ .review-item.blank { background: var(--warn-bg); border-left: 5px solid var(--warn); }
+ .review-item p { margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="container">
+ <header>
+ <h1>Examen Merchi · Inmunología (Temas 1 a 7) · Bloque 9</h1>
+ <p>70 preguntas tipo test nuevas de alta dificultad universitaria (sin repetir ninguna de los Bloques 1 al 8). Modalidad examen real: cada acierto suma 1 punto, cada 3 fallos restan 1 punto (1/3 por fallo) y en blanco ni suma ni resta. No se muestran resultados hasta entregar.</p>
+ </header>
+
+ <div class="status-bar" id="status-bar">
+ <span id="progress-text">Respondidas: 0 / 70 | En blanco: 70</span>
+ <span id="mode-badge">Modo examen</span>
+ </div>
+
+ <div id="results-panel"></div>
+
+ <form id="exam-form"></form>
+
+ <div class="actions">
+ <button type="button" class="btn-submit" id="submit-btn">Entregar examen y corregir</button>
+ </div>
+</div>
+
+<script>
+const QUESTIONS = [{"topic": "Tema 1 · Introducción e historia", "q": "En la técnica de «inmunofluorescencia indirecta» (IFI) utilizada para detectar autoanticuerpos (como ANA en células HEp-2), ¿qué ventaja principal ofrece frente a la inmunofluorescencia directa?", "options": ["Sustituye la fijación celular por una aglutinación en tubo de ensayo.", "Solo detecta linfocitos T citotóxicos y nunca anticuerpos séricos.", "Elimina por completo la necesidad de utilizar un microscopio de fluorescencia.", "Mayor sensibilidad por amplificación de la señal (múltiples anticuerpos secundarios marcados pueden unirse a cada anticuerpo primario) y versatilidad, ya que un mismo anticuerpo secundario anti-IgG humana sirve para detectar muchos autoanticuerpos distintos."], "correct": 3, "exp": "En la IFI, el suero del paciente se incuba sobre el sustrato celular, se lava y luego se añade un anticuerpo secundario conjugado con fluorocromo (p. ej., FITC)."}, {"topic": "Tema 1 · Introducción e historia", "q": "En la «electroforesis de proteínas séricas» (proteinograma), ¿en qué fracción migran mayoritariamente las inmunoglobulinas (especialmente IgG)?", "options": ["En la banda de la albúmina.", "En la fracción beta-1 exclusivamente.", "En la fracción alfa-1 (α1).", "En la fracción gamma (γ-globulinas)."], "correct": 3, "exp": "La aparición de un pico estrecho y elevado («pico monoclonal» o componente M) en la zona gamma sugiere una gammapatía monoclonal como el mieloma múltiple."}, {"topic": "Tema 1 · Introducción e historia", "q": "La «nefelometría» es una técnica de laboratorio clínico ampliamente empleada para cuantificar en suero:", "options": ["El porcentaje de linfocitos CD4+ y CD8+ en sangre total.", "La capacidad fagocítica de los neutrófilos mediante quimioluminiscencia.", "La concentración de inmunoglobulinas (IgG, IgA, IgM), factores del complemento (C3, C4) y proteína C reactiva (PCR) midiendo la luz dispersada por los inmunocomplejos en suspensión.", "La secuencia exacta de nucleótidos de los alelos HLA."], "correct": 2, "exp": "La dispersión de la luz en ángulo es directamente proporcional a la concentración del antígeno cuando se trabaja en exceso de anticuerpo."}, {"topic": "Tema 1 · Introducción e historia", "q": "¿Qué es la «inmunoprecipitación» en el estudio de las proteínas del sistema inmunitario?", "options": ["La migración de neutrófilos guiada por quimiocinas.", "La neutralización viral mediada por interferón alfa.", "La lisis de eritrocitos por el complejo de ataque a la membrana C5b-9.", "La formación de un complejo insoluble (precipitado) al mezclar un antígeno soluble con anticuerpos específicos en la zona de equivalencia (proporción óptima antígeno/anticuerpo)."], "correct": 3, "exp": "En la curva de precipitación de Heidelberger, ni en gran exceso de antígeno ni en gran exceso de anticuerpo se forman redes macromoleculares lo bastante grandes como para precipitar."}, {"topic": "Tema 1 · Introducción e historia", "q": "En la historia de la inmunología, César Milstein y Georges Köhler recibieron el Premio Nobel en 1984 por desarrollar la tecnología de los «hibridomas». ¿Para qué sirvió?", "options": ["Para secuenciar el genoma completo del virus del VIH.", "Para inventar la primera vacuna atenuada frente a la rabia.", "Para producir «anticuerpos monoclonales» idénticos e ilimitados fusionando un linfocito B esplénico productor de un anticuerpo concreto con una célula de mieloma inmortalizada.", "Para descubrir el sistema del complemento en el suero de cobaya."], "correct": 2, "exp": "Los anticuerpos monoclonales revolucionaron tanto el diagnóstico de laboratorio como el tratamiento moderno de enfermedades autoinmunes, alergias y cáncer."}, {"topic": "Tema 2 · Órganos linfoides", "q": "En la «lámina propia» y el epitelio del intestino delgado, ¿qué población linfoide especial reside intercalada entre los enterocitos (por encima de la membrana basal) y suele tener un fenotipo CD8αα+ o TCR γδ?", "options": ["Las células dendríticas foliculares (FDC).", "Los linfocitos intraepiteliales (IEL).", "Los neutrófilos en cayado.", "Los corpúsculos de Hassall."], "correct": 1, "exp": "Los IEL actúan como centinelas de respuesta rápida capaces de eliminar enterocitos infectados o estresados y mantener la integridad de la barrera epitelial."}, {"topic": "Tema 2 · Órganos linfoides", "q": "En el «ganglio linfático», las «vénulas de endotelio alto» (HEV) permiten la entrada de linfocitos vírgenes desde la sangre hacia la paracorteza. ¿Qué molécula de adhesión del linfocito T virgen inicia el rodamiento uniéndose a adresinas vasculares (PNAd) de las HEV?", "options": ["La proteína CD19.", "El receptor C5aR.", "L-selectina (CD62L).", "El receptor FcεRI."], "correct": 2, "exp": "Tras el rodamiento vía CD62L, las quimiocinas CCL21/CCL19 activan a CCR7 en el linfocito T, induciendo la adhesión firme mediada por LFA-1 (αLβ2) sobre ICAM-1."}, {"topic": "Tema 2 · Órganos linfoides", "q": "¿Qué es la «linfopoyesis» en la médula ósea adulta y qué nicho celular del estroma medular secreta CXCL12 (SDF-1) y factor de células madre (SCF) para mantener a los progenitores linfoides tempranos?", "options": ["Las células caliciformes de la mucosa intestinal.", "Las células reticulares perivasculares abundantes en CXCL12 (células CAR) y las células del estroma endotelial/osteoblástico.", "Los eritrocitos maduros circulantes.", "Las plaquetas activadas en el bazo."], "correct": 1, "exp": "CXCL12 unido a su receptor CXCR4 es indispensable para retener tanto a las células madre hematopoyéticas como a los precursores B y células plasmáticas de larga vida en la médula ósea."}, {"topic": "Tema 2 · Órganos linfoides", "q": "En la «involución tímica» fisiológica que ocurre de forma progresiva tras la pubertad, ¿qué cambio histológico principal tiene lugar en el timo?", "options": ["Desaparecen por completo todos los linfocitos T de memoria del organismo.", "El timo se transforma en un ganglio linfático mesentérico.", "El parénquima linfoide (corteza y médula) es sustituido gradualmente por tejido adiposo, reduciéndose la salida de nuevos linfocitos T vírgenes (emigrantes tímicos recientes), aunque el repertorio periférico se mantiene por proliferación homeostática.", "El timo empieza a producir anticuerpos IgE en grandes cantidades."], "correct": 2, "exp": "La involución tímica explica en parte la mayor vulnerabilidad a nuevas infecciones y la menor respuesta a vacunas nuevas en personas de edad avanzada (inmunosenescencia)."}, {"topic": "Tema 2 · Órganos linfoides", "q": "En el «bazo», ¿qué estructura vascular rodea a las arteriolas centrales dentro de la pulpa blanca albergando principalmente a los linfocitos T?", "options": ["La vaina linfoide periarteriolar (PALS).", "El anillo de Waldeyer.", "Los cordones de Billroth de la pulpa roja.", "El seno subcapsular."], "correct": 0, "exp": "Los folículos B se sitúan de forma adyacente a la PALS, y todo el conjunto está rodeado por la zona marginal que separa la pulpa blanca de la pulpa roja."}, {"topic": "Tema 2 · Órganos linfoides", "q": "En el «tejido linfoide asociado a los bronquios» (BALT), ¿qué factor distingue su presencia en humanos sanos adultos respecto a las placas de Peyer del intestino?", "options": ["El BALT carece por completo de linfocitos T y B.", "Las placas de Peyer solo aparecen tras la pubertad.", "Mientras las placas de Peyer son estructuras constitutivas presentes desde el nacimiento, el BALT en humanos suele ser «inducible» (iBALT), formándose en respuesta a infecciones respiratorias, inflamación crónica o exposición a antígenos inhalados.", "El BALT produce exclusivamente eritrocitos y plaquetas."], "correct": 2, "exp": "El iBALT es un ejemplo clásico de tejido linfoide terciario inducible en una mucosa respiratoria."}, {"topic": "Tema 2 · Órganos linfoides", "q": "¿Qué función desempeña el receptor «S1PR1» (receptor de esfingosina-1-fosfato tipo 1) en la salida (egreso) de los linfocitos T desde los ganglios linfáticos y desde el timo hacia la sangre/linfa?", "options": ["Activa la fagocitosis de bacterias encapsuladas.", "Inmoviliza permanentemente a los linfocitos en el centro germinal.", "Estimula la producción de IgM por las células B-1.", "Permite que el linfocito siga el gradiente de mayor concentración de S1P presente en la sangre y la linfa eferente para abandonar el órgano linfoide."], "correct": 3, "exp": "El fármaco fingolimod (usado en esclerosis múltiple) actúa como antagonista funcional de S1PR1, dejando «secuestrados» a los linfocitos en los ganglios linfáticos."}, {"topic": "Tema 3 · Células del sistema inmune", "q": "¿Qué caracteriza a los «monocitos no clásicos» (CD14dim CD16bright) humanos en comparación con los monocitos clásicos (CD14bright CD16−)?", "options": ["Son los leucocitos más abundantes de la sangre periférica (60-70 %).", "Son precursores exclusivos de los eosinófilos.", "Solo se encuentran en la médula ósea y nunca circulan en la sangre.", "Patrullan activamente la luz de los vasos sanguíneos (endotelio) para eliminar restos celulares/virus y participan en la reparación tisular y la vigilancia vascular."], "correct": 3, "exp": "Los monocitos clásicos (~85 %) son los primeros en reclutarse a los tejidos inflamados; los intermedios (CD14bright CD16+) tienen un perfil muy proinflamatorio."}, {"topic": "Tema 3 · Células del sistema inmune", "q": "En la respuesta inmunitaria frente a parásitos helmintos y alergias, los «eosinófilos» liberan proteínas catiónicas muy tóxicas contenidas en sus gránulos específicos. ¿Cuál es la más abundante y característica?", "options": ["La triptasa mastocitaria.", "La mieloperoxidasa neutrofílica (MPO).", "La perforina y granzima B.", "La proteína básica mayor (MBP) (junto con la proteína catiónica del eosinófilo, ECP, y la peroxidasa del eosinófilo, EPO)."], "correct": 3, "exp": "La MBP daña directamente la cutícula de los helmintos, pero en el asma también lesiona el epitelio bronquial favoreciendo la hiperreactividad."}, {"topic": "Tema 3 · Células del sistema inmune", "q": "¿Qué papel desempeñan las «células linfoides innatas tipo 1» (ILC1) en los tejidos barrera (como el hígado y el intestino) frente a infecciones intracelulares?", "options": ["Secretan IL-17 e IL-22 para reclutar neutrófilos.", "Dependen del factor de transcripción T-bet y secretan rápidamente IFN-γ y TNF-α (perfil homólogo al Th1), pero carecen de la citotoxicidad perforina/granzima clásica de las células NK.", "Producen anticuerpos IgA secretora.", "Secretan IL-4, IL-5 e IL-13 para expulsar helmintos."], "correct": 1, "exp": "ILC1, ILC2 e ILC3 representan el espejo innato de los linfocitos T cooperadores Th1, Th2 y Th17, respectivamente."}, {"topic": "Tema 3 · Células del sistema inmune", "q": "¿Qué diferencia a los «linfocitos T de memoria central» (TCM) de los «linfocitos T de memoria efectora» (TEM)?", "options": ["Los TCM expresan CCR7 y CD62L (recirculan por ganglios linfáticos) y tienen gran capacidad proliferativa; los TEM carecen de CCR7/CD62L (patrullan tejidos periféricos) y ejercen funciones efectoras rápidas.", "Los TCM carecen de TCR y expresan CD19.", "Los TCM solo viven 24 horas y los TEM viven 50 años.", "Los TEM solo existen en la médula ósea fetal."], "correct": 0, "exp": "Además existe una tercera población clave: los linfocitos T de memoria residente en tejido (TRM, CD69+ CD103+), que permanecen fijos en piel y mucosas."}, {"topic": "Tema 3 · Células del sistema inmune", "q": "En la ontogenia de los linfocitos T, el marcador «CD3» (compuesto por las cadenas ε, γ, δ y ζ) cumple una función esencial:", "options": ["Permite la entrada de linfocitos T en el folículo B.", "Une directamente el péptido antigénico en lugar del TCR.", "Se asocia al heterodímero αβ (o γδ) del TCR en la membrana y transduce la señal de activación al interior de la célula gracias a sus motivos intracelulares ITAM.", "Actúa como receptor de alta afinidad para la IgE."], "correct": 2, "exp": "La cadena ζ (CD247) aporta tres motivos ITAM por cada cadena, siendo la principal amplificadora de la señalización del TCR."}, {"topic": "Tema 3 · Células del sistema inmune", "q": "En los «macrófagos» tisulares, la activación alternativa o «perfil M2» (inducida por IL-4 e IL-13) se caracteriza metabólica y funcionalmente por:", "options": ["Expresión elevada de iNOS para producir grandes cantidades de óxido nítrico (NO) microbicida.", "Expresión de arginasa-1 (metabolismo de arginina hacia poliaminas/prolina para síntesis de colágeno), secreción de IL-10 y TGF-β, y función de reparación tisular y antiinflamatoria.", "Diferenciación irreversible hacia neutrófilos maduros.", "Secreción masiva de IL-12, IFN-γ y TNF-α para destruir micobacterias."], "correct": 1, "exp": "En cambio, los macrófagos M1 (activados por IFN-γ/LPS) expresan iNOS y dominan en la fase aguda antimicrobiana y antitumoral."}, {"topic": "Tema 3 · Células del sistema inmune", "q": "¿Qué función inmunitaria desempeñan las «células plasmáticas» de vida corta (plasmablastos) que se generan en los focos extrafoliculares del bazo y ganglios?", "options": ["Solo aparecen en las enfermedades autoinmunes.", "Sustituyen a los timocitos en la selección positiva.", "Producen rápidamente una primera oleada de anticuerpos (principalmente IgM de baja afinidad) pocos días después de la infección, antes de que el centro germinal termine la maduración de la afinidad.", "Se convierten en células dendríticas mieloides."], "correct": 2, "exp": "Los plasmablastos aún expresan algo de BCR en superficie y se dividen activamente, a diferencia de las células plasmáticas maduras de larga vida."}, {"topic": "Tema 3 · Células del sistema inmune", "q": "En el «sistema inmunitario innato», las «células dendríticas plasmocitoides» (pDC) se activan principalmente a través de qué receptores endosomales para producir hasta 1000 veces más interferón alfa (IFN-α) que otras células?", "options": ["FcεRI y CD23.", "TLR4 (LPS) y TLR5 (flagelina).", "TCR αβ y CD4.", "TLR7 (ARN monocatenario) y TLR9 (ADN con motivos CpG no metilados)."], "correct": 3, "exp": "Las pDC tienen una morfología redondeada similar a las células plasmáticas (por su abundante retículo endoplásmico) y son críticas en la respuesta temprana frente a virus."}, {"topic": "Tema 3 · Células del sistema inmune", "q": "¿Qué característica funcional define a los «osteoclastos» desde el punto de vista hematopoyético e inmunológico?", "options": ["Son las células encargadas de sintetizar la matriz mineral del hueso (osteoblastos).", "Son células multinucleadas derivadas de la línea monocito-macrófago (progenitor mieloide común) encargadas de la resorción ósea, activadas por la vía RANK-RANKL.", "Derivan de los linfocitos B y secretan inmunoglobulinas.", "Solo existen durante el periodo embrionario."], "correct": 1, "exp": "En la artritis reumatoide, citocinas como TNF-α, IL-1 e IL-17 inducen RANKL favoreciendo la activación de osteoclastos y las erosiones óseas articulares."}, {"topic": "Tema 3 · Células del sistema inmune", "q": "En el desarrollo de los linfocitos B en la médula ósea, la aparición de la cadena pesada μ asociada a una cadena ligera sustituta (VpreB y λ5) en la membrana marca qué estadio clave?", "options": ["El estadio de célula madre hematopoyética.", "El estadio de linfocito B de memoria con IgG.", "El estadio de célula plasmática de larga vida.", "El estadio de linfocito «pre-B» (expresión del pre-BCR)."], "correct": 3, "exp": "La señalización del pre-BCR confirma que el reordenamiento de la cadena pesada fue productivo, induce la exclusión alélica y estimula la proliferación previa al reordenamiento de la cadena ligera."}, {"topic": "Tema 4 · Inmunidad innata", "q": "En la vía de señalización «RIG-I / MDA5» (receptores citosólicos de tipo RLR para ARN viral), ¿qué proteína adaptadora mitocondrial es indispensable para transmitir la señal hacia TBK1-IRF3 e inducir IFN-α/β?", "options": ["STING.", "MyD88.", "MAVS (mitochondrial antiviral-signaling protein).", "CARD9."], "correct": 2, "exp": "RIG-I detecta principalmente ARN viral corto con extremo 5'-trifosfato, mientras que MDA5 detecta ARN bicatenario viral largo."}, {"topic": "Tema 4 · Inmunidad innata", "q": "En la vía del complemento, la proteína «C4b-binding protein» (C4BP) actúa en el plasma como un cofactor regulador negativo. ¿Qué vías del complemento frena específicamente al inactivar C4b?", "options": ["Únicamente la vía alternativa.", "La vía clásica y la vía de las lectinas.", "La vía de las cininas.", "Únicamente el complejo de ataque a la membrana (C5b-9)."], "correct": 1, "exp": "C4BP acelera la disociación de la convertasa C4b2a y actúa como cofactor del factor I para degradar C4b."}, {"topic": "Tema 4 · Inmunidad innata", "q": "En la fagocitosis, la «lisozima» presente en lágrimas, saliva, moco y gránulos de macrófagos/neutrófilos destruye bacterias mediante:", "options": ["La oxidación directa de los lípidos mediante ácido hipocloroso.", "La formación de un poro de C5b-9.", "El secuestro de hierro libre en el plasma.", "La hidrólisis de los enlaces glucosídicos β(1→4) entre el ácido N-acetilmurámico (NAM) y la N-acetilglucosamina (NAG) del peptidoglucano de la pared bacteriana."], "correct": 3, "exp": "La lisozima es especialmente eficaz frente a bacterias grampositivas porque su peptidoglucano está expuesto en la superficie externa."}, {"topic": "Tema 4 · Inmunidad innata", "q": "En la «hepcidina», una hormona/péptido de fase aguda sintetizada por el hígado en respuesta a IL-6 durante las infecciones e inflamación crónica, ¿cuál es su mecanismo de acción?", "options": ["Estimula directamente la producción de eritropoyetina.", "Activa la vía clásica del complemento sobre los eritrocitos.", "Aumenta al triple la absorción intestinal de hierro.", "Induce la degradación de la «ferroportina» (el exportador celular de hierro), bloqueando la absorción intestinal de hierro y su liberación desde los macrófagos, causando la anemia de trastornos crónicos."], "correct": 3, "exp": "Su objetivo evolutivo es limitar la disponibilidad de hierro sérico para frenar la proliferación de bacterias y hongos."}, {"topic": "Tema 4 · Inmunidad innata", "q": "En la cascada de los receptores de tipo Toll (TLR), ¿qué único TLR es capaz de señalizar tanto por la vía «MyD88» como por la vía «TRIF» (independiente de MyD88, que induce IFN-β)?", "options": ["TLR3 (solo usa TRIF).", "TLR9 (solo usa MyD88).", "TLR5 (solo usa MyD88).", "TLR4 (reconoce LPS en la membrana plasmática vía MyD88 y, tras endocitarse, vía TRIF)."], "correct": 3, "exp": "La dualidad MyD88/TRIF explica por qué el LPS es capaz de desencadenar una tormenta inflamatoria tan potente y variada."}, {"topic": "Tema 4 · Inmunidad innata", "q": "En los «receptores inhibidores KIR» de las células NK humanas, ¿qué motivo estructural intracelular permite reclutar a la tirosina fosfatasa SHP-1 para bloquear la activación y evitar la lisis de células sanas con CMH clase I normal?", "options": ["Motivos ITAM.", "Puentes disulfuro de la región bisagra.", "Motivos ITIM (immunoreceptor tyrosine-based inhibitory motifs).", "Dominios de muerte (DD) de Fas."], "correct": 2, "exp": "Las fosfatasas SHP-1/SHP-2 desfosforilan las quinasas activadoras (como Syk, ZAP-70 o Vav1), apagando la sinapsis citotóxica."}, {"topic": "Tema 4 · Inmunidad innata", "q": "En la «respuesta inflamatoria aguda», ¿qué es la «diapédesis o transmigración» y qué molécula de adhesión homofílica en las uniones interendoteliales facilita el paso del neutrófilo entre dos células endoteliales?", "options": ["C1q.", "PECAM-1 (CD31).", "E-selectina.", "CD55."], "correct": 1, "exp": "Una vez atravesado el endotelio, el leucocito secreta colagenasas/elastasa para cruzar la membrana basal y sigue el gradiente quimiotáctico hacia el foco infeccioso."}, {"topic": "Tema 4 · Inmunidad innata", "q": "¿Qué función cumple la «proteína C reactiva» (PCR), un reactante de fase aguda pentraxínico sintetizado por el hígado, en la inmunidad innata?", "options": ["Inhibe por completo la fagocitosis por macrófagos.", "Neutraliza la histamina liberada por los mastocitos.", "Transporta oxígeno en lugar de la hemoglobina.", "Se une a la fosfocolina de la superficie de bacterias y hongos (y células apoptóticas), actuando como opsonina y activando la vía clásica del complemento a través de C1q."], "correct": 3, "exp": "Clínicamente, la PCR aumenta en pocas horas tras un estímulo inflamatorio o infeccioso y desciende rápido al resolverse, siendo un marcador muy útil de actividad."}, {"topic": "Tema 4 · Inmunidad innata", "q": "En el «sistema del complemento», ¿qué complejo enzimático constituye la «convertasa de C3» de la vía alternativa una vez estabilizada en la superficie microbiana?", "options": ["C4b2a.", "C3bBb (estabilizada por properdina).", "C5b-9.", "C1qC1r2C1s2."], "correct": 1, "exp": "El factor D escinde al factor B unido a C3b para generar el fragmento catalítico Bb y el fragmento soluble Ba."}, {"topic": "Tema 4 · Inmunidad innata", "q": "En la regulación del complemento en la membrana de las células propias, ¿qué función cumple el «factor acelerador del decaimiento» (DAF o CD55)?", "options": ["Bloquea la polimerización de C9 en el poro final (esa es la función de CD59).", "Desensambla rápidamente las convertasas de C3 (C4b2a y C3bBb) formadas accidentalmente sobre la membrana propia, evitando la amplificación del complemento.", "Escinde C5 en C5a y C5b.", "Activa el inflamasoma NLRP3."], "correct": 1, "exp": "CD55 y CD59 actúan en puntos distintos y complementarios (convertasa de C3 vs poro C5b-9) para proteger a nuestras células."}, {"topic": "Tema 4 · Inmunidad innata", "q": "En el reconocimiento de «hongos» por receptores de lectina tipo C (CLR), ¿qué función cumple el receptor «Mincle» en macrófagos?", "options": ["Reconoce glucolípidos fúngicos y el factor cordón (trehalosa dimicolato) de micobacterias como Mycobacterium tuberculosis, activando la vía Syk-CARD9.", "Reconoce exclusivamente moléculas HLA-A.", "Neutraliza anticuerpos IgE en la piel.", "Reconoce flagelina bacteriana en el citosol."], "correct": 0, "exp": "Dectina-1, Dectina-2 y Mincle forman una red coordinada de CLR esenciales en la defensa antifúngica y antimicobacteriana."}, {"topic": "Tema 4 · Inmunidad innata", "q": "¿Qué es la «prostaglandina E2» (PGE2) en la fisiopatología de la inflamación aguda y la respuesta sistémica?", "options": ["Un inhibidor de la síntesis de interferones.", "Un eicosanoide producido por la vía de la ciclooxigenasa (COX) que induce fiebre (actuando en el hipotálamo), vasodilatación y sensibilización de los nociceptores al dolor.", "Una inmunoglobulina secretora presente en la saliva.", "Una proteína estructural del citoesqueleto de los neutrófilos."], "correct": 1, "exp": "Los AINE (como ibuprofeno o aspirina) reducen la fiebre y el dolor inhibiendo la síntesis de PGE2 vía bloqueo de COX-1/COX-2."}, {"topic": "Tema 4 · Inmunidad innata", "q": "En la «respuesta antiviral innata», ¿qué función cumple la proteína inducida por interferón «Mx» (MxA en humanos)?", "options": ["Aumenta la producción de IgE frente a alérgenos.", "Es una GTPasa similar a la dinamina que atrapa y bloquea las nucleocápsides virales (como la del virus de la gripe), impidiendo la transcripción y replicación del genoma viral.", "Degrada el colágeno de la matriz extracelular.", "Inhibe la expresión de CMH clase I en la célula infectada."], "correct": 1, "exp": "Junto con PKR y OAS/RNasa L, MxA es uno de los efectores más potentes del estado antiviral inducido por IFN-α/β y IFN-λ."}, {"topic": "Tema 4 · Inmunidad innata", "q": "En la «enfermedad granulomatosa crónica» (EGC), ¿por qué los pacientes sufren infecciones graves por bacterias y hongos «catalasa-positivos» (como Staphylococcus aureus, Aspergillus o Burkholderia) pero suelen defenderse bien de los catalasa-negativos (como Streptococcus)?", "options": ["Porque los catalasa-positivos carecen de ADN.", "Porque los microorganismos catalasa-negativos producen H2O2 que los neutrófilos del paciente pueden reutilizar vía mieloperoxidasa; en cambio, los catalasa-positivos destruyen su propio H2O2 impidiendo esta vía de rescate.", "Porque la EGC consiste en un déficit de linfocitos B y anticuerpos.", "Porque los catalasa-negativos no tienen pared celular."], "correct": 1, "exp": "El diagnóstico de EGC se realiza mediante la prueba de dihidrorrodamina (DHR) por citometría de flujo (o clásicamente el test de nitroazul de tetrazolio, NBT)."}, {"topic": "Tema 4 · Inmunidad innata", "q": "¿Qué citocina innata es la principal responsable de la «quimiotaxis y activación de neutrófilos» hacia un foco de infección bacteriana (a través de sus receptores CXCR1 y CXCR2)?", "options": ["La interleucina-8 (IL-8 o CXCL8).", "La interleucina-10 (IL-10).", "La interleucina-5 (IL-5).", "La interleucina-4 (IL-4)."], "correct": 0, "exp": "CXCL8 es producida rápidamente por macrófagos, células epiteliales y endoteliales tras la activación de TLR o inflamasomas."}, {"topic": "Tema 4 · Inmunidad innata", "q": "En la «inmunidad de las barreras físicas», ¿qué papel desempeñan las «células de Paneth» situadas en el fondo de las criptas de Lieberkühn del intestino delgado?", "options": ["Sintetizan IgA dimérica en la lámina propia.", "Transportan antígenos desde la luz intestinal hacia las placas de Peyer (esa es la función de las células M).", "Realizan la selección negativa de los linfocitos T.", "Secretan continuamente gránulos ricos en péptidos antimicrobianos (especialmente α-defensinas/criptidinas), lisozima y RegIIIγ hacia la luz intestinal para proteger a las células madre de la cripta."], "correct": 3, "exp": "Las mutaciones en el gen NOD2 (expresado abundantemente en las células de Paneth) reducen la secreción de defensinas y se asocian fuertemente a la enfermedad de Crohn."}, {"topic": "Tema 5 · Inmunidad adaptativa I", "q": "¿Qué propiedad de los anticuerpos define la «reacción cruzada» (cross-reactivity)?", "options": ["La pérdida de la cadena ligera en la médula ósea.", "La capacidad de un anticuerpo generado frente a un antígeno concreto de unirse también a un antígeno diferente que comparte un epítopo idéntico o estructuralmente muy similar.", "La transformación de un linfocito B en un linfocito T.", "La unión del fragmento Fc al receptor FcRn de la placenta."], "correct": 1, "exp": "La reactividad cruzada es la base tanto de la vacunación cruzada (Jenner) como de algunos casos de autoinmunidad por «mimetismo molecular» (p. ej., fiebre reumática)."}, {"topic": "Tema 5 · Inmunidad adaptativa I", "q": "En las inmunoglobulinas humanas, ¿qué subclase de «IgG» es la MENOS eficaz (prácticamente incapaz) para fijar el complemento (C1q) y unirse a los receptores Fcγ activadores?", "options": ["IgG3.", "IgG2.", "IgG1.", "IgG4."], "correct": 3, "exp": "Además, la IgG4 puede realizar «intercambio de brazos Fab» (comportándose como anticuerpo biespecífico funcional monovalente) y suele asociarse a tolerancia a alérgenos o a la enfermedad relacionada con IgG4."}, {"topic": "Tema 5 · Inmunidad adaptativa I", "q": "¿Qué citocina es el principal factor inductor del cambio de isotipo (CSR) hacia «IgE» en los linfocitos B humanos?", "options": ["El factor de crecimiento transformante beta (TGF-β).", "La interleucina-17 (IL-17).", "El interferón gamma (IFN-γ).", "La interleucina-4 (IL-4) (y la IL-13, actuando a través de STAT6)."], "correct": 3, "exp": "IL-4 e IL-13 inducen la transcripción de la línea germinal del locus ε, haciendo el ADN accesible a la enzima AID."}, {"topic": "Tema 5 · Inmunidad adaptativa I", "q": "En la «respuesta humoral primaria vs secundaria», ¿qué tres diferencias clásicas caracterizan a la respuesta secundaria tras un segundo encuentro con el mismo antígeno dependiente de T?", "options": ["Periodo de latencia más largo, predominio de IgM y menor afinidad.", "Solo se produce frente a polisacáridos puros.", "Ausencia total de linfocitos B de memoria.", "Periodo de latencia mucho más corto, títulos totales de anticuerpos mucho más elevados (predominio de IgG/IgA/IgE en lugar de IgM) y afinidad media mucho mayor."], "correct": 3, "exp": "Esta mejora cualitativa y cuantitativa es la razón de ser de las dosis de recuerdo (boosters) en los calendarios de vacunación."}, {"topic": "Tema 5 · Inmunidad adaptativa I", "q": "En la señalización intracelular del «BCR» (receptor de linfocito B), ¿qué par de proteínas transmembrana asociadas de forma no covalente contienen los motivos ITAM necesarios para reclutar a la quinasa Syk?", "options": ["CD80 y CD86.", "CD3ε y CD3ζ.", "α y β de la integrina LFA-1.", "Igα (CD79a) e Igβ (CD79b)."], "correct": 3, "exp": "La inmunoglobulina de membrana tiene una cola citoplasmática de apenas 3 aminoácidos, por lo que depende completamente del heterodímero Igα/Igβ para señalizar."}, {"topic": "Tema 5 · Inmunidad adaptativa I", "q": "¿Qué función desempeña la «tirosina quinasa de Bruton» (BTK) en la vía de señalización del pre-BCR y del BCR?", "options": ["Activa a las células NK mediante CD16.", "Es una quinasa esencial para fosforilar y activar a la fosfolipasa C-γ2 (PLC-γ2); su ausencia bloquea la maduración de los linfocitos B en el estadio pre-B (agammaglobulinemia ligada al X o de Bruton).", "Induce la hipermutación somática en el centro germinal.", "Transporta IgG a través de la placenta."], "correct": 1, "exp": "Los inhibidores de BTK (como ibrutinib) son hoy fármacos de primera línea en muchas neoplasias de linfocitos B (como la leucemia linfocítica crónica)."}, {"topic": "Tema 5 · Inmunidad adaptativa I", "q": "En la activación del linfocito T cooperador «Th2», ¿cuál es su factor de transcripción maestro y qué citocina impulsa su diferenciación inicial a través de STAT6?", "options": ["Factor de transcripción: GATA-3. Citocina inductora: IL-4.", "Factor: FOXP3. Citocina: IFN-γ.", "Factor: RORγt. Citocina: IL-6 + TGF-β.", "Factor: T-bet. Citocina: IL-12."], "correct": 0, "exp": "Los linfocitos Th2 orquestan la respuesta frente a helmintos (IgE, eosinófilos, mastocitos) y son los protagonistas de las enfermedades alérgicas."}, {"topic": "Tema 5 · Inmunidad adaptativa I", "q": "En la activación del linfocito T virgen, ¿qué molécula coestimuladora se expresa de forma inducible tras la activación para interactuar con «ICOSL» en los linfocitos B y ser esencial para la diferenciación de los linfocitos T foliculares cooperadores (Tfh)?", "options": ["PD-1.", "CTLA-4.", "CD8.", "ICOS (inducible T-cell costimulator)."], "correct": 3, "exp": "Junto con BCL6 y CXCR5, ICOS es fundamental para mantener la ayuda Tfh dentro del centro germinal."}, {"topic": "Tema 5 · Inmunidad adaptativa I", "q": "¿Qué son los «antígenos T-independientes de tipo 2» (TI-2), como los polisacáridos capsulares de neumococo o meningococo?", "options": ["Superantígenos que unen el exterior del CMH clase II y la cadena Vβ del TCR.", "Polímeros con epítopos muy repetitivos que entrecruzan simultáneamente múltiples BCR en los linfocitos B de la zona marginal/B-1, activándolos sin ayuda T (generando sobre todo IgM sin apenas memoria).", "Lípidos presentados por CD1d.", "Péptidos cortos presentados exclusivamente en CMH clase I."], "correct": 1, "exp": "Como los menores de 2 años aún tienen una zona marginal esplénica inmadura, no responden bien a vacunas de polisacáridos puros y requieren vacunas conjugadas."}, {"topic": "Tema 5 · Inmunidad adaptativa I", "q": "¿Qué es la «anergia clonal» de un linfocito T virgen?", "options": ["La transformación del linfocito T en un linfocito B.", "La muerte celular inmediata por perforina y granzimas.", "Un estado de inactivación funcional duradera en el que el linfocito T recibe la señal 1 (TCR-CMH/péptido) en ausencia de la señal 2 coestimuladora (CD28-CD80/86), volviéndose incapaz de producir IL-2 y proliferar.", "La expansión masiva del clon T en el ganglio linfático."], "correct": 2, "exp": "La anergia es uno de los pilares de la tolerancia periférica porque las células presentadoras no activadas expresan muy poco CD80/CD86."}, {"topic": "Tema 5 · Inmunidad adaptativa I", "q": "En la respuesta citotóxica de los linfocitos T CD8+ frente a una célula tumoral o infectada por virus, ¿qué ocurre con el complejo TCR/CMH una vez que el linfocito T libera su contenido granular (perforina/granzimas)?", "options": ["El linfocito T CD8+ se fusiona permanentemente con la célula tumoral.", "El linfocito T CD8+ muere inevitablemente en el mismo instante que la célula diana.", "El linfocito T CD8+ se convierte en una célula plasmática.", "El linfocito T CD8+ se separa de la célula diana (que muere por apoptosis en minutos-horas) y puede reutilizar sus gránulos para destruir sucesivamente a múltiples células diana («muerte serial» o serial killing)."], "correct": 3, "exp": "Esta capacidad de muerte serial permite que un número limitado de linfocitos T citotóxicos controle rápidamente una carga viral elevada."}, {"topic": "Tema 5 · Inmunidad adaptativa I", "q": "En la «hipermutación somática» (SHM) de los genes variables de las inmunoglobulinas en el centro germinal, ¿qué base nitrogenada modifica directamente la enzima «AID» (citidina desaminasa inducida por activación)?", "options": ["Elimina timinas en los telómeros.", "Desamina citosinas (C) convirtiéndolas en uracilos (U) en el ADN monocatenario de las regiones variables.", "Metila adeninas en los genes constantes.", "Sustituye guaninas por histonas."], "correct": 1, "exp": "La posterior reparación propensa a error de estos uracilos introduce mutaciones puntuales que, tras la selección en la zona clara, aumentan la afinidad del anticuerpo."}, {"topic": "Tema 6 · Presentación de antígenos y HLA", "q": "¿Qué es el «síndrome de linfocitos desnudos tipo II» (Bare Lymphocyte Syndrome type II)?", "options": ["La pérdida de moléculas de CMH clase I en los eritrocitos.", "La ausencia de neutrófilos por mutación en ELANE.", "Una inmunodeficiencia combinada grave hereditaria causada por mutaciones en factores de transcripción (como CIITA) que impiden la expresión de moléculas de «CMH clase II», cursando con ausencia casi total de linfocitos T CD4+.", "El déficit selectivo de IgA."], "correct": 2, "exp": "CIITA es el «coactivador maestro» de la transcripción de los genes HLA-DP, -DQ y -DR."}, {"topic": "Tema 6 · Presentación de antígenos y HLA", "q": "¿Y qué defecto molecular causa el «síndrome de linfocitos desnudos tipo I» (ausencia de expresión de moléculas de CMH clase I en la superficie celular)?", "options": ["Mutaciones en el gen FOXP3.", "Mutaciones en las subunidades del transportador «TAP» (TAP1 o TAP2) o en la tapasina, impidiendo la carga de péptidos citosólicos en el RE.", "Mutaciones en la cadena invariante CD74.", "Mutaciones en el gen AIRE."], "correct": 1, "exp": "Estos pacientes tienen un déficit marcado de linfocitos T CD8+ y sufren infecciones respiratorias crónicas y lesiones cutáneas granulomatosas."}, {"topic": "Tema 6 · Presentación de antígenos y HLA", "q": "En la genética de los trasplantes, la «enfermedad de injerto contra huésped» (EICH / GVHD) es una complicación temida especialmente tras un trasplante alogénico de qué tejido?", "options": ["De plasma fresco congelado.", "De progenitores hematopoyéticos (médula ósea o sangre periférica), donde los linfocitos T maduros inmunocompetentes del donante atacan los tejidos del receptor inmunodeprimido (piel, hígado e intestino).", "De córnea.", "De cartílago articular."], "correct": 1, "exp": "Para que ocurra EICH se cumplen los criterios de Billingham: el injerto contiene células inmunocompetentes, hay disparidad antigénica (HLA) y el receptor no puede rechazar el injerto."}, {"topic": "Tema 6 · Presentación de antígenos y HLA", "q": "¿Qué es la «tipificación HLA por PCR» (técnicas moleculares SSP, SSO o NGS) frente a la antigua tipificación serológica (microlinfocitotoxicidad)?", "options": ["La tipificación molecular solo sirve para detectar el grupo sanguíneo ABO.", "La tipificación molecular analiza directamente la secuencia de ADN de los genes HLA, permitiendo una resolución de «alta resolución» (nivel alélico, p. ej. HLA-B*27:05) fundamental en el trasplante de médula ósea.", "La serología moderna tiene mayor resolución que la secuenciación NGS.", "La PCR mide directamente los anticuerpos IgE del suero."], "correct": 1, "exp": "Un único aminoácido de diferencia en la hendidura peptídica entre dos alelos del mismo grupo serológico puede bastar para desencadenar rechazo o EICH grave."}, {"topic": "Tema 6 · Presentación de antígenos y HLA", "q": "En la «enfermedad celíaca», más del 95 % de los pacientes expresan qué moléculas específicas de CMH clase II capaces de presentar péptidos de gliadina desaminada?", "options": ["HLA-DQ2 y/o HLA-DQ8.", "HLA-B*57:01.", "HLA-DR15.", "HLA-B*27."], "correct": 0, "exp": "Por ello, la ausencia de HLA-DQ2 y HLA-DQ8 tiene un altísimo valor predictivo negativo (prácticamente descarta el diagnóstico de enfermedad celíaca)."}, {"topic": "Tema 6 · Presentación de antígenos y HLA", "q": "¿Qué alelo de CMH clase II presenta una asociación clásica muy fuerte con la «esclerosis múltiple» en poblaciones europeas?", "options": ["HLA-B*27.", "HLA-A*02:01.", "HLA-B*15:02.", "HLA-DRB1*15:01 (haplotipo HLA-DR15)."], "correct": 3, "exp": "Como en la mayoría de las enfermedades autoinmunes poligénicas, el HLA-DR15 aumenta el riesgo relativo pero no es suficiente ni necesario por sí solo para desarrollar la enfermedad."}, {"topic": "Tema 6 · Presentación de antígenos y HLA", "q": "En la presentación de antígenos «no peptídicos», ¿qué familia de moléculas similares al CMH clase I (con β2-microglobulina, pero no polimórficas) presenta lípidos y glucolípidos (como los de micobacterias) a los linfocitos T?", "options": ["Los receptores FcγR.", "La familia de moléculas «CD1» (CD1a, CD1b, CD1c y CD1d).", "Las moléculas HLA-DM y HLA-DO.", "Las moléculas HLA-E y HLA-G."], "correct": 1, "exp": "Su hendidura hidrofóbica profunda está específicamente diseñada para alojar las cadenas acilo de los lípidos."}, {"topic": "Tema 6 · Presentación de antígenos y HLA", "q": "En el embarazo fisiológico, el trofoblasto fetal no expresa HLA-A ni HLA-B clásicos para evitar ser atacado por los linfocitos T CD8+ maternos. ¿Qué molécula no clásica de CMH clase I SÍ expresa abundantemente para inhibir a las células NK uterinas maternas?", "options": ["HLA-DQ2.", "HLA-G (y HLA-E).", "CD1d.", "HLA-DR4."], "correct": 1, "exp": "HLA-G se une a receptores inhibidores (como ILT2/LILRB1 y KIR2DL4) en las células NK deciduales, promoviendo la tolerancia maternofetal y la remodelación vascular placentaria."}, {"topic": "Tema 7 · Tolerancia, patología e inmunoterapia", "q": "En el «síndrome de IPEX» (desregulación inmunitaria, poliendocrinopatía, enteropatía ligada al cromosoma X), ¿qué gen está mutado y qué población celular esencial para la tolerancia periférica está ausente o disfuncional?", "options": ["El gen «AIRE», provocando ausencia de selección negativa tímica.", "El gen «RAG1», provocando ausencia de linfocitos T y B.", "El gen «BTK», provocando ausencia de linfocitos B.", "El gen «FOXP3», provocando la ausencia o disfunción de los linfocitos T reguladores (Treg)."], "correct": 3, "exp": "El IPEX debuta en lactantes varones con diarrea intratable, diabetes tipo 1 neonatal, eccema grave y citopenias autoinmunes."}, {"topic": "Tema 7 · Tolerancia, patología e inmunoterapia", "q": "En el «síndrome de Goodpasture» (hemorragia pulmonar y glomerulonefritis rápidamente progresiva, prototipo de hipersensibilidad tipo II), ¿contra qué antígeno se dirigen los autoanticuerpos IgG que se depositan de forma lineal en la membrana basal?", "options": ["Contra el dominio NC1 de la cadena α3 del colágeno de tipo IV de la membrana basal glomerular y alveolar.", "Contra la proteína básica mayor de los eosinófilos.", "Contra los receptores de acetilcolina de la placa motora.", "Contra las desmogleínas de los desmosomas epidérmicos."], "correct": 0, "exp": "En la inmunofluorescencia directa de la biopsia renal se observa un patrón «lineal» diagnóstico de IgG a lo largo de la membrana basal glomerular."}, {"topic": "Tema 7 · Tolerancia, patología e inmunoterapia", "q": "En la «enfermedad de Graves-Basedow» (hipertiroidismo autoinmune), ¿qué tipo de reacción de hipersensibilidad de Gell y Coombs subyace cuando los autoanticuerpos IgG se unen al receptor de TSH (TSHR)?", "options": ["Hipersensibilidad de tipo III por depósito de inmunocomplejos.", "Hipersensibilidad de tipo II (variante estimulante: los anticuerpos actúan como agonistas imitando a la TSH y provocando sobreproducción de hormonas tiroideas).", "Hipersensibilidad de tipo I mediada por IgE.", "Hipersensibilidad de tipo IV mediada por linfocitos T CD8+."], "correct": 1, "exp": "A diferencia de la miastenia gravis (anticuerpos bloqueantes), en Graves los anticuerpos estimulan continuamente el receptor."}, {"topic": "Tema 7 · Tolerancia, patología e inmunoterapia", "q": "En la «dermatitis alérgica de contacto» (p. ej., al níquel o a la hiedra venenosa), la reacción inflamatoria eccematosa que aparece 24-72 horas tras el recontacto es el ejemplo clásico de:", "options": ["Hipersensibilidad de tipo II mediada por complemento.", "Hipersensibilidad de tipo III por enfermedad del suero.", "Hipersensibilidad de tipo IV (retardada mediada por linfocitos T sensibilizados frente a haptenos unidos a proteínas cutáneas).", "Hipersensibilidad de tipo I inmediata mediada por IgE."], "correct": 2, "exp": "Las pruebas epicutáneas («pruebas del parche» o patch tests) se utilizan para identificar el alérgeno responsable."}, {"topic": "Tema 7 · Tolerancia, patología e inmunoterapia", "q": "En el «síndrome de DiGeorge» (microdeleción 22q11.2), ¿cuál es la causa anatómica del déficit inmunitario (ausencia o hipoplasia de linfocitos T) y qué otras manifestaciones forman la tríada clásica (CATCH-22)?", "options": ["Mutación en el gen LYST con albinismo oculocutáneo.", "Mutación en el gen WAS con eccema y microtrombocitopenia.", "Déficit de la enzima NADPH oxidasa.", "Falta de desarrollo de la 3.ª y 4.ª bolsas faríngeas, causando aplasia/hipoplasia tímica y paratiroidea (hipocalcemia con tetania) junto con cardiopatías conotroncales y anomalías faciales."], "correct": 3, "exp": "Los pacientes con DiGeorge completo requieren trasplante de tejido tímico o de progenitores hematopoyéticos."}, {"topic": "Tema 7 · Tolerancia, patología e inmunoterapia", "q": "En la «deficiencia de adhesión leucocitaria tipo 1» (LAD-1), la mutación afecta a la subunidad común «CD18» (integrina β2). ¿Qué signo clínico neonatal muy característico orienta al diagnóstico junto con la leucocitosis extrema sin pus?", "options": ["La presencia de telangiectasias oculocutáneas.", "El retraso en la caída del cordón umbilical (onfalitis sin formación de pus).", "La elevación de alfafetoproteína.", "La diarrea neonatal por ausencia de Treg."], "correct": 1, "exp": "Al carecer de integrinas β2 (LFA-1, Mac-1), los neutrófilos no pueden hacer adhesión firme al endotelio para salir de la sangre hacia los tejidos infectados."}, {"topic": "Tema 7 · Tolerancia, patología e inmunoterapia", "q": "En la «inmunoterapia del cáncer» con inhibidores de puntos de control inmunitario (immune checkpoint inhibitors), el anticuerpo monoclonal «ipilimumab» bloquea qué molécula inhibidora en la superficie de los linfocitos T?", "options": ["HER2 (ese es el mecanismo de trastuzumab).", "PD-1 (ese es el mecanismo de nivolumab y pembrolizumab).", "CD20 (ese es el mecanismo de rituximab).", "CTLA-4 (compitiendo con CD28 por CD80/CD86 durante la fase de activación/priming en el ganglio linfático)."], "correct": 3, "exp": "La combinación de anti-CTLA-4 (ipilimumab) y anti-PD-1 (nivolumab) aumenta la eficacia antitumoral en melanoma metastásico, aunque también incrementa los efectos adversos inmunomediados (irAEs)."}, {"topic": "Tema 7 · Tolerancia, patología e inmunoterapia", "q": "¿Qué fármaco inmunosupresor inhibe la fosfatasa «calcineurina» (bloqueando la desfosforilación de NFAT y la transcripción del gen de la IL-2) y forma la base del tratamiento de mantenimiento en la mayoría de los trasplantes de órganos sólidos?", "options": ["Ciclofosfamida (agente alquilante).", "Tacrolimus (y ciclosporina A).", "Sirolimus (inhibe mTOR).", "Micofenolato de mofetilo (inhibe IMPDH)."], "correct": 1, "exp": "Sus principales toxicidades limitantes son la nefrotoxicidad, la hipertensión y la diabetes postrasplante."}, {"topic": "Tema 7 · Tolerancia, patología e inmunoterapia", "q": "En el tratamiento de la «espondilitis anquilosante» y la «psoriasis en placas» moderada-grave, ¿qué citocina proinflamatoria es la diana de los anticuerpos monoclonales «secukinumab» e «ixekizumab»?", "options": ["La interleucina-4 (IL-4).", "La inmunoglobulina E (IgE).", "La interleucina-17A (IL-17A).", "La interleucina-5 (IL-5)."], "correct": 2, "exp": "Como efecto secundario predecible del bloqueo de la vía Th17/IL-17, estos pacientes presentan un ligero aumento del riesgo de candidiasis mucocutánea."}, {"topic": "Tema 7 · Tolerancia, patología e inmunoterapia", "q": "¿Qué fármaco biológico es una «proteína de fusión» formada por el dominio extracelular de «CTLA-4» unido a la región Fc de una IgG1 humana, utilizado en la artritis reumatoide para bloquear la señal 2 coestimuladora (CD80/CD86)?", "options": ["Abatacept (y su variante belatacept en trasplante renal).", "Adalimumab (anticuerpo humano anti-TNF-α).", "Infliximab (anticuerpo quimérico anti-TNF-α).", "Etanercept (receptor soluble de TNF unido a Fc)."], "correct": 0, "exp": "Abatacept impide que CD28 se una a CD80/CD86, frenando la activación de los linfocitos T autorreactivos."}, {"topic": "Tema 7 · Tolerancia, patología e inmunoterapia", "q": "En las «vacunas de vectores virales» (como adenovirus no replicativos), ¿cómo se logra estimular una respuesta inmunitaria tanto humoral como celular (CD8+) sin riesgo de enfermedad por el patógeno diana?", "options": ["Administrando anticuerpos purificados de caballo.", "Mezclando el patógeno vivo con sales de aluminio.", "El adenovirus inocuo ha sido modificado genéticamente para no poder replicarse en el huésped y actúa como «caballo de Troya» introduciendo el gen del antígeno diana en nuestras células, que lo sintetizan y lo presentan por CMH clase I y II.", "Inyectando únicamente antibióticos de amplio espectro."], "correct": 2, "exp": "La expresión endógena del antígeno en el citosol es ideal para activar la vía del proteasoma y el CMH clase I, induciendo una potente respuesta citotóxica CD8+."}, {"topic": "Tema 7 · Tolerancia, patología e inmunoterapia", "q": "En la «enfermedad del suero» y las reacciones adversas a fármacos biológicos, ¿qué es la «inmunogenicidad» y cómo se manifiesta la aparición de «anticuerpos antifármaco» (ADA)?", "options": ["La acumulación del fármaco en el cristalino del ojo.", "La destrucción del fármaco por las bacterias intestinales.", "El sistema inmunitario del paciente reconoce al anticuerpo monoclonal terapéutico como extraño y fabrica ADA neutralizantes o no neutralizantes, lo que acelera el aclaramiento del fármaco, reduce su eficacia clínica y puede causar reacciones infusionales.", "La transformación del fármaco en una vacuna viva."], "correct": 2, "exp": "La coadministración de dosis bajas de inmunosupresores (como metotrexato junto con infliximab en artritis reumatoide) reduce significativamente la formación de ADA."}];
+const LETTERS = ["A", "B", "C", "D"];
+const STORAGE_KEY = "examen_merchi_inmuno_t1_t7_b9_v1";
+
+let answers = Array(QUESTIONS.length).fill(null);
+let submitted = false;
+
+function loadState() {
+ try {
+ const raw = localStorage.getItem(STORAGE_KEY);
+ if (raw) {
+ const parsed = JSON.parse(raw);
+ if (Array.isArray(parsed.answers) && parsed.answers.length === QUESTIONS.length) {
+ answers = parsed.answers;
+ }
+ if (parsed.submitted === true) submitted = true;
+ }
+ } catch (e) {}
+}
+
+function saveState() {
+ try {
+ localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers, submitted }));
+ } catch (e) {}
+}
+
+function updateStatus() {
+ const answered = answers.filter(a => a !== null).length;
+ const blank = QUESTIONS.length - answered;
+ document.getElementById("progress-text").textContent =
+ `Respondidas: ${answered} / ${QUESTIONS.length} | En blanco: ${blank}`;
+}
+
+function renderExam() {
+ const form = document.getElementById("exam-form");
+ form.innerHTML = "";
+ QUESTIONS.forEach((item, idx) => {
+ const card = document.createElement("div");
+ card.className = "question-card";
+ card.id = `q-card-${idx}`;
+
+ const topicEl = document.createElement("span");
+ topicEl.className = "q-topic";
+ topicEl.textContent = item.topic;
+ card.appendChild(topicEl);
+
+ const qText = document.createElement("div");
+ qText.className = "q-text";
+ qText.textContent = `Pregunta ${idx + 1}. ${item.q}`;
+ card.appendChild(qText);
+
+ const optsDiv = document.createElement("div");
+ optsDiv.className = "options";
+
+ item.options.forEach((opt, optIdx) => {
+ const label = document.createElement("label");
+ label.className = "option-label";
+ if (answers[idx] === optIdx) label.classList.add("selected");
+ if (submitted) label.classList.add("locked");
+
+ const radio = document.createElement("input");
+ radio.type = "radio";
+ radio.name = `q_${idx}`;
+ radio.value = optIdx;
+ radio.checked = (answers[idx] === optIdx);
+ radio.disabled = submitted;
+
+ radio.addEventListener("change", () => {
+ if (submitted) return;
+ answers[idx] = optIdx;
+ optsDiv.querySelectorAll(".option-label").forEach(l => l.classList.remove("selected"));
+ label.classList.add("selected");
+ saveState();
+ updateStatus();
+ });
+
+ const textSpan = document.createElement("span");
+ textSpan.textContent = `${LETTERS[optIdx]}) ${opt}`;
+
+ label.appendChild(radio);
+ label.appendChild(textSpan);
+ optsDiv.appendChild(label);
+ });
+
+ card.appendChild(optsDiv);
+
+ if (!submitted) {
+ const clearBtn = document.createElement("button");
+ clearBtn.type = "button";
+ clearBtn.className = "clear-btn";
+ clearBtn.textContent = "Dejar en blanco";
+ clearBtn.addEventListener("click", () => {
+ answers[idx] = null;
+ optsDiv.querySelectorAll("input[type='radio']").forEach(r => r.checked = false);
+ optsDiv.querySelectorAll(".option-label").forEach(l => l.classList.remove("selected"));
+ saveState();
+ updateStatus();
+ });
+ card.appendChild(clearBtn);
+ }
+
+ form.appendChild(card);
+ });
+ updateStatus();
+}
+
+function showResults() {
+ let correct = 0;
+ let wrong = 0;
+ let blank = 0;
+ const wrongList = [];
+ const blankList = [];
+
+ QUESTIONS.forEach((item, idx) => {
+ const userAns = answers[idx];
+ if (userAns === null) {
+ blank++;
+ blankList.push({ idx, item });
+ } else if (userAns === item.correct) {
+ correct++;
+ } else {
+ wrong++;
+ wrongList.push({ idx, item, userAns });
+ }
+ });
+
+ const rawNet = correct - (wrong / 3);
+ const clampedNet = rawNet < 0 ? 0 : rawNet;
+ const grade = (clampedNet / QUESTIONS.length) * 10;
+ const pct = (correct / QUESTIONS.length) * 100;
+
+ const panel = document.getElementById("results-panel");
+ panel.style.display = "block";
+ document.getElementById("submit-btn").disabled = true;
+ document.getElementById("mode-badge").textContent = "Examen entregado";
+
+ let html = `
+ <h2>Resultados del examen</h2>
+ <div class="score-grid">
+ <div class="score-box final"><div class="val">${grade.toFixed(2).replace(".", ",")} / 10</div><div class="lbl">Nota final</div></div>
+ <div class="score-box"><div class="val">${correct}</div><div class="lbl">Aciertos</div></div>
+ <div class="score-box"><div class="val">${wrong}</div><div class="lbl">Errores (-1/3 c/u)</div></div>
+ <div class="score-box"><div class="val">${blank}</div><div class="lbl">En blanco</div></div>
+ <div class="score-box"><div class="val">${rawNet.toFixed(2).replace(".", ",")}</div><div class="lbl">Puntuación neta</div></div>
+ <div class="score-box"><div class="val">${pct.toFixed(2).replace(".", ",")}%</div><div class="lbl">% de aciertos</div></div>
+ </div>
+ <p style="font-size:0.88rem;color:#64748b;">Puntuación antes de penalización: ${correct} puntos. Penalización aplicada: -${(wrong / 3).toFixed(2).replace(".", ",")} puntos.</p>
+ `;
+
+ if (wrongList.length > 0) {
+ html += `<div class="review-section"><h3>Preguntas falladas (${wrongList.length})</h3>`;
+ wrongList.forEach(entry => {
+ const i = entry.idx;
+ const it = entry.item;
+ html += `
+ <div class="review-item wrong">
+ <strong>Pregunta ${i + 1}.</strong> ${it.q}<br>
+ <p><strong>Tu respuesta:</strong> ${LETTERS[entry.userAns]}) ${it.options[entry.userAns]}</p>
+ <p><strong>Respuesta correcta:</strong> ${LETTERS[it.correct]}) ${it.options[it.correct]}</p>
+ <p><strong>Explicación:</strong> ${it.exp}</p>
+ <p style="font-size:0.82rem;color:#475569;"><em>${it.topic}</em></p>
+ </div>
+ `;
+ });
+ html += `</div>`;
+ }
+
+ if (blankList.length > 0) {
+ html += `<div class="review-section"><h3>Preguntas en blanco (${blankList.length})</h3>`;
+ blankList.forEach(entry => {
+ const i = entry.idx;
+ const it = entry.item;
+ html += `
+ <div class="review-item blank">
+ <strong>Pregunta ${i + 1}.</strong> ${it.q}<br>
+ <p><strong>Tu respuesta:</strong> En blanco</p>
+ <p><strong>Respuesta correcta:</strong> ${LETTERS[it.correct]}) ${it.options[it.correct]}</p>
+ <p><strong>Explicación:</strong> ${it.exp}</p>
+ <p style="font-size:0.82rem;color:#475569;"><em>${it.topic}</em></p>
+ </div>
+ `;
+ });
+ html += `</div>`;
+ }
+
+ panel.innerHTML = html;
+ panel.scrollIntoView({ behavior: "smooth" });
+}
+
+document.getElementById("submit-btn").addEventListener("click", () => {
+ if (submitted) return;
+ const blankCount = answers.filter(a => a === null).length;
+ if (blankCount > 0) {
+ const ok = confirm(`Tienes ${blankCount} pregunta(s) en blanco. ¿Quieres entregar el examen igualmente o volver para revisar?`);
+ if (!ok) return;
+ }
+ submitted = true;
+ saveState();
+ renderExam();
+ showResults();
+});
+
+loadState();
+renderExam();
+if (submitted) showResults();
+</script>
+</body>
+</html>
