@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen Merchi · Mix Endocrino, Piel e Inmunología (70 preguntas)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --primary: #1d4ed8;
+    --primary-dark: #1e40af;
+    --border: #e2e8f0;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --err: #b91c1c;
+    --err-bg: #fee2e2;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    color: #fff;
+    padding: 20px 16px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  header h1 { margin: 0 0 6px; font-size: 1.25rem; }
+  header p { margin: 0; font-size: 0.9rem; opacity: 0.9; }
+  .container { max-width: 900px; margin: 20px auto; padding: 0 14px 60px; }
+  .info-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .q-title { font-weight: 700; margin-bottom: 12px; font-size: 1rem; }
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .opt:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .opt.selected { background: #eff6ff; border-color: var(--primary); }
+  .opt input { margin-top: 4px; accent-color: var(--primary); }
+  .clear-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 0.82rem;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 2px 0;
+  }
+  .clear-btn:hover { color: var(--err); }
+  .actions {
+    text-align: center;
+    margin: 26px 0;
+  }
+  .btn-submit {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 28px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(29,78,216,0.25);
+  }
+  .btn-submit:hover { background: var(--primary-dark); }
+  .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+  .results {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .score-box {
+    text-align: center;
+    padding: 18px;
+    border-radius: 10px;
+    background: #f1f5f9;
+    margin-bottom: 18px;
+  }
+  .score-num { font-size: 2.5rem; font-weight: 800; color: var(--primary); }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .stat {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+  }
+  .stat strong { display: block; font-size: 1.2rem; }
+  .rev-item {
+    border-left: 4px solid var(--err);
+    background: var(--err-bg);
+    padding: 12px 14px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    font-size: 0.92rem;
+  }
+  .rev-item.blank {
+    border-left-color: var(--warn);
+    background: var(--warn-bg);
+  }
+  .rev-item p { margin: 4px 0; }
+  .badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #334155;
+    margin-bottom: 4px;
+  }
+  .btn-reset {
+    background: #334155;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Examen Merchi · Mix Endocrino, Piel e Inmunología</h1>
+  <p>70 preguntas · Corrección al entregar · 3 fallos restan 1 acierto</p>
+</header>
+
+<div class="container">
+  <div class="info-bar" id="infoBar">
+    <span>Contestadas: <strong id="countAnswered">0</strong> / 70</span>
+    <span>En blanco: <strong id="countBlank">70</strong></span>
+    <span>Estado: <strong id="examStatus">En curso (guardado automático)</strong></span>
+  </div>
+
+  <div class="results" id="resultsPanel"></div>
+
+  <div id="questionsContainer"></div>
+
+  <div class="actions" id="actionsPanel">
+    <button class="btn-submit" id="submitBtn">Entregar examen y corregir</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [{"tema": "Sistema Tegumentario · Ciclo piloso", "q": "¿Qué porcentaje aproximado de los folículos del cuero cabelludo se encuentra normalmente en fase anágena o de crecimiento activo?", "opts": ["Cercano al 50% del total en un ciclo equilibrado de crecimiento y reposo", "Alrededor del 85% del total de los cabellos en condiciones fisiológicas", "Entre el 1% y el 2% del total, correspondiente a la fase de involución", "Alrededor del 13% del total, correspondiente a la fase de reposo o caída"], "ans": 1, "exp": "Normalmente, cerca del 85% de los cabellos están en fase anágena (crecimiento activo)."}, {"tema": "Sistema Tegumentario · Melanogénesis", "q": "¿Qué tipo de melanina corresponde a un pigmento de color amarillo a rojizo, rico en azufre (cisteína), que contribuye a los tonos claros y a las pecas?", "opts": ["La eumelanina, pigmento pardo-negro con mayor capacidad fotoprotectora", "La filagrina, proteína implicada en la agregación de filamentos de queratina", "La feomelanina, menos fotoprotectora frente a la radiación ultravioleta", "La eleidina, sustancia proteica translúcida propia del estrato lúcido"], "ans": 2, "exp": "La feomelanina es un pigmento amarillo-rojizo rico en azufre (cisteína) asociado a tonos claros y pecas."}, {"tema": "Sistema Endocrino · Envejecimiento", "q": "¿Cómo se denomina el descenso gradual y fisiológico de las concentraciones circulantes de andrógenos suprarrenales (DHEA y DHEA-S) asociado al envejecimiento?", "opts": ["Adrenopausia, proceso progresivo que ocurre con el avance de la edad", "Hipogonadismo funcional, caída secundaria de las hormonas sexuales gonadales", "Somatopausia, disminución paulatina de la secreción de hormona de crecimiento", "Adrenarquia, maduración temprana de la zona reticular en la etapa infantil"], "ans": 0, "exp": "La adrenopausia hace referencia al descenso progresivo de los andrógenos suprarrenales (DHEA y DHEA-S) con el envejecimiento."}, {"tema": "Inmunología · Inmunoglobulinas", "q": "¿Cuál es la inmunoglobulina predominante en las secreciones corporales (saliva, lágrimas, calostro y mucosas digestivas y respiratorias)?", "opts": ["IgM, primera inmunoglobulina sintetizada durante la respuesta primaria", "IgA, encargada de neutralizar patógenos en las superficies mucosas", "IgD, expresada fundamentalmente como receptor en la membrana del linfocito B", "IgG, principal anticuerpo circulante de la respuesta secundaria sistémica"], "ans": 1, "exp": "La IgA es la principal inmunoglobulina presente en las secreciones y mucosas."}, {"tema": "Sistema Endocrino · Neurohipófisis", "q": "¿En qué núcleo del hipotálamo se sintetiza de manera predominante la hormona antidiurética (ADH o vasopresina) antes de su transporte hacia la neurohipófisis?", "opts": ["Núcleo paraventricular, origen principal de la síntesis de oxitocina", "Núcleo supraquiasmático, regulador central de los ritmos circadianos", "Eminencia media, región vascular donde termina el sistema porta", "Núcleo supraóptico, conectado mediante axones al lóbulo posterior"], "ans": 3, "exp": "La ADH (vasopresina) se sintetiza principalmente en el núcleo supraóptico del hipotálamo y se almacena y libera en la neurohipófisis."}, {"tema": "Inmunología · Maduración T", "q": "¿Qué evento crucial tiene lugar durante el proceso de selección positiva de los timocitos en la corteza del timo?", "opts": ["Se selecciona a los linfocitos capaces de interaccionar con el MHC propio del estroma", "Entran en apoptosis los timocitos que reciben señales excesivamente intensas por el TCR", "Los linfocitos pierden ambos marcadores CD4 y CD8 retornando al estado doble negativo", "Se diferencian directamente en células plasmáticas secretoras de inmunoglobulinas"], "ans": 0, "exp": "En la selección positiva sobreviven los timocitos capaces de reconocer el MHC propio presentado en el timo."}, {"tema": "Sistema Tegumentario · Glándulas cutáneas", "q": "¿Qué denominación específica reciben las glándulas sebáceas ectópicas situadas en los bordes de los párpados?", "opts": ["Glándulas de Meibomio, esenciales para la película lipídica ocular", "Glándulas de Montgomery, localizadas en la región areolar mamaria", "Gránulos de Fordyce, situados frecuentemente en la mucosa oral", "Glándulas de Tyson, presentes en la región del prepucio y glande"], "ans": 0, "exp": "Las glándulas sebáceas ectópicas de los párpados se denominan glándulas de Meibomio."}, {"tema": "Sistema Endocrino · Metabolismo", "q": "¿Por qué motivo bioquímico las fibras musculares esqueléticas son incapaces de liberar glucosa libre directamente a la sangre a partir de su glucógeno almacenado?", "opts": ["Porque no disponen de transportadores GLUT4 sensibles a la acción de la insulina", "Porque carecen de la enzima glucosa-6-fosfatasa necesaria para desfosforilar la glucosa", "Porque no poseen la maquinaria enzimática requerida para realizar glucogenólisis", "Porque carecen de la enzima hexocinasa encargada de iniciar la glucólisis celular"], "ans": 1, "exp": "El músculo esquelético carece de glucosa-6-fosfatasa, por lo que no puede exportar glucosa libre al torrente sanguíneo desde su glucógeno."}, {"tema": "Inmunología · Timo", "q": "¿En qué región histológica del timo se localizan de manera exclusiva los corpúsculos de Hassall (corpúsculos tímicos)?", "opts": ["En la cápsula externa fibrosa que divide al órgano en lobulillos", "En la corteza subcapsular, donde abundan los timocitos más inmaduros", "En la médula del timo, rodeados de células epiteliales reticulares", "En la unión corticomedular, zona de entrada de precursores linfoides"], "ans": 2, "exp": "Los corpúsculos de Hassall se hallan exclusivamente en la médula tímica."}, {"tema": "Sistema Tegumentario · Mucosas", "q": "¿Qué modalidad de queratinización es exclusiva de determinadas mucosas (ausente en la piel sana) y se distingue porque las células superficiales conservan núcleos picnóticos?", "opts": ["Hiperqueratosis, engrosamiento anómalo de la capa córnea por proliferación", "Paraqueratinización, caracterizada por retención nuclear en capas superficiales", "Apoptosis por diferenciación, muerte programada fisiológica del queratinocito", "Ortoqueratinización, donde los corneocitos pierden totalmente su núcleo"], "ans": 1, "exp": "En la paraqueratinización (exclusiva de mucosas), las células superficiales conservan núcleos picnóticos."}, {"tema": "Sistema Tegumentario · Alteraciones cutáneas", "q": "¿Qué tonalidad presentan característicamente las estrías cutáneas durante su fase aguda debido a la vasodilatación del plexo vascular papilar?", "opts": ["Marrón oscuro persistente por hiperpigmentación postinflamatoria", "Rojo, violáceo o purpúreo, denominándose clínicamente striae rubrae", "Amarillento difuso secundario a procesos de elastosis solar crónica", "Blanco nacarado y aspecto atrófico, denominándose striae albae"], "ans": 1, "exp": "En fase aguda, las estrías son rojas, violáceas o purpúreas (striae rubrae) por vasodilatación del plexo papilar."}, {"tema": "Sistema Endocrino · Hipófisis", "q": "¿A partir de qué estructura embrionaria se origina el lóbulo anterior de la hipófisis (adenohipófisis) durante el desarrollo?", "opts": ["Migración de células de la cresta neural hacia la región de la silla turca", "Divertículo endodérmico derivado del suelo de la faringe primitiva", "Evaginación del ectodermo del techo de la boca denominada bolsa de Rathke", "Prolongación descendente del neuroectodermo denominada brote neurohipofisario"], "ans": 2, "exp": "La adenohipófisis deriva de una evaginación del ectodermo del techo de la boca (bolsa de Rathke), mientras que la neurohipófisis proviene del neuroectodermo (brote neurohipofisario)."}, {"tema": "Inmunología · Órganos linfoides secundarios", "q": "¿De qué compartimento biológico proceden los antígenos que alcanzan el bazo y los ganglios linfáticos, respectivamente?", "opts": ["De la circulación sanguínea en el bazo y de la linfa en los ganglios linfáticos", "Directamente de la luz del tubo digestivo en ambos órganos secundarios", "De la linfa aferente en el bazo y de la sangre en los ganglios linfáticos", "Del líquido intersticial en el bazo y de la luz intestinal en los ganglios"], "ans": 0, "exp": "El bazo filtra antígenos procedentes de la sangre, mientras que los ganglios linfáticos reciben antígenos transportados por la linfa."}, {"tema": "Sistema Endocrino · Corteza suprarrenal", "q": "¿Qué proporción del volumen de la corteza suprarrenal ocupa aproximadamente la zona fascicular y qué grupo hormonal secreta principalmente?", "opts": ["Aproximadamente el 80% del volumen cortical y secreta glucocorticoides como el cortisol", "Entre el 5% y el 7% del volumen cortical y secreta andrógenos débiles como la DHEA", "Aproximadamente el 15% del volumen cortical y secreta mineralocorticoides como aldosterona", "Aproximadamente el 50% del volumen cortical y secreta catecolaminas adrenérgicas"], "ans": 0, "exp": "La zona fascicular es la más extensa (~80% de la corteza suprarrenal) y secreta principalmente glucocorticoides (cortisol)."}, {"tema": "Sistema Tegumentario · Generalidades", "q": "¿Cuál es el valor aproximado de pH fisiológico que presenta la superficie de la piel humana sana gracias al manto ácido cutáneo?", "opts": ["Un pH claramente básico situado alrededor de 8,2 en la capa córnea", "Un pH ligeramente ácido situado en torno a 5,5 en condiciones normales", "Un pH fuertemente ácido inferior a 3,0 parecido al del jugo gástrico", "Un pH neutro-alcalino similar al plasmático situado en torno a 7,4"], "ans": 1, "exp": "La piel humana sana mantiene un pH ligeramente ácido aproximado de 5,5."}, {"tema": "Sistema Endocrino · Glándula pineal", "q": "¿Qué hormona aminoacídica derivada de la serotonina sintetizan y secretan los pinealocitos de la glándula pineal para regular los ritmos circadianos y el reloj biológico?", "opts": ["Melatonina, cuya liberación aumenta en condiciones de oscuridad ambiental", "Histamina, amina biógena mediadora de procesos inflamatorios y alérgicos", "Noradrenalina, neurotransmisor liberado por fibras simpáticas posganglionares", "Dopamina, catecolamina implicada en el control inhibitorio de la prolactina"], "ans": 0, "exp": "Los pinealocitos secretan melatonina a partir de la serotonina para sincronizar el reloj biológico circadiano."}, {"tema": "Sistema Endocrino · Lipoproteínas", "q": "¿Qué clase de lipoproteína plasmática es la encargada de recoger el exceso de colesterol de los tejidos periféricos y de la sangre para transportarlo de vuelta al hígado?", "opts": ["Lipoproteínas de alta densidad (HDL), conocidas como colesterol bueno", "Lipoproteínas de muy baja densidad (VLDL), ricas en triglicéridos endógenos", "Lipoproteínas de baja densidad (LDL), responsables de llevar colesterol tisular", "Quilomicrones, encargados de transportar los lípidos procedentes de la dieta"], "ans": 0, "exp": "Las HDL (lipoproteínas de alta densidad) realizan el transporte inverso de colesterol hacia el hígado."}, {"tema": "Sistema Tegumentario · Cicatrización", "q": "¿En qué fase de la cicatrización fisiológica predominan la angiogénesis, la epitelización y el desarrollo de tejido de granulación (entre los días 3 y 10)?", "opts": ["Fase inflamatoria, marcada por la llegada de neutrófilos y macrófagos", "Fase de hemostasia, caracterizada por vasoconstricción y tapón plaquetario", "Fase de remodelación, donde se sustituye el colágeno tipo III por tipo I", "Fase de proliferación, dirigida a rellenar y cerrar el defecto tisular"], "ans": 3, "exp": "La angiogénesis, la epitelización y el tejido de granulación predominan en la fase de proliferación (días 3 a 10)."}, {"tema": "Sistema Tegumentario · Células epidérmicas", "q": "¿Qué células dendríticas presentadoras de antígenos del sistema inmunitario residen en el estrato espinoso de la epidermis y tienen origen mesodérmico?", "opts": ["Los queratinocitos, células epiteliales mayoritarias productoras de queratina", "Las células de Merkel, mecanorreceptores asociados a terminaciones nerviosas", "Los melanocitos, productores de melanina derivados de la cresta neural", "Las células de Langerhans, derivadas de la médula ósea y con función inmune"], "ans": 3, "exp": "Las células de Langerhans son células dendríticas presentadoras de antígenos situadas en el estrato espinoso y de origen mesodérmico."}, {"tema": "Inmunología · Inmunoglobulinas", "q": "¿Qué inmunoglobulina se une a receptores de alta afinidad en la superficie de mastocitos y basófilos desencadenando reacciones alérgicas y defensa frente a parásitos?", "opts": ["IgM, potente activadora de la vía clásica del sistema del complemento", "IgG2, subclase asociada a la respuesta frente a antígenos polisacáridos", "IgD, presente en concentraciones mínimas en el suero de sujetos sanos", "IgE, responsable de la desgranulación celular mediada por alérgenos"], "ans": 3, "exp": "La IgE se fija a mastocitos y basófilos y media tanto las reacciones alérgicas como la defensa antiparasitaria."}, {"tema": "Sistema Endocrino · Suprarrenales", "q": "En relación con el origen embriológico de las glándulas suprarrenales, ¿de qué capa embrionaria derivan respectivamente la corteza y la médula suprarrenal?", "opts": ["La corteza deriva del endodermo faríngeo y la médula del mesodermo lateral", "La corteza deriva del ectodermo y la médula del mesodermo intermedio", "Ambas estructuras derivan conjuntamente del endodermo del intestino anterior", "La corteza deriva del mesodermo y la médula del ectodermo de la cresta neural"], "ans": 3, "exp": "La corteza suprarrenal se origina a partir del mesodermo, mientras que la médula suprarrenal deriva de células ectodérmicas de la cresta neural."}, {"tema": "Inmunología · Patología tímica", "q": "¿Qué síndrome genético está causado por una deleción en el cromosoma 22 y cursa con aplasia o hipoplasia tímica, cardiopatía congénita y alteraciones paratiroideas?", "opts": ["Síndrome de Laron, enanismo asociado a insensibilidad a hormona de crecimiento", "Síndrome de Marfan, trastorno hereditario del tejido conectivo elástico", "Síndrome de Cushing, producido por hipercortisolismo crónico mantenido", "Síndrome de DiGeorge, asociado a un fallo en el desarrollo faríngeo"], "ans": 3, "exp": "El síndrome de DiGeorge se debe a una deleción en el cromosoma 22 con hipoplasia/aplasia tímica, cardiopatía y afectación paratiroidea."}, {"tema": "Inmunología · Tipos de inmunidad", "q": "¿Qué característica fundamental permite diferenciar a la inmunidad adaptativa activa de la inmunidad adaptativa pasiva?", "opts": ["Únicamente la inmunidad pasiva posee especificidad frente al antígeno", "La inmunidad pasiva genera una memoria más prolongada que la activa", "Únicamente la inmunidad activa genera memoria inmunológica duradera", "Únicamente la inmunidad pasiva emplea anticuerpos como efectores finales"], "ans": 2, "exp": "Solo la inmunidad activa induce la formación de células de memoria inmunológica."}, {"tema": "Sistema Endocrino · Paratiroides", "q": "¿De qué bolsas faríngeas derivan embriológicamente las glándulas paratiroides inferiores y superiores, respectivamente?", "opts": ["Las inferiores de la segunda bolsa faríngea y las superiores de la tercera bolsa faríngea", "Las inferiores de la cuarta bolsa faríngea y las superiores de la tercera bolsa faríngea", "Ambas parejas de glándulas se originan conjuntamente en la segunda bolsa faríngea", "Las inferiores de la tercera bolsa faríngea y las superiores de la cuarta bolsa faríngea"], "ans": 3, "exp": "Embriológicamente, las paratiroides inferiores proceden de la tercera bolsa faríngea (y descienden con el timo), mientras que las superiores derivan de la cuarta bolsa."}, {"tema": "Sistema Endocrino · Regulación mineral", "q": "¿Qué cofactor transmembrana resulta indispensable para que el factor de crecimiento fibroblástico 23 (FGF23) pueda ejercer sus acciones fisiológicas sobre el riñón y las paratiroides?", "opts": ["α-Klotho, proteína que permite la unión específica a su receptor tisular", "Osteoprotegerina (OPG), receptor señuelo implicado en el remodelado óseo", "RANKL, ligando activador de la diferenciación y función de los osteoclastos", "Pmel-17, proteína estructural característica del desarrollo del melanosoma"], "ans": 0, "exp": "El FGF23 requiere el cofactor transmembrana α-Klotho para señalizar adecuadamente en el riñón y las glándulas paratiroides."}, {"tema": "Sistema Tegumentario · Mucosas", "q": "¿Qué tipo histológico de epitelio reviste habitualmente la mucosa respiratoria en la cavidad nasal y la tráquea?", "opts": ["Epitelio cilíndrico simple sin especializaciones ciliares en su borde apical", "Epitelio plano estratificado queratinizado resistente a la fricción mecánica", "Epitelio pseudoestratificado cilíndrico ciliado adaptado al aclaramiento mucociliar", "Epitelio plano estratificado no queratinizado propio de la mucosa oral"], "ans": 2, "exp": "La mucosa respiratoria presenta epitelio pseudoestratificado cilíndrico ciliado."}, {"tema": "Sistema Endocrino · Eicosanoides", "q": "¿Qué enzima inhiben la aspirina y los fármacos antiinflamatorios no esteroides (AINE) para disminuir la fiebre, el dolor y la respuesta inflamatoria?", "opts": ["Ciclooxigenasa (COX), bloqueando la síntesis de prostaglandinas", "Fosfodiesterasa, prolongando la vida media del segundo mensajero", "Adenilato ciclasa, impidiendo la formación intracelular de AMP cíclico", "Aldosterona-sintasa, reduciendo la producción de mineralocorticoides"], "ans": 0, "exp": "La aspirina y los AINE inhiben la enzima ciclooxigenasa (COX), responsable de la síntesis de prostaglandinas mediadoras de fiebre, dolor e inflamación."}, {"tema": "Sistema Tegumentario · Dermis", "q": "¿Qué tipos de colágeno predominan respectivamente en la dermis papilar (tejido conectivo laxo) y en la dermis reticular (tejido conectivo denso)?", "opts": ["Colágeno tipo II en la dermis papilar y colágeno tipo I en la dermis reticular", "Colágeno tipo IV de forma predominante en ambas regiones de la dermis", "Colágeno tipo I en la dermis papilar y colágeno tipo III en la dermis reticular", "Colágeno tipo III en la dermis papilar y colágeno tipo I en la dermis reticular"], "ans": 3, "exp": "En la dermis papilar predomina el colágeno tipo III, mientras que en la dermis reticular predomina el colágeno tipo I."}, {"tema": "Inmunología · Inmunidad innata", "q": "¿Cuál de los siguientes conjuntos reúne elementos que pertenecen de forma exclusiva a la inmunidad innata?", "opts": ["Barreras epiteliales, fagocitos, células NK y proteínas del sistema del complemento", "Linfocitos B vírgenes, células plasmáticas y moléculas de inmunoglobulina", "Linfocitos T citotóxicos (LTC) con receptores específicos de antígeno TCR", "Células plasmáticas de larga vida y linfocitos de memoria inmunológica"], "ans": 0, "exp": "Las barreras epiteliales, fagocitos, células NK y el complemento son componentes característicos de la inmunidad innata."}, {"tema": "Sistema Tegumentario · Queratinas", "q": "¿Qué pareja de queratinas expresan específicamente los queratinocitos situados en el estrato basal de la epidermis?", "opts": ["Las queratinas K5 y K12, características de la capa proliferativa basal", "Las queratinas K8 y K18, típicas de epitelios simples no estratificados", "Las queratinas K1 y K10, propias de los estratos suprabasales diferenciados", "Las queratinas K2 y K11, asociadas exclusivamente a las capas superficiales"], "ans": 0, "exp": "Según los apuntes, los queratinocitos del estrato basal expresan específicamente las queratinas K5 y K12."}, {"tema": "Sistema Tegumentario · Melanogénesis", "q": "¿Cuál es la enzima limitante fundamental que cataliza la conversión del aminoácido tirosina en L-DOPA y L-dopaquinona durante la síntesis de melanina?", "opts": ["La ciclooxigenasa, responsable de generar mediadores proinflamatorios", "La tirosinasa, enzima clave alojada en el interior de los melanosomas", "La metaloproteinasa de matriz (MMP), implicada en la degradación del colágeno", "La fosfodiesterasa, encargada de degradar nucleótidos cíclicos celulares"], "ans": 1, "exp": "La tirosinasa transforma la tirosina en L-DOPA y posteriormente en L-dopaquinona en la vía de la melanogénesis."}, {"tema": "Sistema Endocrino · Corazón", "q": "¿Cuál de las siguientes hormonas es secretada por el tejido cardíaco y contribuye a disminuir la presión arterial promoviendo la excreción renal de sodio y agua?", "opts": ["Aldosterona, mineralocorticoide que retiene sodio y eleva la volemia", "Renina, enzima secretada para iniciar la activación del sistema angiotensina", "Eritropoyetina (EPO), encargada de regular la producción de glóbulos rojos", "Péptido natriurético auricular (PNA), liberado ante el estiramiento auricular"], "ans": 3, "exp": "El péptido natriurético auricular (PNA) es producido por el corazón y reduce la presión arterial favoreciendo la eliminación de sodio y agua."}, {"tema": "Inmunología · Ganglio linfático", "q": "¿En qué región histológica del ganglio linfático se agrupan principalmente los linfocitos B formando los folículos linfoideos?", "opts": ["En la paracorteza o corteza profunda, rica principalmente en linfocitos T", "En la corteza superficial, donde aparecen folículos primarios y secundarios", "En los senos medulares, canales revestidos por macrófagos y endotelio", "En los cordones medulares, ocupados sobre todo por células plasmáticas"], "ans": 1, "exp": "Los linfocitos B se agrupan en folículos dentro de la corteza (corteza superficial) del ganglio linfático."}, {"tema": "Sistema Endocrino · Mecanismos de acción", "q": "¿Qué enzima intracelular es responsable de inactivar al segundo mensajero AMP cíclico (cAMP) para dar por finalizada la respuesta hormonal?", "opts": ["Proteincinasa dependiente de cAMP, que fosforila proteínas efectoras", "Fosfodiesterasa, que hidroliza el cAMP deteniendo la cascada de señalización", "Tirosina cinasa, asociada directamente a receptores de tipo metabotrópico", "Adenilato ciclasa, que convierte el ATP en AMP cíclico en la membrana"], "ans": 1, "exp": "La fosfodiesterasa inactiva el AMP cíclico (cAMP), finalizando así la transducción de señal mediada por este segundo mensajero."}, {"tema": "Sistema Endocrino · Adenohipófisis", "q": "¿Qué población celular de la adenohipófisis es la más abundante (alrededor del 50%) y se encarga de sintetizar y secretar la hormona del crecimiento (hGH)?", "opts": ["Células somatótropas, distribuidas ampliamente por la pars distalis", "Células corticótropas, encargadas de la liberación de ACTH y derivados", "Células lactótropas, especializadas en la síntesis de prolactina (PRL)", "Células gonadótropas, productoras de las hormonas LH y FSH"], "ans": 0, "exp": "Las células somatótropas representan aproximadamente el 50% de la adenohipófisis y secretan la hormona del crecimiento (hGH)."}, {"tema": "Sistema Tegumentario · Fototipos", "q": "¿A qué fototipo cutáneo corresponde una persona con piel muy blanca, ojos y cabello claros, que se quema siempre con facilidad y nunca logra broncearse?", "opts": ["Fototipo III, característico de pieles intermedias que se broncean moderadamente", "Fototipo IV, que rara vez se quema y se broncea con relativa rapidez", "Fototipo II, que casi siempre se quema aunque puede adquirir mínimo tono", "Fototipo I, con máxima sensibilidad a la radiación solar ultravioleta"], "ans": 3, "exp": "El fototipo I se caracteriza por piel muy blanca, siempre se quema y nunca se broncea."}, {"tema": "Sistema Endocrino · Páncreas endocrino", "q": "¿Qué porcentaje aproximado del tejido endocrino de los islotes pancreáticos de Langerhans corresponde a las células beta productoras de insulina?", "opts": ["Entre el 60% y el 70% de la población celular del islote", "Entre el 5% y el 10% de la población celular del islote", "Alrededor del 99% de la masa celular total del páncreas", "Entre el 5% y el 17% de la población celular del islote"], "ans": 0, "exp": "Las células beta productoras de insulina constituyen entre el 60% y el 70% de los islotes de Langerhans."}, {"tema": "Sistema Tegumentario · Embriología", "q": "¿De qué hojas embrionarias proceden respectivamente la epidermis y la dermis durante la embriogénesis cutánea?", "opts": ["La epidermis deriva del mesodermo y la dermis procede del ectodermo", "Ambas capas cutáneas comparten un origen común en el endodermo embrionario", "La epidermis deriva del endodermo y la dermis del neuroectodermo periférico", "La epidermis deriva del ectodermo y la dermis procede del mesodermo"], "ans": 3, "exp": "La epidermis tiene origen ectodérmico, mientras que la dermis deriva del mesodermo."}, {"tema": "Sistema Endocrino · Tiroides", "q": "¿En qué compartimento de la glándula tiroides se almacena la tiroglobulina (TGB) como reservorio inactivo de las hormonas tiroideas?", "opts": ["En el coloide situado en la luz de los folículos tiroideos", "En el citoplasma de las células parafoliculares o células C", "En el estroma conjuntivo del lóbulo piramidal de la glándula", "En los restos embrionarios del conducto tirogloso cervical"], "ans": 0, "exp": "La tiroglobulina (TGB) se almacena en el coloide de los folículos tiroideos como forma inactiva de las hormonas tiroideas."}, {"tema": "Inmunología · Historia", "q": "¿Qué médico inoculó en 1798 a un niño con material procedente de una pústula de viruela vacuna para conferirle protección frente a la viruela humana?", "opts": ["Tucídides, historiador que describió la inmunidad en supervivientes de peste", "Robert Koch, descubridor de los agentes causales de múltiples infecciones", "Edward Jenner, considerado el pionero de la vacunación moderna", "Louis Pasteur, creador de las vacunas atenuadas frente a rabia y carbunco"], "ans": 2, "exp": "Edward Jenner realizó en 1798 la primera inoculación sistemática con viruela vacuna para prevenir la viruela."}, {"tema": "Sistema Tegumentario · Folículo piloso", "q": "¿Qué segmento del folículo piloso alberga el bulge (protuberancia con células madre foliculares) y forma parte de la porción superior permanente?", "opts": ["La región suprabulbar, situada inmediatamente por encima del bulbo piloso", "El bulbo piloso, porción inferior transitoria donde reside la papila dérmica", "El infundíbulo, porción más superficial abierta hacia la superficie cutánea", "El istmo, localizado entre la desembocadura sebácea y la inserción muscular"], "ans": 3, "exp": "El istmo pertenece al segmento superior permanente del folículo piloso y contiene el bulge (células madre)."}, {"tema": "Sistema Tegumentario · Unión dermoepidérmica", "q": "¿Qué complejos de unión celular son los encargados de anclar firmemente los queratinocitos del estrato basal a la lámina basal de la dermis?", "opts": ["Uniones estrechas, encargadas de sellar el espacio intercelular apical", "Hemidesmosomas, que fijan la base celular a la membrana basal subyacente", "Uniones en hendidura, canales que permiten el paso directo de iones", "Desmosomas, uniones intercelulares abundantes en el estrato espinoso"], "ans": 1, "exp": "Los hemidesmosomas anclan los queratinocitos basales a la lámina basal."}, {"tema": "Sistema Endocrino · Clasificación hormonal", "q": "¿Cuál de los siguientes grupos hormonales está formado por hormonas LIPOSOLUBLES que atraviesan la membrana plasmática y se unen a receptores intracelulares?", "opts": ["Oxitocina y hormona antidiurética almacenadas en el lóbulo neurohipofisario", "Adrenalina y noradrenalina liberadas desde la médula de las suprarrenales", "Hormonas esteroideas suprarrenales y gonadales junto con las tiroideas (T3 y T4)", "Insulina y glucagón secretados por los islotes pancreáticos de Langerhans"], "ans": 2, "exp": "Las hormonas esteroideas y las tiroideas (T3 y T4) son liposolubles y actúan a través de receptores intracelulares."}, {"tema": "Sistema Endocrino · Pubertad", "q": "¿Cuál es el primer signo clínico indicativo del inicio de la pubertad normal en las niñas y en los niños, respectivamente?", "opts": ["Adrenarquia (vello púbico) en niñas y aparición de vello facial en niños", "Menarquia en niñas y aceleración inicial del crecimiento longitudinal en niños", "Menarquia (primera menstruación) en niñas y agravamiento de la voz en niños", "Telarquia (botón mamario) en niñas y aumento del volumen testicular mayor de 4 ml en niños"], "ans": 3, "exp": "El primer signo puberal normal es la telarquia en las niñas y el aumento del volumen testicular (>4 ml) en los niños."}, {"tema": "Sistema Tegumentario · Oncología cutánea", "q": "Dentro de la regla clínica ABCDE utilizada para la detección precoz del melanoma, ¿a qué criterio diagnóstico hace referencia la letra D?", "opts": ["A la descamación excesiva acompañada de prurito en el borde del nevus", "A la profundidad de invasión de las células malignas hacia la dermis", "Al dolor persistente localizado sobre la superficie de la lesión pigmentada", "Al diámetro del lunar cuando este supera los 6 milímetros de extensión"], "ans": 3, "exp": "En la regla ABCDE del melanoma, la letra D corresponde a Diámetro (>6 mm)."}, {"tema": "Inmunología · Complemento", "q": "¿Qué fragmento derivado de la activación del complemento actúa principalmente como opsonina recubriendo la superficie microbiana para potenciar la fagocitosis?", "opts": ["El fragmento C5a, mediador quimiotáctico potente para neutrófilos", "El complejo MAC, encargado de formar poros líticos en la membrana", "El fragmento C3b, reconocido por receptores específicos de los fagocitos", "El fragmento C3a, que actúa principalmente como anafilotoxina inflamatoria"], "ans": 2, "exp": "C3b es la principal opsonina del complemento, facilitando la fagocitosis de los microorganismos."}, {"tema": "Inmunología · Ganglio linfático", "q": "¿Qué estructuras vasculares localizadas en la paracorteza del ganglio linfático sirven de puerta de entrada para los linfocitos maduros vírgenes circulantes?", "opts": ["Los capilares fenestrados situados en el espesor de la cápsula fibrosa externa", "Las vénulas de endotelio alto (VEA), especializadas en la recirculación linfocitaria", "Los sinusoides hepáticos, capilares discontinuos propios del parénquima del hígado", "Los vasos linfáticos aferentes, vía de entrada exclusiva para antígenos libres"], "ans": 1, "exp": "Los linfocitos maduros vírgenes penetran en el ganglio desde la sangre a través de las vénulas de endotelio alto (VEA) de la paracorteza."}, {"tema": "Sistema Endocrino · Interacciones hormonales", "q": "¿Cómo se denomina la interacción en la que el efecto fisiológico combinado de dos hormonas resulta superior a la suma de sus efectos individuales por separado?", "opts": ["Efecto sinérgico, en el cual ambas hormonas se potencian mutuamente", "Efecto antagónico, donde una hormona contrarresta la acción de la otra", "Efecto permisivo, cuando una hormona facilita la acción de una segunda", "Retroalimentación positiva, que amplifica la secreción desde el eje central"], "ans": 0, "exp": "En el efecto sinérgico, la acción conjunta de dos hormonas produce una respuesta mayor que la simple suma de sus efectos individuales."}, {"tema": "Inmunología · Inmunoglobulinas", "q": "¿Qué clase de inmunoglobulina es la única capaz de atravesar activamente la barrera placentaria para conferir inmunidad pasiva natural al recién nacido?", "opts": ["IgA, anticuerpo predominante en las secreciones mucosas y el calostro", "IgE, inmunoglobulina implicada en alergias e infecciones por parásitos", "IgG, la inmunoglobulina más abundante en el suero sanguíneo humano", "IgM, pentámero de gran peso molecular propio de la respuesta primaria"], "ans": 2, "exp": "La IgG es la única inmunoglobulina capaz de atravesar la placenta."}, {"tema": "Sistema Endocrino · Receptores", "q": "¿Cómo se denomina el fenómeno regulador mediante el cual disminuye el número de receptores en una célula diana cuando una hormona se encuentra en exceso?", "opts": ["Efecto antagónico, cuando dos hormonas ejercen acciones fisiológicas opuestas", "Efecto permisivo, cuando una hormona requiere la presencia previa de otra", "Ascenso regulado (up-regulation), que incrementa la respuesta a la hormona", "Descenso regulado (down-regulation), que atenúa la sensibilidad celular"], "ans": 3, "exp": "El descenso regulado (down-regulation) reduce la cantidad de receptores disponibles ante un exceso hormonal, disminuyendo la sensibilidad de la célula diana."}, {"tema": "Sistema Endocrino · Tubo digestivo", "q": "¿Qué hormona del tubo digestivo estimula la secreción de jugo pancreático y bilis, además de inducir sensación de saciedad?", "opts": ["Colecistocinina (CCK), secretada por células enteroendocrinas del duodeno", "Secretina, encargada de inhibir la secreción ácida y estimular el bicarbonato", "Gastrina, secretada principalmente por las células G de la mucosa gástrica", "Péptido insulinotrópico dependiente de glucosa (GIP), liberado tras las comidas"], "ans": 0, "exp": "La colecistocinina (CCK) estimula la liberación de bilis y jugo pancreático y promueve la sensación de saciedad."}, {"tema": "Inmunología · Linfocitos T", "q": "¿Qué molécula marcadora de superficie (CD) identifica característicamente a los linfocitos T cooperadores (helper) que interactúan con moléculas CMH de clase II?", "opts": ["CD16, receptor de baja afinidad para Fc característico de células NK", "CD8, correceptor propio de los linfocitos T citotóxicos frente a CMH-I", "CD4, correceptor esencial para el reconocimiento de antígenos en CMH-II", "CD56, marcador habitual utilizado para identificar linfocitos NK humanos"], "ans": 2, "exp": "Los linfocitos T cooperadores (helper) expresan CD4 y reconocen péptidos presentados en moléculas CMH de clase II."}, {"tema": "Sistema Tegumentario · Epidermis", "q": "¿Qué estrato de la epidermis se encuentra presente de manera exclusiva en la piel gruesa (palmas de las manos y plantas de los pies)?", "opts": ["El estrato lúcido, situado entre el estrato granuloso y el córneo", "El estrato espinoso, rico en desmosomas y células de Langerhans", "El estrato basal, formado por una única hilera de células proliferativas", "El estrato granuloso, donde se acumulan gránulos de queratohialina"], "ans": 0, "exp": "El estrato lúcido solo existe en la piel gruesa (palmas y plantas)."}, {"tema": "Sistema Tegumentario · Epidermis", "q": "¿En qué estrato epidérmico se localizan característicamente los gránulos lamelares (cuerpos de Odland) y los gránulos de queratohialina?", "opts": ["En el estrato granuloso, clave para la barrera lipídica cutánea", "En el estrato córneo, integrado por corneocitos totalmente planos", "En el estrato basal, junto a las células madre epidérmicas", "En el estrato lúcido, formado por queratinocitos ya anucleados"], "ans": 0, "exp": "Tanto los cuerpos de Odland (gránulos lamelares) como los gránulos de queratohialina se encuentran en el estrato granuloso."}, {"tema": "Inmunología · Complemento", "q": "¿Qué tres vías de activación del sistema del complemento convergen finalmente en la escisión y activación de la proteína central C3?", "opts": ["La vía alternativa, la vía clásica y la vía de las lectinas", "La vía humoral, la vía celular y la vía de la barrera innata", "La vía mieloide, la vía linfoide y la vía reticuloendotelial", "La vía intrínseca, la vía extrínseca y la vía común terminal"], "ans": 0, "exp": "Las tres vías del complemento (alternativa, clásica y de las lectinas) convergen en la activación de C3."}, {"tema": "Sistema Endocrino · Médula suprarrenal", "q": "¿Qué neoplasia originada en la médula suprarrenal produce catecolaminas en exceso y suele cursar clínicamente con hipertensión arterial, palpitaciones y cefalea?", "opts": ["Enfermedad de Addison, caracterizada por insuficiencia cortical crónica", "Feocromocitoma, derivado de las células cromafines medulares", "Hiperplasia suprarrenal congénita, asociada a defectos enzimáticos corticales", "Síndrome de Cushing, producido por una exposición excesiva a cortisol"], "ans": 1, "exp": "El feocromocitoma es un tumor de la médula suprarrenal que secreta catecolaminas en exceso, causando hipertensión, palpitaciones y cefalea."}, {"tema": "Inmunología · Antígenos y anticuerpos", "q": "¿Cómo se denomina la región específica de una molécula de anticuerpo encargada de reconocer y unirse de forma complementaria al epítopo de un antígeno?", "opts": ["Opsonina, molécula que recubre patógenos para facilitar su fagocitosis", "Inmunógeno, sustancia capaz de inducir una respuesta inmune específica", "Paratopo, localizado en el dominio variable de la inmunoglobulina", "Superantígeno, molécula que activa policlonalmente a muchos linfocitos T"], "ans": 2, "exp": "El paratopo es la zona del anticuerpo que reconoce y se une específicamente al epítopo antigénico."}, {"tema": "Sistema Tegumentario · Hipodermis", "q": "¿Qué característica morfológica y funcional diferencia principalmente a los adipocitos marrones (tejido adiposo pardo) de los adipocitos blancos?", "opts": ["Se distribuyen de manera exclusiva en las capas superficiales del estrato córneo", "Son uniloculares con una gran gota lipídica única y escaso número de mitocondrias", "Su función primordial en el adulto consiste en el almacenamiento energético a largo plazo", "Son multiloculares y contienen abundantes mitocondrias especializadas en termogénesis"], "ans": 3, "exp": "Los adipocitos marrones son multiloculares (múltiples gotitas de grasa) y poseen abundantes mitocondrias para generar calor (termogénesis)."}, {"tema": "Inmunología · Complejo HLA/CMH", "q": "¿Qué clase de moléculas HLA (CMH) se expresa en todas las células nucleadas y plaquetas (salvo eritrocitos y trofoblasto velloso) presentando péptidos endógenos a linfocitos T CD8+?", "opts": ["Las moléculas HLA de clase II (HLA-II), restringidas a células presentadoras", "La beta-2 microglobulina libre circulante en el plasma sanguíneo", "Exclusivamente los isotipos HLA-DP, DQ y DR de presentación exógena", "Las moléculas HLA de clase I (HLA-I), clave en la vigilancia citotóxica"], "ans": 3, "exp": "Las moléculas HLA de clase I están presentes en prácticamente todas las células nucleadas y presentan péptidos endógenos a los LT CD8+."}, {"tema": "Inmunología · Órganos linfoides", "q": "¿Cuáles son los dos órganos linfoides primarios (centrales) en los que se generan, diferencian y maduran los linfocitos?", "opts": ["El bazo y los ganglios linfáticos, lugares donde se activan los linfocitos", "El tejido linfoide asociado al intestino (GALT) y a los bronquios (BALT)", "La médula ósea roja y el timo, responsables de la linfopoyesis central", "Las placas de Peyer y las amígdalas palatinas del tejido linfoide mucoso"], "ans": 2, "exp": "Los órganos linfoides primarios son la médula ósea y el timo."}, {"tema": "Inmunología · Linfocitos T", "q": "¿Qué subpoblación de linfocitos T constituye aproximadamente el 95% del total de linfocitos T circulantes en la sangre periférica humana?", "opts": ["Los linfocitos TCR-2 (LT-αβ), mayoritarios en la inmunidad adaptativa", "Los linfocitos dobles negativos inmaduros residentes en la corteza tímica", "Los linfocitos TCR-1 (LT-γδ), frecuentes en epitelios y mucosas", "Los linfocitos NK, carentes de receptor clonotípico específico de antígeno"], "ans": 0, "exp": "Los linfocitos T TCR-2 (αβ) representan cerca del 95% de los linfocitos T de la sangre periférica."}, {"tema": "Sistema Tegumentario · Folículo piloso", "q": "¿Qué nombre recibe la línea anatómica del bulbo piloso que señala su diámetro máximo y por debajo de la cual tiene lugar una intensa actividad mitótica?", "opts": ["Línea de Adamson, límite superior del área de queratinización completa", "Membrana vítrea, capa acelular que separa el folículo del tejido dérmico", "Línea de Langer, orientación topográfica de las fibras de colágeno dérmico", "Línea de Auber, referencia estructural clásica de la matriz del pelo"], "ans": 3, "exp": "La línea de Auber marca el diámetro máximo del bulbo piloso; por debajo de ella se produce la mitosis intensa."}, {"tema": "Sistema Endocrino · Eje hipotálamo-hipófisis", "q": "¿Qué factor o hormona hipotalámica ejerce un control inhibitorio tónico sobre la síntesis y secreción de prolactina (PRL) en las células lactótropas?", "opts": ["Hormona inhibidora de la prolactina (PIH), identificada como dopamina", "Hormona liberadora de gonadotropinas (GnRH), reguladora del eje gonadal", "Hormona liberadora de tirotropina (TRH), estimuladora de la adenohipófisis", "Somatostatina (GHIH), cuya función principal es inhibir a la hGH y TSH"], "ans": 0, "exp": "La PIH (dopamina) producida por el hipotálamo inhibe la secreción de prolactina (PRL) por las células lactótropas."}, {"tema": "Sistema Endocrino · Tiroides", "q": "¿Cuál es la acción fisiológica fundamental de la calcitonina secretada por las células parafoliculares (células C) de la glándula tiroides?", "opts": ["Aumentar la concentración plasmática de calcio estimulando a los osteoclastos", "Elevar el índice metabólico basal estimulando la síntesis proteica tisular", "Incrementar directamente la absorción intestinal activa de calcio y fósforo", "Disminuir la concentración sanguínea de calcio inhibiendo la actividad osteoclástica"], "ans": 3, "exp": "La calcitonina reduce la calcemia al inhibir la resorción ósea mediada por los osteoclastos."}, {"tema": "Sistema Tegumentario · Cicatrización patológica", "q": "¿Cuál de las siguientes características permite distinguir con precisión un queloide de una cicatriz hipertrófica?", "opts": ["El queloide muestra haces de colágeno dispuestos paralelamente a la superficie epidérmica", "El queloide carece por completo de cualquier tipo de predisposición genética familiar", "El queloide respeta estrictamente los márgenes de la lesión y regresa espontáneamente", "El queloide rebasa los límites de la herida original, rara vez regresa y acumula colágeno tipo I"], "ans": 3, "exp": "A diferencia de la cicatriz hipertrófica, el queloide supera los bordes originales de la herida, rara vez involuciona y presenta gran exceso de colágeno tipo I."}, {"tema": "Inmunología · Tipos de inmunidad", "q": "¿Qué tipo de inmunidad confiere la administración terapéutica de sueros inmunes (por ejemplo, suero antirrábico o frente a hepatitis)?", "opts": ["Inmunidad activa natural, adquirida tras superar una infección espontánea", "Inmunidad pasiva natural, transmitida por la placenta o la leche materna", "Inmunidad activa artificial, conseguida mediante la administración de vacunas", "Inmunidad pasiva artificial, que aporta protección inmediata pero transitoria"], "ans": 3, "exp": "La administración de sueros inmunes o anticuerpos ya formados constituye una inmunidad pasiva artificial."}, {"tema": "Sistema Tegumentario · Glándulas cutáneas", "q": "¿Qué mecanismo de secreción utilizan las glándulas sebáceas para verter su contenido lipídico hacia el folículo piloso?", "opts": ["Mecanismo endocrino, vertiendo la secreción directamente a la circulación sanguínea", "Mecanismo merocrino, en el que la célula libera su producto sin sufrir pérdida", "Mecanismo holocrino, en el cual la célula completa se desintegra al secretar", "Mecanismo apocrino, con pérdida parcial de la porción apical del citoplasma"], "ans": 2, "exp": "Las glándulas sebáceas emplean secreción holocrina: la célula entera se destruye para liberar el sebo."}, {"tema": "Sistema Tegumentario · Receptores sensoriales", "q": "¿Qué receptores sensoriales encapsulados con disposición en láminas concéntricas se hallan en la dermis profunda e hipodermis y detectan vibración de alta frecuencia?", "opts": ["Corpúsculos de Meissner, situados en las papilas dérmicas para tacto fino", "Corpúsculos de Krause, relacionados con la percepción del frío cutáneo", "Corpúsculos de Ruffini, especializados en detectar estiramiento cutáneo", "Corpúsculos de Pacini, sensibles a la presión profunda y la vibración rápida"], "ans": 3, "exp": "Los corpúsculos de Pacini tienen aspecto de láminas de cebolla, se localizan en dermis profunda/hipodermis y detectan vibración de alta frecuencia."}, {"tema": "Sistema Tegumentario · Epidermis", "q": "¿Cuál es la duración media estimada del proceso de queratinización o renovación epidérmica completa en condiciones fisiológicas tras el nacimiento?", "opts": ["Entre 7 y 9 días en la mayoría de las regiones corporales del adulto", "Aproximadamente 28 días desde el estrato basal hasta la descamación córnea", "Alrededor de 8 semanas en las zonas de piel fina sin fricción mecánica", "Un periodo fijo de 14 días regulado únicamente por la exposición solar"], "ans": 1, "exp": "En condiciones normales, el proceso de queratinización o renovación epidérmica dura unos 28 días."}, {"tema": "Sistema Endocrino · Neurohipófisis", "q": "¿Cómo se denominan las células gliales especializadas de sostén presentes en la neurohipófisis que carecen de función secretora hormonal?", "opts": ["Células cromafines, neuronas posganglionares modificadas de la médula adrenal", "Células foliculoestrelladas, propias de la porción distal adenohipofisaria", "Pinealocitos, células secretoras características de la glándula pineal", "Pituicitos, encargados de dar soporte estructural a las terminales axónicas"], "ans": 3, "exp": "Los pituicitos son células gliales de sostén situadas en la neurohipófisis que no secretan hormonas."}];
+const LETTERS = ["A", "B", "C", "D"];
+const STORAGE_KEY = "examen_merchi_mix_epi_v1";
+
+let state = {
+  answers: Array(QUESTIONS.length).fill(null),
+  submitted: false
+};
+
+try {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    if (Array.isArray(parsed.answers) && parsed.answers.length === QUESTIONS.length) {
+      state = parsed;
+    }
+  }
+} catch (e) {}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+function updateCounters() {
+  const answered = state.answers.filter(a => a !== null).length;
+  document.getElementById("countAnswered").textContent = answered;
+  document.getElementById("countBlank").textContent = QUESTIONS.length - answered;
+  document.getElementById("examStatus").textContent = state.submitted ? "Entregado y bloqueado" : "En curso (guardado automático)";
+}
+
+function renderQuestions() {
+  const container = document.getElementById("questionsContainer");
+  container.innerHTML = "";
+  QUESTIONS.forEach((item, idx) => {
+    const card = document.createElement("div");
+    card.className = "q-card";
+    const title = document.createElement("div");
+    title.className = "q-title";
+    title.textContent = `Pregunta ${idx + 1}. ${item.q}`;
+    card.appendChild(title);
+
+    item.opts.forEach((optText, oIdx) => {
+      const label = document.createElement("label");
+      label.className = "opt" + (state.answers[idx] === oIdx ? " selected" : "");
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = `q_${idx}`;
+      input.value = oIdx;
+      input.checked = state.answers[idx] === oIdx;
+      input.disabled = state.submitted;
+      input.addEventListener("change", () => {
+        if (state.submitted) return;
+        state.answers[idx] = oIdx;
+        saveState();
+        updateCounters();
+        card.querySelectorAll(".opt").forEach((el, k) => el.classList.toggle("selected", k === oIdx));
+      });
+      const span = document.createElement("span");
+      span.textContent = `${LETTERS[oIdx]}) ${optText}`;
+      label.appendChild(input);
+      label.appendChild(span);
+      card.appendChild(label);
+    });
+
+    if (!state.submitted) {
+      const clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "clear-btn";
+      clearBtn.textContent = "Dejar en blanco";
+      clearBtn.addEventListener("click", () => {
+        state.answers[idx] = null;
+        saveState();
+        updateCounters();
+        card.querySelectorAll("input[type=radio]").forEach(r => r.checked = false);
+        card.querySelectorAll(".opt").forEach(el => el.classList.remove("selected"));
+      });
+      card.appendChild(clearBtn);
+    }
+    container.appendChild(card);
+  });
+  updateCounters();
+}
+
+function showResults() {
+  let ok = 0, err = 0, blank = 0;
+  const failedList = [];
+  const blankList = [];
+
+  QUESTIONS.forEach((item, idx) => {
+    const userAns = state.answers[idx];
+    if (userAns === null) {
+      blank++;
+      blankList.push({ idx, item });
+    } else if (userAns === item.ans) {
+      ok++;
+    } else {
+      err++;
+      failedList.push({ idx, item, userAns });
+    }
+  });
+
+  const rawNet = ok - (err / 3);
+  const net = rawNet < 0 ? 0 : rawNet;
+  const grade = (net / QUESTIONS.length) * 10;
+  const pct = (ok / QUESTIONS.length) * 100;
+
+  const panel = document.getElementById("resultsPanel");
+  let html = `
+    <div class="score-box">
+      <div>Nota final sobre 10</div>
+      <div class="score-num">${grade.toFixed(2).replace(".", ",")}</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat"><strong>${ok}</strong>Aciertos</div>
+      <div class="stat"><strong>${err}</strong>Errores</div>
+      <div class="stat"><strong>${blank}</strong>En blanco</div>
+      <div class="stat"><strong>${ok.toFixed(2).replace(".", ",")}</strong>Antes de penalizar</div>
+      <div class="stat"><strong>${rawNet.toFixed(2).replace(".", ",")}</strong>Puntuación neta</div>
+      <div class="stat"><strong>${pct.toFixed(2).replace(".", ",")}%</strong>% de aciertos</div>
+    </div>
+  `;
+
+  html += `<h3>Preguntas falladas (${failedList.length})</h3>`;
+  if (failedList.length === 0) {
+    html += `<p>No has fallado ninguna pregunta.</p>`;
+  } else {
+    failedList.forEach(f => {
+      html += `
+        <div class="rev-item">
+          <span class="badge">${f.item.tema}</span>
+          <p><strong>Pregunta ${f.idx + 1}.</strong> ${f.item.q}</p>
+          <p><strong>Tu respuesta:</strong> ${LETTERS[f.userAns]}) ${f.item.opts[f.userAns]}</p>
+          <p><strong>Respuesta correcta:</strong> ${LETTERS[f.item.ans]}) ${f.item.opts[f.item.ans]}</p>
+          <p><strong>Explicación:</strong> ${f.item.exp}</p>
+        </div>
+      `;
+    });
+  }
+
+  html += `<h3>Preguntas en blanco (${blankList.length})</h3>`;
+  if (blankList.length === 0) {
+    html += `<p>No has dejado ninguna pregunta en blanco.</p>`;
+  } else {
+    blankList.forEach(b => {
+      html += `
+        <div class="rev-item blank">
+          <span class="badge">${b.item.tema}</span>
+          <p><strong>Pregunta ${b.idx + 1}.</strong> ${b.item.q}</p>
+          <p><strong>Tu respuesta:</strong> En blanco</p>
+          <p><strong>Respuesta correcta:</strong> ${LETTERS[b.item.ans]}) ${b.item.opts[b.item.ans]}</p>
+          <p><strong>Explicación:</strong> ${b.item.exp}</p>
+        </div>
+      `;
+    });
+  }
+
+  html += `<div style="text-align:center;"><button class="btn-reset" id="resetBtn">Reiniciar examen</button></div>`;
+  panel.innerHTML = html;
+  panel.style.display = "block";
+  document.getElementById("actionsPanel").style.display = "none";
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    if (confirm("¿Seguro que quieres borrar las respuestas y empezar de nuevo?")) {
+      state = { answers: Array(QUESTIONS.length).fill(null), submitted: false };
+      saveState();
+      panel.style.display = "none";
+      document.getElementById("actionsPanel").style.display = "block";
+      renderQuestions();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.getElementById("submitBtn").addEventListener("click", () => {
+  const blankCount = state.answers.filter(a => a === null).length;
+  if (blankCount > 0) {
+    const ok = confirm(`Te quedan ${blankCount} preguntas en blanco. ¿Quieres entregar el examen y corregirlo ahora?`);
+    if (!ok) return;
+  }
+  state.submitted = true;
+  saveState();
+  renderQuestions();
+  showResults();
+});
+
+renderQuestions();
+if (state.submitted) {
+  showResults();
+}
+</script>
+</body>
+</html>
